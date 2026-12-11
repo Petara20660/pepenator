@@ -610,7 +610,7 @@ function jamRecEnd(r){if(!r||!jam.recs.includes(r))return;jam.recs=jam.recs.filt
  jam.clips.push(c);jam.undo=u;let lk='';if(!jam.lock){jam.lock=1;jam.songBpm=r.bpm;lk=' - TEMPO LOCKED';if(jam.lockUI)jam.lockUI()}jamMsg('TRK '+(c.k+1)+(u.rm.length?' TAKE REPLACED':' TAKE SAVED')+lk)}
 function jamPlayClip(c,when,off){const d0=60/c.bpm/4,s=ctx.createBufferSource();s.buffer=c.buf;s.playbackRate.value=S.bpm/c.bpm;s.connect(jam.tracks[c.k].g);s.c=c;s.onended=()=>{jam.srcs=jam.srcs.filter(x=>x!==s)};s.start(when,((c.off||0)+off)*d0,(c.steps-off)*d0);jam.srcs.push(s)}
 function jamStart(){if(jam.run)return;start();if(!ctx)return;jamInit();jamKill(()=>true);jam.q=[];jam.pos0=Math.max(0,Math.round(jam.stopPos||0));const ci=jam.cin&&jam.armed?16:0;jam.step=jam.pos0-ci;jam.next=playing?seqNext:ctx.currentTime+.06;jam.curTot=jam.step;jam.curT=jam.next;jam.cnt=0;jam.run=1}
-function jamTick(now,la){if(!jam.run)return;const d=60/S.bpm/4;if(jam.next<now-.05)jam.next=now+.02;
+function jamTick(now,la){if(!jam.run)return;const d=60/S.bpm/4;if(jam.next<now-.05){jam.next=now+.02;if(playing){seqNext=jam.next;seqI=((jam.step%(+S.slen))+ +S.slen)%(+S.slen)}}
  while(jam.next<la){let st=jam.step,wr=0;
   if(jam.loop&&jam.loopE>jam.loopS&&st>=jam.loopE&&jam.pos0<jam.loopE){wr=1;st=jam.step=jam.loopS;jam.pos0=Math.min(jam.pos0,st);jam.srcs.forEach(s=>{try{s.stop(jam.next)}catch(e){}});if(jam.recs.length)jamRecStop(jam.next)}
   if(st*d>=600){jamStop();jamMsg('10 MIN LIMIT REACHED');return}jam.cnt=st<jam.pos0?1:0;
