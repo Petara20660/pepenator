@@ -45,7 +45,7 @@ body.learn .ctl *{pointer-events:none}
 .seqbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.seqbar .ctl{width:72px}
 #songbar{margin-top:8px}#songchain{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:26px;flex:1}#songchain button{padding:2px 8px;font-size:10px}
 #steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
-.step{display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:4px;background:#0001}
+.step{display:flex;flex-direction:column;gap:3px;padding:2px;min-width:0;border-radius:4px;background:#0001}.step select{width:100%;min-width:0;font-size:10px}#steps{min-width:0}.sec{overflow:hidden}
 .step select,#seqjrec.on{background:#c62828;color:#fff}
 .step .dx{font-size:9px;line-height:1.1;min-height:20px;text-align:center;word-break:break-word;opacity:.8}
 .step button{padding:2px 1px;font-size:11px;width:100%}
@@ -75,7 +75,7 @@ main{background:linear-gradient(77deg,transparent 31%,#fff3 31.05%,transparent 3
 .sec h3{border:0;padding:0;margin:0 0 6px;letter-spacing:0}
 .sec h3 span{display:inline-block;padding:3px 12px;font:700 11px var(--lbl);letter-spacing:2px;text-transform:uppercase;color:#2a1d10;background:var(--n),linear-gradient(#efe4c4,#cbbd93);border:1px solid #5a4e34;border-radius:4px;box-shadow:0 3px 0 #6b5d3d,0 4px 5px #000a,inset 0 1px 0 #fffa}
 /* push buttons */
-button,select{padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#2a1d10;background:var(--n),linear-gradient(#efe4c4,#c9bb92);border:1px solid #5a4e34;border-radius:4px;box-shadow:0 3px 0 #6b5d3d,0 4px 5px #000a,inset 0 1px 0 #fffa}
+button,select{padding:3px 7px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#2a1d10;background:var(--n),linear-gradient(#efe4c4,#c9bb92);border:1px solid #5a4e34;border-radius:4px;box-shadow:0 3px 0 #6b5d3d,0 4px 5px #000a,inset 0 1px 0 #fffa}
 button:hover,select:hover{background:var(--n),linear-gradient(#f6edd2,#d6c9a0)}
 button:active,button.on{transform:translateY(2px);box-shadow:0 1px 0 #6b5d3d,inset 0 2px 4px #0007}
 button.on,.sec .on{background:var(--n),linear-gradient(#b3a57c,#d3c69f);color:#2a1d10}
