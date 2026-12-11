@@ -43,6 +43,7 @@ body.learn .ctl{cursor:crosshair;outline:1px dashed #0007}
 body.learn .ctl *{pointer-events:none}
 .ctl.sel{outline:2px solid #ff4a3a!important;background:#ffffff2e}
 .seqbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.seqbar .ctl{width:72px}
+#songbar{margin-top:8px}#songchain{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:26px;flex:1}#songchain button{padding:2px 8px;font-size:10px}
 #steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
 .step{display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:4px;background:#0001}
 .step select,#seqjrec.on{background:#c62828;color:#fff}
@@ -166,7 +167,7 @@ button.on,.sec .on{background:var(--n),linear-gradient(#b3a57c,#d3c69f);color:#2
 <div id="secs"></div>
 <section class="sec wide"><h3><span>Sequencer</span></h3>
  <div class="seqbar"><button id="play">Play</button><button id="stop">Stop</button><button id="seqjrec" title="Record the sequencer into the selected Jammer track, in time">● Rec to Jammer</button><button id="rec">Record MIDI</button><select id="pslot"></select><button id="psave">Save pattern</button><button id="pload">Load pattern</button><select id="beat"><option value="">Drum beats</option></select><span id="bpmhost"></span></div>
- <div id="steps"></div></section>
+ <div id="steps"></div><div class="seqbar" id="songbar"><button id="songmode" title="Play the pattern chain in order, looping forever">Song</button><button id="songadd" title="Add the pattern shown in the slot selector to the song">+ Add</button><button id="songclear">Clear</button><span id="songchain"></span></div></section>
 <div class="deck"><div class="lhs"><div class="wh"><div class="wheel" id="pw"><i></i></div><small>Pitch</small></div><div class="wh"><div class="wheel" id="mw"><i></i></div><small>Mod</small></div></div><div class="kb" id="kb"></div></div>
 </main><div class="wood"></div></div>
 <script>
@@ -368,7 +369,7 @@ function tick(){const now=ctx.currentTime,la=now+.12;jamTick(now,la);
  else{arpNext=0;arpIdx=0}
  if(playing){const d=60/S.bpm/4;while(seqNext<la){const s=steps[seqI];
   const st=seqNext+(seqI%2?(+S.swg||0)*d:0);if(s.on){const v=mk(s.n,s.a?1:.7,st,s.a);rel(v,st+d*(s.t?1.02:.6));if(S.kit&&s.x)s.x.forEach(n=>{const w=mk(n,(s.a?1:.7)*(HV[n]||1),st,0);rel(w,st+d*.6)})}
-  q.push([seqNext,seqI]);seqNext+=d;seqI=(seqI+1)%(+S.slen)}}}
+  q.push([seqNext,seqI]);seqNext+=d;seqI++;if(seqI>=+S.slen){seqI=0;if(song.on&&song.chain.length>1){song.i=(song.i+1)%song.chain.length;songLoad(song.chain[song.i]);songDraw()}}}}}
 function led(i){steps.forEach((s,k)=>s.d.classList.toggle('cur',k===i))}
 function recMark(){steps.forEach((s,k)=>s.d.classList.toggle('rc',!!rec&&k==recI))}
 function recStep(n){const s=steps[recI];s.x=null;dxLab(s);s.n=Math.min(72,Math.max(36,n));s.on=1;s.nel.value=s.n;s.bt.classList.add('on');recI=(recI+1)%16;recMark()}
@@ -406,8 +407,18 @@ for(let i=1;i<=8;i++)$('#pslot').add(new Option('Pattern '+i,i));
 function setSteps(a){a.forEach((r,i)=>{const s=steps[i];if(!s)return;s.n=r[0];s.on=r[1];s.a=r[2];s.t=r[3]||0;s.x=r[4]||null;dxLab(s);s.nel.value=s.n;s.bts.forEach((b,k)=>b.classList.toggle('on',!![s.on,s.a,s.t][k]))})}
 $('#psave').onclick=()=>{pats[$('#pslot').value]={s:steps.map(s=>[s.n,s.on,s.a,s.t,s.x||0]),l:S.slen};savePats();$('#hint').textContent='Pattern '+$('#pslot').value+' saved'};
 $('#pload').onclick=()=>{const p=pats[$('#pslot').value];if(p){setSteps(p.s);setP('slen',p.l)}else $('#hint').textContent='Pattern slot is empty'};
-$('#play').onclick=()=>{start();if(!ctx)return;playing=1;if(jam.run){seqNext=jam.next;seqI=jam.step%(+S.slen)}else{seqNext=ctx.currentTime+.05;seqI=0}q=[]};
-$('#stop').onclick=()=>{playing=0;q=[];led(-1);if(seqJR)seqJRoff()};
+const song={on:0,i:0,chain:[]};
+try{const sc=JSON.parse(localStorage.getItem('pepenator.song')||'[]');if(Array.isArray(sc))song.chain=sc}catch(e){}
+const songSave=()=>{try{localStorage.setItem('pepenator.song',JSON.stringify(song.chain))}catch(e){}};
+function songLoad(k){const p=pats[k];if(p){setSteps(p.s);setP('slen',p.l)}}
+function songDraw(){const C=$('#songchain');[...C.children].forEach((b,k)=>b.classList.toggle('on',song.on&&k===song.i))}
+function songRender(){const C=$('#songchain');C.innerHTML='';song.chain.forEach((k,idx)=>{const b=document.createElement('button');b.textContent='P'+k;b.title='Remove pattern '+k+' from the song';b.onclick=()=>{song.chain.splice(idx,1);if(song.i>=idx)song.i=Math.max(0,song.i-1);songSave();songRender();songDraw()};C.append(b)})}
+$('#songmode').onclick=e=>{song.on=song.on?0:1;e.target.classList.toggle('on',!!song.on);if(song.on){if(song.chain.length){song.i=0;songLoad(song.chain[0]);songDraw()}$('#hint').textContent='Song mode on: the pattern chain plays in order. Build it with + Add.'}else{$('#hint').textContent='Song mode off';songDraw()}};
+$('#songadd').onclick=()=>{const k=$('#pslot').value;if(!pats[k]){$('#hint').textContent='Pattern '+k+' slot is empty - save the current steps into it first';return}song.chain.push(k);songSave();songRender();$('#hint').textContent='Pattern '+k+' added to the song'};
+$('#songclear').onclick=()=>{song.chain=[];song.i=0;songSave();songRender();songDraw();$('#hint').textContent='Song chain cleared'};
+songRender();
+$('#play').onclick=()=>{start();if(!ctx)return;playing=1;if(song.on&&song.chain.length){song.i=0;songLoad(song.chain[0]);songDraw()}if(jam.run){seqNext=jam.next;seqI=jam.step%(+S.slen)}else{seqNext=ctx.currentTime+.05;seqI=0}q=[]};
+$('#stop').onclick=()=>{playing=0;q=[];led(-1);song.i=0;songDraw();if(seqJR)seqJRoff()};
 let seqJR=0;function seqJRoff(){seqJR=0;$('#seqjrec').classList.remove('on');if(jam.run)jamStop()}
 $('#seqjrec').onclick=()=>{if(seqJR){playing=0;q=[];led(-1);seqJRoff();return}start();if(!ctx)return;const J=$('#jammer');if(J&&!J.classList.contains('open'))$('#jopen').click();playing=0;q=[];if(jam.run)jamStop();jam.stopPos=jam.loop&&jam.loopE>jam.loopS?jam.loopS:Math.floor((jam.stopPos||0)/16)*16;jam.armed=1;const rb=$('#jrec');if(rb)rb.classList.add('on');jamStart();if(!jam.run)return;const L=+S.slen;seqNext=jam.next;seqI=(((jam.step-jam.pos0)%L)+L)%L;playing=1;seqJR=1;$('#seqjrec').classList.add('on');jamMsg('REC FROM SEQUENCER')};
 $('#rec').onclick=e=>{rec=rec?0:1;recI=0;e.target.classList.toggle('on',!!rec);recMark()};
@@ -479,9 +490,9 @@ function stepPre(d){const L=all(),i=L.findIndex(x=>x[2]+x[1]==cur),n=L[(i+d+L.le
 $('#prev').onclick=()=>stepPre(-1);$('#next').onclick=()=>stepPre(1);
 $('#save').onclick=()=>{const n=($('#pname').value||'').trim();if(!n){$('#hint').textContent='Type a preset name first';$('#pname').focus();return}const p={};SK.forEach(k=>p[k]=S[k]);user[n]=p;
  try{localStorage.setItem('pepenator.presets',JSON.stringify(user))}catch(e){}pick('U'+n)};
-$('#exp').onclick=()=>{const b=new Blob([JSON.stringify({presets:user,patterns:pats},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pepenator-data.json';a.click()};
+$('#exp').onclick=()=>{const b=new Blob([JSON.stringify({presets:user,patterns:pats,song:song.chain},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pepenator-data.json';a.click()};
 $('#imp').onclick=()=>$('#impf').click();
-$('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);Object.assign(user,d.presets||{});Object.assign(pats,d.patterns||{});localStorage.setItem('pepenator.presets',JSON.stringify(user));savePats();render();$('#hint').textContent='Imported'}catch(x){$('#hint').textContent='Import failed: not a valid Pepenator file'}})};
+$('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);Object.assign(user,d.presets||{});Object.assign(pats,d.patterns||{});if(Array.isArray(d.song)){song.chain=d.song.filter(x=>pats[x]);song.i=0;songSave();songRender();songDraw()}localStorage.setItem('pepenator.presets',JSON.stringify(user));savePats();render();$('#hint').textContent='Imported'}catch(x){$('#hint').textContent='Import failed: not a valid Pepenator file'}})};
 pick('FWarm Pad');
 // ---- wheels
 function wheel(el,fn,spring){const th=el.firstChild;let v=spring?.5:0;
