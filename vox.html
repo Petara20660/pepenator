@@ -35,6 +35,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .note b{color:var(--y)}
 .warn{color:#ffb84d}
 a{color:var(--y)}
+#wave{display:block;width:100%;height:70px;background:var(--lcdbg);border:2px solid #000;border-radius:4px}
 </style></head><body>
 <div class="rig">
  <div class="top">
@@ -47,11 +48,16 @@ a{color:var(--y)}
   <button id="stopmic" disabled>■ Mic off</button>
   <button id="rec" disabled>● Rec take</button>
   <button id="panic">Mute</button>
+  <button id="bload">⬆ Load backing</button>
+  <button id="bplay" disabled>▶ Play backing</button>
+  <button id="bloop">Loop</button>
+  <input type="file" id="bfile" accept="audio/*" hidden>
   <label class="note" style="display:flex;align-items:center;gap:6px">Monitor <input type="checkbox" id="mon" checked></label>
  </div>
  <p class="note warn">⚠ Use headphones! Without them the microphone hears the speakers and the effect feeds back.</p>
  <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
 
+ <div class="sec"><h3>LEVEL &amp; WAVEFORM</h3><canvas id="wave"></canvas></div>
  <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
   <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
   <div class="kwrap" data-id="kin" data-v="1"><label>INPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -67,17 +73,18 @@ a{color:var(--y)}
   <div class="kwrap" data-id="ke" data-v="0"><label>ECHO</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kv" data-v="0"><label>REVERB</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="krs" data-v="0.4"><label>ROOM SIZE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kbv" data-v="1"><label>BACKING VOL</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="ko" data-v="1"><label>OUTPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
  </div></div>
  <p class="note">Part of the <a href="index.html">Pepenator</a> family. Everything runs locally — your voice never leaves the browser.</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
-let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0;
+let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0,recV=null,chunksV=[],bkBuf=null,bkSrc=null,clipT=0,ph=0;
 const P={kft:$('#kft')};
-const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','ko'];
+const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0,bkVol,bkMon,voxMon,voxMix;
 let ratio=1;
 const N=()=>ctx.sampleRate;
 function shifter(){
@@ -128,7 +135,8 @@ function buildGraph(){
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
  master=ctx.createGain();master.gain.value=1;
  analyser=ctx.createAnalyser();analyser.fftSize=512;
- mediaDest=ctx.createMediaStreamDestination();
+ mediaDest=ctx.createMediaStreamDestination();voxMix=ctx.createMediaStreamDestination();
+ bkVol=ctx.createGain();bkMon=ctx.createGain();voxMon=ctx.createGain();
  // routing
  pmix.connect(filt);filt.connect(shaper);shaper.connect(ring);
  ring.connect(chorusIn);
@@ -138,8 +146,9 @@ function buildGraph(){
  postC.connect(conv);conv.connect(revG);
  const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);
  const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum);
- sum.connect(comp);comp.connect(master);
- master.connect(analyser);master.connect(ctx.destination);master.connect(mediaDest);
+ sum.connect(comp);comp.connect(master);comp.connect(voxMix);comp.connect(voxMon);
+ bkVol.connect(master);bkVol.connect(bkMon);
+ master.connect(analyser);master.connect(mediaDest);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
  window._vox={dry,pmix,postC,gL,gR};
  applyAll();
  meterLoop();
@@ -167,6 +176,9 @@ function applyAll(){
  const rs=+P.krs.value,sec=.4+rs*3.4;
  if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
  master.gain.value=panic?0:+P.ko.value;
+ if(bkVol)bkVol.gain.value=+P.kbv.value;
+ if(bkMon)bkMon.gain.value=panic?0:1;
+ if(voxMon)voxMon.gain.value=panic?0:($('#mon').checked?+P.ko.value:0);
 
 }
 const PRESETS={
@@ -197,7 +209,7 @@ function lcd(t){$('#lcd').textContent=t}
 Object.keys(PRESETS).forEach(nm=>{
  const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
 });
-const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
+const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),ko:v=>v.toFixed(2)};
 document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  const id=w.dataset.id,[a,b,st]=CFG[id],kn=w.querySelector('.knob'),vv=w.querySelector('.vv');
  const setK=v=>{v=Math.min(b,Math.max(a,Math.round(v/st)*st));V[id]=v;kn.style.setProperty('--a',((v-a)/(b-a)*270-135)+'deg');vv.textContent=FMT[id](v);applyAll()};
@@ -209,6 +221,29 @@ document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  kn.ondblclick=()=>setK(DEF[id]);
 });
 $('#kft').addEventListener('change',applyAll);
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+$('#mon').onchange=()=>{applyAll();lcd($('#mon').checked?'MONITOR ON':'MONITOR OFF - BACKING STILL PLAYS')};
+$('#bload').onclick=()=>$('#bfile').click();
+$('#bfile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!ctx)buildGraph();
+ if(ctx.state==='suspended')await ctx.resume();
+ try{bkBuf=await ctx.decodeAudioData(await f.arrayBuffer())}catch(err){lcd('CANNOT DECODE THIS FILE');return}
+ $('#bplay').disabled=false;
+ lcd('BACKING LOADED - '+f.name.slice(0,22).toUpperCase()+' ('+bkBuf.duration.toFixed(1)+'S)');
+ e.target.value='';
+};
+$('#bloop').onclick=()=>{$('#bloop').classList.toggle('on');lcd('BACKING LOOP '+($('#bloop').classList.contains('on')?'ON':'OFF'))};
+function bkStop(){if(bkSrc){try{bkSrc.stop()}catch(err){}bkSrc=null}$('#bplay').textContent='\u25b6 Play backing'}
+$('#bplay').onclick=()=>{
+ if(!bkBuf)return;
+ if(bkSrc){bkStop();lcd('BACKING STOPPED');return}
+ bkSrc=ctx.createBufferSource();bkSrc.buffer=bkBuf;bkSrc.loop=$('#bloop').classList.contains('on');
+ bkSrc.onended=()=>{bkSrc=null;$('#bplay').textContent='\u25b6 Play backing'};
+ bkSrc.connect(bkVol);bkSrc.start();
+ $('#bplay').textContent='\u25a0 Stop backing';
+ lcd('BACKING PLAYING'+(bkSrc.loop?' - LOOP':'')+' - PRESS REC AND SING!');
+};
 
 $('#start').onclick=async()=>{
  if(!ctx)buildGraph();
@@ -229,17 +264,22 @@ $('#stopmic').onclick=()=>{
 };
 $('#rec').onclick=()=>{
  if(!mediaDest)return;
- if(rec&&rec.state==='recording'){rec.stop();return}
- chunks=[];try{rec=new MediaRecorder(mediaDest.stream)}catch(e){lcd('RECORDING NOT SUPPORTED');return}
+ if(rec&&rec.state==='recording'){rec.stop();if(recV&&recV.state==='recording')recV.stop();return}
+ chunks=[];chunksV=[];
+ try{rec=new MediaRecorder(mediaDest.stream)}catch(e){lcd('RECORDING NOT SUPPORTED');return}
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  rec.onstop=()=>{
   $('#rec').classList.remove('on');$('#rec').textContent='● Rec take';
-  const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pepenator-vox-take.webm';a.click();
-  lcd('TAKE SAVED - '+curPreset.toUpperCase());
+  setTimeout(()=>{
+   dl(new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'}),'pepenator-vox-take.webm');
+   if(chunksV.length)dl(new Blob(chunksV,{type:chunksV[0].type}),'pepenator-vox-voice.webm');
+   lcd('TAKE SAVED'+(chunksV.length?' - TAKE + VOICE TRACKS':'')+' - '+(curPreset||'CLEAN').toUpperCase());
+  },250);
  };
- rec.start();$('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
- lcd('RECORDING - '+(curPreset||'CLEAN').toUpperCase());
+ if(bkBuf){try{recV=new MediaRecorder(voxMix.stream);recV.ondataavailable=e=>{if(e.data.size)chunksV.push(e.data)}}catch(err){recV=null}}
+ rec.start();if(recV)recV.start();
+ $('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
+ lcd('RECORDING - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
 };
 $('#panic').onclick=()=>{
  panic=panic?0:1;applyAll();
@@ -250,6 +290,10 @@ function meterLoop(){
  requestAnimationFrame(meterLoop);
  const cv=$('#meter'),g=cv.getContext('2d');
  g.clearRect(0,0,cv.width,cv.height);
+ const w=$('#wave');
+ if(w.width!==w.clientWidth)w.width=w.clientWidth;
+ const wg=w.getContext('2d');wg.clearRect(0,0,w.width,w.height);
+ wg.strokeStyle='#0a2415';wg.lineWidth=1;wg.beginPath();wg.moveTo(0,w.height/2);wg.lineTo(w.width,w.height/2);wg.stroke();
  if(!analyser)return;
  const d=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(d);
  let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]-128)/128);
@@ -258,6 +302,13 @@ function meterLoop(){
   g.fillStyle=i<on?(i>15?'#ff4b2e':i>11?'#ffc400':'#7dffb0'):'#0a2415';
   g.fillRect(3+i*6,4,4,18);
  }
+ if(pk>.99)clipT=18;else if(clipT>0)clipT--;
+ ph=Math.max(ph*.97,pk);
+ wg.strokeStyle=clipT?'#ff4b2e':'#7dffb0';wg.lineWidth=1.5;wg.beginPath();
+ for(let i=0;i<d.length;i+=2){const x=i/d.length*w.width,y=w.height/2-(d[i]-128)/128*(w.height/2-4);i?wg.lineTo(x,y):wg.moveTo(x,y)}
+ wg.stroke();
+ wg.fillStyle='#ffc400';wg.fillRect(w.width-4,(1-ph)*(w.height-8),2,3);
+ if(clipT){wg.fillStyle='#ff4b2e';wg.font='700 12px "Courier New",monospace';wg.fillText('CLIP',w.width-44,15)}
 }
 lcd('PEPENATOR VOX - PRESS START MIC');
 loadPreset('Clean');
