@@ -595,7 +595,7 @@ function jamGains(){const any=jam.tracks.some(T=>T.solo);jam.tracks.forEach(T=>{
 function jamInit(){if(jam.rp||!ctx)return;jam.tg=ctx.createGain();jam.tg.gain.value=jam.mst;jam.tg.connect(ctx.destination);
  jam.tracks.forEach(T=>{T.g=ctx.createGain();T.pn=ctx.createStereoPanner();T.an=ctx.createAnalyser();T.an.fftSize=256;T.g.connect(T.an);T.g.connect(T.pn);T.pn.connect(jam.tg)});jamGains();
  jam.latMs=Math.round(Math.min(.3,(ctx.outputLatency||0)+(ctx.baseLatency||0))*1000);if(jam.latEl)jam.latEl();
- const rp=ctx.createScriptProcessor(2048,2,2);fx.comp.connect(rp);rp.connect(ctx.destination);jam.rp=rp;if(jam.src!=='synth')jamSrcApply();
+ const rp=ctx.createScriptProcessor(2048,2,2);fx.comp.connect(rp);const mg=ctx.createGain();mg.gain.value=0;rp.connect(mg);mg.connect(ctx.destination);jam.rp=rp;if(jam.src!=='synth')jamSrcApply();
  rp.onaudioprocess=e=>{if(!jam.recs.length)return;const Lc=e.inputBuffer.getChannelData(0),Rc=e.inputBuffer.getChannelData(1),pt=e.playbackTime;
   jam.recs.slice().forEach(r=>{const sr=r.sr,i0=Math.max(0,Math.round((r.t0-pt)*sr));let a=Lc.slice(i0),b=Rc.slice(i0),fin=0;
    if(r.endT){const want=Math.round((r.endT-r.t0)*sr);if(r.n+a.length>=want){const tk=Math.max(0,want-r.n);a=a.slice(0,tk);b=b.slice(0,tk);fin=1}}
