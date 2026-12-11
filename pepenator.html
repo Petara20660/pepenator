@@ -707,6 +707,7 @@ function panic(){if(ctx)voices.forEach(v=>rel(v,0,.03));pressed.forEach(n=>lite(
 $('#panic').onclick=panic;$('#adv').onclick=e=>{document.body.classList.toggle('advon');e.target.classList.toggle('on')};
 addEventListener('keydown',e=>{if(e.key=='Escape')panic()});
 addEventListener('blur',()=>[...pressed].forEach(outNote));
+if(new URLSearchParams(location.search).has('jam'))$('#jopen').click();
 addEventListener('keyup',e=>{const n=KM[e.key.toLowerCase()];if(n!=null)outNote(n)});
 // ---- oscilloscope + step LEDs
 const cv=$('#scope'),g=cv.getContext('2d');
