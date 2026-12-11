@@ -43,6 +43,7 @@ body.learn .ctl{cursor:crosshair;outline:1px dashed #0007}
 body.learn .ctl *{pointer-events:none}
 .ctl.sel{outline:2px solid #ff4a3a!important;background:#ffffff2e}
 .seqbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.seqbar .ctl{width:72px}
+#chips button,#tabs button{padding:2px 7px;font-size:10px;letter-spacing:.4px}
 #songbar{margin-top:8px}#songchain{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:26px;flex:1}#songchain button{padding:2px 8px;font-size:10px}
 #steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
 .step{display:flex;flex-direction:column;gap:3px;padding:2px;min-width:0;border-radius:4px;background:#0001}.step select{width:100%;min-width:0;font-size:10px}#steps{min-width:0}.sec{overflow:hidden}
@@ -475,8 +476,24 @@ Object.assign(PR,{
    'Jazz Brush Kit':{kit:'jazz',vol:.8,rev:0,cmp:0},
    'Lo-Fi Kit':{kit:'lofi',vol:.8,rev:0,cmp:0},
    'Filter Pluck':{w1:'Sawtooth',w2:'Sawtooth',det2:9,cutoff:cf(350),res:5,A:.002,D:.35,S:0,R:.2,fe:.65,fA:.002,fD:.3,fS:0,fR:.2,ch:.25,fb:.4,dm:.25,rev:.2},
+'Analog Dream':{w1:'Sawtooth',w2:'Sawtooth',det2:22,mix:.5,cutoff:cf(2400),res:1.5,A:.6,D:1.2,S:.8,R:2.2,ch:.5,chr:.5,lr:.4,ld:.06,rev:.4},
+'Choir Pad':{w1:'Sawtooth',w2:'Triangle',det2:8,mix:.45,h3:.25,h4:.15,h5:.08,cutoff:cf(1400),res:.8,A:.9,D:1,S:.8,R:2.5,vib:.04,vbr:4.5,rev:.5,vol:.65},
+'Night Sky':{w1:'Sine',w2:'Triangle',oct2:'1',det2:12,mix:.4,cutoff:cf(3000),res:1,A:2,D:2,S:.8,R:3.5,lr:.2,ld:.1,lt:'Filter',dt:.5,fb:.55,dm:.3,rev:.65,vol:.6},
+'Reese Bass':{mode:'Mono',w1:'Sawtooth',w2:'Sawtooth',oct2:'-1',det2:30,mix:.5,cutoff:cf(700),res:2,A:.005,D:.3,S:.9,R:.15,ch:.2,dis:.15,rev:0,vol:.75},
+'Square Bass':{mode:'Mono',w1:'Square',w2:'Sawtooth',oct2:'-1',det2:5,mix:.35,cutoff:cf(900),res:3,fe:.35,fA:.003,fD:.2,fS:.5,A:.004,D:.25,S:.7,R:.12,rev:0},
+'FM Tine Bass':{mode:'Mono',w1:'Sine',w2:'Sine',oct2:'-1',det2:0,mix:.3,h3:.4,h5:.2,bark:.5,bt:.08,cutoff:cf(2500),res:.5,A:.003,D:.4,S:.3,R:.15,rev:.05},
+'Supersaw Lead':{mode:'Mono',w1:'Sawtooth',w2:'Sawtooth',det2:18,mix:.5,cutoff:cf(5000),res:1,fe:.2,fA:.01,fD:.3,fS:.6,A:.02,D:.3,S:.8,R:.3,ch:.45,dm:.2,rev:.2},
+'Chip Lead':{w1:'Square',w2:'Square',pw:.25,det2:0,mix:.5,cutoff:cf(8000),res:.5,crb:.25,A:.001,D:.12,S:.7,R:.05,rev:.05,vol:.6},
+'Synth Horns':{w1:'Sawtooth',w2:'Sawtooth',det2:10,mix:.45,cutoff:cf(1800),res:1.2,fe:.5,fA:.06,fD:.3,fS:.7,A:.04,D:.3,S:.85,R:.25,dis:.2,rev:.2},
+'Vibraphone':{w1:'Sine',w2:'Sine',oct2:'1',det2:0,mix:.3,h4:.3,bark:.6,bt:.05,cutoff:cf(9000),res:.3,A:.002,D:2.5,S:0,R:1.5,trm:.35,trr:5,rev:.35,vol:.65},
+'Harpsichord':{w1:'Sawtooth',w2:'Square',det2:4,mix:.3,h4:.3,bark:.8,bt:.03,cutoff:cf(7000),res:.8,A:.001,D:1.2,S:0,dk:.8,R:.15,rev:.2,vol:.65},
+'Music Box':{w1:'Sine',w2:'Sine',oct2:'1',det2:8,mix:.25,h5:.25,bark:1,bt:.04,cutoff:cf(9000),res:.3,A:.001,D:2,S:0,R:2,rev:.5,vol:.6},
+'Kalimba':{w1:'Sine',w2:'Sine',oct2:'1',det2:4,mix:.2,h4:.35,bark:.7,bt:.04,cutoff:cf(7000),res:.4,A:.001,D:.8,S:0,R:.3,ht:.5,rev:.3,vol:.7},
+'Synth Sitar':{w1:'Sawtooth',w2:'Triangle',det2:6,mix:.4,cutoff:cf(2000),res:8,fe:.8,fA:.002,fD:.4,fS:.1,fR:.2,h5:.3,bark:1,bt:.2,A:.002,D:.8,S:.2,R:.3,rev:.3},
+'Laser Zap':{mode:'Mono',w1:'Square',w2:'Square',det2:0,mix:.5,glide:.05,cutoff:cf(3000),res:14,fe:.9,fA:.001,fD:.12,fS:0,fR:.05,A:.001,D:.15,S:0,R:.05,crb:.15,rev:.1,vol:.65},
+'Riser FX':{w1:'Sawtooth',w2:'Sawtooth',oct2:'1',det2:30,mix:.5,cutoff:cf(300),res:6,fe:1,fA:2.5,fD:2,fS:1,fR:.5,A:2.5,D:2,S:1,R:.3,lr:8,ld:.3,lt:'Filter',dm:.4,fb:.4,rev:.5,vol:.7},
 });
-const LIB={Pads:['Warm Pad','Strings Ensemble','Sweep Pad','Glass Pad'],Bass:['Fat Bass','Sub Bass','Acid Squelch','Wobble Bass'],Leads:['80s Brass Lead','Saw Lead','Square Lead','Glide Lead','Vibrato Lead','Moogish'],Keys:['Electric Piano','Rhodesy','Organ','Funk Clav','Bell'],'Pluck & FX':['Pluck / Marimba','Filter Pluck','Arpy Pluck','Space Drone FX'],Drums:['Basic Kit','Disco Kit','Garage Kit','Big Beat Kit','808 Kit','Lo-Fi Kit','Rock Kit','Techno Kit','Jazz Brush Kit']};
+const LIB={Pads:['Warm Pad','Strings Ensemble','Sweep Pad','Glass Pad','Analog Dream','Choir Pad','Night Sky'],Bass:['Fat Bass','Sub Bass','Acid Squelch','Wobble Bass','Reese Bass','Square Bass','FM Tine Bass'],Leads:['80s Brass Lead','Saw Lead','Square Lead','Glide Lead','Vibrato Lead','Moogish','Supersaw Lead','Chip Lead','Synth Horns'],Keys:['Electric Piano','Rhodesy','Organ','Funk Clav','Bell','Vibraphone','Harpsichord','Music Box'],'Pluck & FX':['Pluck / Marimba','Filter Pluck','Arpy Pluck','Space Drone FX','Kalimba','Synth Sitar','Laser Zap','Riser FX'],Drums:['Basic Kit','Disco Kit','Garage Kit','Big Beat Kit','808 Kit','Lo-Fi Kit','Rock Kit','Techno Kit','Jazz Brush Kit']};
 let user={},cat='Pads',cur='FWarm Pad';try{user=JSON.parse(localStorage.getItem('pepenator.presets')||'{}')}catch(e){}
 const all=()=>{const L=[];Object.entries(LIB).forEach(([c,a])=>a.forEach(n=>L.push([c,n,'F'])));Object.keys(user).forEach(n=>L.push(['User',n,'U']));return L};
 function chip(t,on,fn,par){const b=document.createElement('button');b.textContent=t;b.className=on?'on':'';b.onclick=fn;par.append(b)}
