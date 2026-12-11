@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pepenator Vox — vocal effects processor</title>
 <style>
-:root{--ink:#0d0c08;--steel:#2b2c28;--steel2:#1c1d1a;--cream:#f2e8c9;--y:#ffc400;--red:#ff4b2e;--lcd:#7dffb0;--lcdbg:#04140a}
+:root{--ink:#0d0c08;--steel:#2b2c28;--steel2:#1c1d1a;--cream:#f2e8c9;--y:#ffc400;--red:#ff4b2e;--lcd:#7dffb0;--lcdbg:#04140a;--lbl:Futura,"Century Gothic","Avant Garde","Avenir Next Condensed","Trebuchet MS",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:#12120e url('') ;color:var(--cream);font:14px 'Segoe UI',Arial,sans-serif;padding:18px}
+body{margin:0;background:linear-gradient(180deg,#cd7428,#a44a10) fixed;color:var(--cream);font:14px 'Segoe UI',Arial,sans-serif;padding:18px}
 .rig{max-width:980px;margin:0 auto;background:linear-gradient(180deg,#33342f,#232420 60%,#1b1c18);border:3px solid var(--ink);border-radius:10px;box-shadow:0 10px 30px #000c,inset 0 1px 0 #ffffff22;padding:14px 16px 18px}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:2px solid #00000055;padding-bottom:10px;margin-bottom:12px}
 .logo{display:flex;align-items:baseline;gap:8px}
@@ -12,7 +12,7 @@ body{margin:0;background:#12120e url('') ;color:var(--cream);font:14px 'Segoe UI
 .logo b{font:italic 900 15px/1 Impact,'Arial Black',sans-serif;letter-spacing:3px;color:var(--y);transform:rotate(-2deg)}
 #lcd{font:700 16px 'Courier New',monospace;color:var(--lcd);background:var(--lcdbg);border:2px solid #000;border-radius:4px;padding:6px 12px;min-width:300px;flex:1;text-shadow:0 0 8px #7dffb088;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meter{width:120px;height:26px;background:var(--lcdbg);border:2px solid #000;border-radius:4px}
-button{font:600 12px 'Segoe UI',sans-serif;letter-spacing:.5px;color:var(--cream);background:linear-gradient(#4a4b44,#33342e);border:2px solid var(--ink);border-radius:5px;padding:8px 12px;cursor:pointer;box-shadow:0 2px 0 #0008,inset 0 1px 0 #ffffff1f}
+button{font:700 12px var(--lbl);letter-spacing:.5px;color:var(--cream);background:linear-gradient(#4a4b44,#33342e);border:2px solid var(--ink);border-radius:5px;padding:8px 12px;cursor:pointer;box-shadow:0 2px 0 #0008,inset 0 1px 0 #ffffff1f}
 button:hover{filter:brightness(1.15)}
 button.on{background:linear-gradient(#8a3b16,#6d2b0e);color:#ffe9b0;box-shadow:0 0 10px #ff4b2e66,inset 0 1px 0 #ffffff2e}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -20,14 +20,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes bl{50%{box-shadow:0 0 14px #ff2e1e}}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .sec{background:linear-gradient(#2a2b26,#20211c);border:2px solid var(--ink);border-radius:8px;padding:12px;margin-bottom:12px;box-shadow:inset 0 1px 0 #ffffff12}
-.sec h3{margin:0 0 10px;font:700 11px 'Segoe UI',sans-serif;letter-spacing:2.5px;color:var(--y);border-bottom:1px solid #ffc40033;padding-bottom:5px}
+.sec h3{margin:0 0 10px;font:700 11px var(--lbl);letter-spacing:2.5px;color:var(--y);border-bottom:1px solid #ffc40033;padding-bottom:5px}
 #presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px}
 #presets button{padding:9px 4px;font-size:12px}
-.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px 14px}
-.knob{display:flex;flex-direction:column;gap:3px}
-.knob label{font:700 10px 'Segoe UI',sans-serif;letter-spacing:1.2px;color:#cfc7a8}
-.knob .vv{font:700 10px 'Courier New',monospace;color:var(--y)}
-.knob input{width:100%;accent-color:var(--red)}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 8px}
+.kwrap{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}
+.kwrap label{font:700 9px var(--lbl);letter-spacing:1.2px;color:#cfc7a8;min-height:22px;display:flex;align-items:flex-end}
+.kwrap .vv{font:700 10px 'Courier New',monospace;color:var(--y);min-height:12px}
+.kwrap select{width:100%;padding:6px 4px;background:#151512;color:var(--cream);border:2px solid #000;border-radius:5px;font:700 11px var(--lbl);letter-spacing:.5px}
+.knob{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515 70%);border:2px solid #000;box-shadow:0 3px 5px #000b,inset 0 0 0 2px #ffffff14;cursor:ns-resize;touch-action:none;position:relative;transform:rotate(var(--a,-135deg))}
+.knob::after{content:'';position:absolute;left:50%;top:3px;width:3px;height:13px;margin-left:-1.5px;background:#fff;border-radius:2px}
+.knob:focus-visible{outline:2px solid #ffc400}
 .note{font-size:12px;color:#bdb492;margin:6px 2px 0}
 .note b{color:var(--y)}
 .warn{color:#ffb84d}
@@ -50,30 +53,29 @@ a{color:var(--y)}
  <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
 
  <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
- <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
-  <div class="knob"><label>INPUT</label><input type="range" id="kin" min="0" max="2" step=".01" value="1"><span class="vv" id="vin"></span></div>
-  <div class="knob"><label>PITCH (ST)</label><input type="range" id="kp" min="-12" max="12" step="1" value="0"><span class="vv" id="vp"></span></div>
-  <div class="knob"><label>PITCH MIX</label><input type="range" id="kpm" min="0" max="1" step=".01" value="0"><span class="vv" id="vpm"></span></div>
-  <div class="knob"><label>FILTER TYPE</label><select id="kft" style="width:100%;padding:4px"><option>Lowpass</option><option>Highpass</option><option selected>Bandpass</option><option>Off</option></select><span class="vv">&nbsp;</span></div>
-  <div class="knob"><label>TONE</label><input type="range" id="kf" min="200" max="8000" step="10" value="2400"><span class="vv" id="vf"></span></div>
-  <div class="knob"><label>DRIVE</label><input type="range" id="kd" min="0" max="1" step=".01" value="0"><span class="vv" id="vd"></span></div>
-  <div class="knob"><label>ROBOT</label><input type="range" id="kr" min="0" max="1" step=".01" value="0"><span class="vv" id="vr"></span></div>
-  <div class="knob"><label>ROBOT FREQ</label><input type="range" id="krf" min="20" max="400" step="1" value="50"><span class="vv" id="vrf"></span></div>
-  <div class="knob"><label>CHORUS</label><input type="range" id="kc" min="0" max="1" step=".01" value="0"><span class="vv" id="vc"></span></div>
-  <div class="knob"><label>ECHO TIME</label><input type="range" id="kt" min=".05" max="1" step=".01" value=".3"><span class="vv" id="vt"></span></div>
-  <div class="knob"><label>ECHO</label><input type="range" id="ke" min="0" max="1" step=".01" value="0"><span class="vv" id="ve"></span></div>
-  <div class="knob"><label>REVERB</label><input type="range" id="kv" min="0" max="1" step=".01" value="0"><span class="vv" id="vv"></span></div>
-  <div class="knob"><label>ROOM SIZE</label><input type="range" id="krs" min="0" max="1" step=".01" value=".4"><span class="vv" id="vrs"></span></div>
-  <div class="knob"><label>OUTPUT</label><input type="range" id="ko" min="0" max="1.5" step=".01" value="1"><span class="vv" id="vo"></span></div>
+  <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
+  <div class="kwrap" data-id="kin" data-v="1"><label>INPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kp" data-v="0"><label>PITCH (ST)</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kpm" data-v="0"><label>PITCH MIX</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap"><label>FILTER TYPE</label><select id="kft"><option>Lowpass</option><option>Highpass</option><option selected>Bandpass</option><option>Off</option></select></div>
+  <div class="kwrap" data-id="kf" data-v="2400"><label>TONE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kd" data-v="0"><label>DRIVE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kr" data-v="0"><label>ROBOT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="krf" data-v="50"><label>ROBOT FREQ</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kc" data-v="0"><label>CHORUS</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kt" data-v="0.3"><label>ECHO TIME</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="ke" data-v="0"><label>ECHO</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kv" data-v="0"><label>REVERB</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="krs" data-v="0.4"><label>ROOM SIZE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="ko" data-v="1"><label>OUTPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
  </div></div>
  <p class="note">Part of the <a href="index.html">Pepenator</a> family. Everything runs locally — your voice never leaves the browser.</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0;
-const P={};
-const KIN='#kin',ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','ko'];
-ids.forEach(id=>P[id]=$('#'+id));
+const P={kft:$('#kft')};
+const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','ko'];
 
 let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0;
 let ratio=1;
@@ -165,19 +167,7 @@ function applyAll(){
  const rs=+P.krs.value,sec=.4+rs*3.4;
  if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
  master.gain.value=panic?0:+P.ko.value;
- $('#vin').textContent=(+P.kin.value).toFixed(2);
- $('#vp').textContent=(+P.kp.value>0?'+':'')+(+P.kp.value)+' st';
- $('#vpm').textContent=Math.round(P.kpm.value*100)+'%';
- $('#vf').textContent=Math.round(+P.kf.value)+' Hz';
- $('#vd').textContent=Math.round(P.kd.value*100)+'%';
- $('#vr').textContent=Math.round(P.kr.value*100)+'%';
- $('#vrf').textContent=Math.round(+P.krf.value)+' Hz';
- $('#vc').textContent=Math.round(P.kc.value*100)+'%';
- $('#vt').textContent=(+P.kt.value).toFixed(2)+' s';
- $('#ve').textContent=Math.round(P.ke.value*100)+'%';
- $('#vv').textContent=Math.round(P.kv.value*100)+'%';
- $('#vrs').textContent=Math.round(P.krs.value*100)+'%';
- $('#vo').textContent=(+P.ko.value).toFixed(2);
+
 }
 const PRESETS={
  'Clean':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:.1,kr:0,kc:.12,kt:.3,ke:0,kv:.12,krs:.3,ko:1},
@@ -207,7 +197,17 @@ function lcd(t){$('#lcd').textContent=t}
 Object.keys(PRESETS).forEach(nm=>{
  const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
 });
-ids.forEach(id=>P[id].addEventListener('input',()=>{applyAll();if(curPreset){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===curPreset))}}));
+const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
+document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
+ const id=w.dataset.id,[a,b,st]=CFG[id],kn=w.querySelector('.knob'),vv=w.querySelector('.vv');
+ const setK=v=>{v=Math.min(b,Math.max(a,Math.round(v/st)*st));V[id]=v;kn.style.setProperty('--a',((v-a)/(b-a)*270-135)+'deg');vv.textContent=FMT[id](v);applyAll()};
+ V[id]=+w.dataset.v;DEF[id]=+w.dataset.v;
+ P[id]={get value(){return V[id]},set value(v){setK(v)}};
+ setK(V[id]);
+ kn.onpointerdown=e=>{kn.setPointerCapture(e.pointerId);const y0=e.clientY,v0=V[id];kn.onpointermove=m=>setK(v0+(y0-m.clientY)/(m.shiftKey?600:150)*(b-a));kn.onpointerup=()=>{kn.onpointermove=null}};
+ kn.onwheel=e=>{e.preventDefault();setK(V[id]-Math.sign(e.deltaY)*(b-a)/50)};
+ kn.ondblclick=()=>setK(DEF[id]);
+});
 $('#kft').addEventListener('change',applyAll);
 
 $('#start').onclick=async()=>{
