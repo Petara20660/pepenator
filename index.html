@@ -2,11 +2,199 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=pepenator.html">
-<title>Pepenator Synthesizer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pepenator — Browser Synthesizers</title>
+<meta name="description" content="Pepenator Retro polyphonic synthesizer and the Jammer loop recorder — play them right in your browser, with a mouse, computer keyboard or USB/MIDI keyboard.">
+<style>
+:root{--y:#f4c20d;--red:#d8281c;--ink:#16130a;--bg:#14100a;--panel:#1e1812;--line:#3a2f1e;--txt:#efe6d2;--dim:#b8a888}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--y)}
+h2{font-size:30px;margin:0 0 8px}
+h3{font-size:19px;color:var(--y);margin:26px 0 6px}
+.lead{color:var(--dim);font-size:18px}
+nav{position:sticky;top:0;z-index:10;background:#14100af2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
+.logo{font:italic 900 24px/1 Impact,Haettenschweiler,"Arial Black",sans-serif;letter-spacing:1px;color:var(--y);text-shadow:2px 2px 0 var(--red);transform:skew(-6deg);text-decoration:none}
+nav a.lnk{color:var(--txt);text-decoration:none;font-size:14px;letter-spacing:.5px}
+nav a.lnk:hover{color:var(--y)}
+nav .sp{flex:1}
+header.hero{padding:70px 0 40px;background:radial-gradient(ellipse at 70% -10%,#4a320855,transparent 55%),radial-gradient(ellipse at 10% 110%,#3a0d0855,transparent 55%)}
+.hero h1{font:italic 900 64px/1 Impact,Haettenschweiler,"Arial Black",sans-serif;margin:0 0 10px;color:var(--ink);text-shadow:2px 2px 0 var(--y),4px 4px 0 var(--red),6px 6px 0 #000;transform:skew(-4deg)}
+.hero .tag{font-size:20px;color:var(--dim);max-width:640px}
+.btns{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:6px;font-weight:700;letter-spacing:.5px;text-decoration:none;border:2px solid var(--y);color:var(--ink);background:var(--y);transition:transform .08s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--y)}
+section{padding:46px 0;border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h3{margin:0 0 8px;font-size:20px}
+.card p{color:var(--dim);font-size:14.5px;margin:0 0 14px}
+.card .st{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--y);border:1px solid var(--y);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.card .st.soon{color:var(--dim);border-color:var(--dim)}
+.embed{margin-top:34px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+.embed iframe{display:block;width:100%;height:940px;border:0;background:#2a1a10}
+.embed .cap{padding:8px 14px;font-size:12.5px;color:var(--dim);background:var(--panel);border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.blk{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:8px;padding:16px 18px}
+.blk h4{margin:0 0 6px;font-size:15.5px;color:var(--y)}
+.blk p{margin:0;font-size:14px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:14px}
+td,th{border:1px solid var(--line);padding:8px 12px;text-align:left}
+th{color:var(--y);font-weight:600;background:var(--panel)}
+td.k{font-family:"Courier New",monospace;color:var(--y);white-space:nowrap}
+ul{color:var(--dim);font-size:14.5px}
+li{margin:4px 0}
+footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+@media(max-width:700px){.hero h1{font-size:44px}.embed iframe{height:760px}}
+</style>
 </head>
 <body>
-<script>location.replace('pepenator.html')</script>
-<p>Redirecting to <a href="pepenator.html">Pepenator Synthesizer</a>&hellip;</p>
+<nav><div class="wrap">
+ <a class="logo" href="#">Pepenator</a>
+ <a class="lnk" href="#instruments">Instruments</a>
+ <a class="lnk" href="#retro">Pepenator Retro</a>
+ <a class="lnk" href="#jammer">Jammer</a>
+ <a class="lnk" href="#playing">Playing &amp; MIDI</a>
+ <a class="lnk" href="#roadmap">Roadmap</a>
+ <span class="sp"></span>
+ <a class="lnk" href="https://github.com/Petara20660/pepenator">GitHub</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+ <h1>Pepenator</h1>
+ <p class="tag">Real synthesizers that run entirely in your browser — no install, no plugins, no downloads. Play them here with your mouse, your computer keyboard, or plug in a USB/MIDI keyboard.</p>
+ <div class="btns">
+  <a class="btn" href="#play">Play now</a>
+  <a class="btn ghost" href="#retro">How it works</a>
+ </div>
+</div></header>
+
+<section id="instruments"><div class="wrap">
+ <h2>Instruments</h2>
+ <p class="lead">The Pepenator family grows over time. Every instrument is a single HTML file that runs offline in any modern browser.</p>
+ <div class="cards">
+  <div class="card">
+   <span class="st">AVAILABLE</span>
+   <h3>Pepenator Retro</h3>
+   <p>A polyphonic retro synthesizer with two oscillators, filters, envelopes, a full effects rack, an arpeggiator, a 16-step sequencer with Song mode and nine synthesized drum kits.</p>
+   <a class="btn" href="pepenator.html">Open the synth</a>
+  </div>
+  <div class="card">
+   <span class="st">AVAILABLE</span>
+   <h3>Jammer</h3>
+   <p>An 8-track loop recorder built into Pepenator Retro. Record the synth or your mic, arrange clips, mix tracks and export your song as a WAV file — all in sync.</p>
+   <a class="btn ghost" href="pepenator.html?jam=1">Open the Jammer</a>
+  </div>
+  <div class="card">
+   <span class="st soon">COMING SOON</span>
+   <h3>Pepenator V2</h3>
+   <p>A more advanced, modern synth with a fresh sound set, new presets and a contemporary interface. Under development — watch this space.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+ <h2>Play right here</h2>
+ <p class="lead">Press <b>Start Audio</b> inside the frame, pick a sound from the library and play with your mouse or keyboard. Everything on this page runs locally in your browser.</p>
+ <div class="embed">
+  <iframe src="pepenator.html" title="Pepenator Retro synthesizer" allow="midi"></iframe>
+  <div class="cap">Pepenator Retro, embedded and playable. <a href="pepenator.html" target="_blank">Open full screen</a> for the best experience.</div>
+ </div>
+</div></section>
+
+<section id="retro"><div class="wrap">
+ <h2>Pepenator Retro — how it works</h2>
+ <p class="lead">A complete subtractive synthesizer, faithful to the classics: oscillators into a filter, shaped by envelopes, dressed with effects. Every control on the panel is real and immediately audible.</p>
+
+ <h3>Sound engine</h3>
+ <div class="grid">
+  <div class="blk"><h4>Oscillator 1 &amp; 2</h4><p>Two oscillators with Sine, Triangle, Sawtooth and Square waves. Oscillator 2 plays an octave up or down and can be detuned up to ±50 cents against oscillator 1 for a wide, thick tone. Square waves have an adjustable pulse width for hollow, woody timbres.</p></div>
+  <div class="blk"><h4>Mixer &amp; voice modes</h4><p>Blend the two oscillators with one knob. Poly mode plays up to 16 simultaneous voices; Mono mode plays one note at a time with optional glide (portamento) — the classic lead and bass setup.</p></div>
+  <div class="blk"><h4>Harmonics (Advanced)</h4><p>Four extra overtone oscillators (3rd–6th) with a "Bark" parameter that strikes hard at the note start and settles — the secret behind the electric-piano and tine-style presets. Key tracking tames the overtones in the upper register.</p></div>
+ </div>
+
+ <h3>Filter &amp; envelopes</h3>
+ <div class="grid">
+  <div class="blk"><h4>Filter</h4><p>A resonant multimode filter: Lowpass, Highpass or Bandpass, with cutoff from 20 Hz to 20 kHz and resonance up to self-oscillation-adjacent sharpness.</p></div>
+  <div class="blk"><h4>Filter envelope</h4><p>A dedicated ADSR-style envelope that sweeps the filter cutoff — from subtle pluck definition to full acid squelch. Amount, attack, decay, sustain and release are all adjustable.</p></div>
+  <div class="blk"><h4>Amplifier envelope</h4><p>Classic attack / decay / sustain / release volume shaping, plus decay key tracking: low notes ring longer and high notes die away faster, like an acoustic instrument.</p></div>
+ </div>
+
+ <h3>Modulation &amp; effects</h3>
+ <div class="grid">
+  <div class="blk"><h4>LFO</h4><p>A low-frequency oscillator (0.1–20 Hz) that wobbles either the filter cutoff or the stereo position (auto-pan). The mod wheel adds depth on top as you play.</p></div>
+  <div class="blk"><h4>Effects rack</h4><p>Chorus, flanger (with feedback), vibrato and tremolo, each with their own rate. A stereo delay that syncs to the tempo (1/4, 1/8, dotted 1/8, 1/16) or runs free, feedback and mix included. Reverb in three room sizes: Room, Hall and Cathedral.</p></div>
+  <div class="blk"><h4>Tone shaping</h4><p>Drive distortion from warm crunch to fuzz, a bit crusher for gritty retro-digital texture, a compressor that glues everything together and a three-band EQ for bass, mids and treble.</p></div>
+ </div>
+
+ <h3>Sequencer, drums &amp; sounds</h3>
+ <div class="grid">
+  <div class="blk"><h4>16-step sequencer</h4><p>Each step holds a note (C2–C5) with On, Accent and Tie switches — plus its own drum triggers. Pattern length is 4–16 steps and swing shuffles every second step. Eight pattern slots store your patterns together with the sound they were made with.</p></div>
+  <div class="blk"><h4>Song mode</h4><p>Chain pattern slots (P1, P2, …) into a song that plays them in order and loops forever. The current pattern is highlighted while playing, patterns of different lengths work side by side, and each pattern brings its own sound with it. Chain a bass pattern into a drum beat and the sounds switch automatically.</p></div>
+  <div class="blk"><h4>Nine drum kits</h4><p>Fully synthesized, no samples: Basic, Disco, Garage, Big Beat, 808, Rock, Techno, Jazz Brush and Lo-Fi. Every key becomes a different drum — kicks, snares, claps, toms, open and closed hats, crash, ride, cowbell, congas and more, with the name written on each key. A built-in beat library loads A and B variations and one-bar fills for every style.</p></div>
+  <div class="blk"><h4>Arpeggiator</h4><p>Hold chords and the arp plays them as a pattern: rates from 1/4 to 1/32, up, down, up/down or random direction, spanning 1–3 octaves, with a gate control and a Hold/Latch mode that keeps it running after you let go.</p></div>
+  <div class="blk"><h4>Sound library</h4><p>30+ factory presets across Pads, Bass, Leads, Keys and Pluck &amp; FX — from Warm Pad and Fat Bass to Acid Squelch and Rhodesy. Save your own sounds in the browser and move everything between machines with JSON export/import.</p></div>
+  <div class="blk"><h4>Help built in</h4><p>The Info button turns on hover help: point at any control on the panel and a tooltip explains exactly what it does.</p></div>
+ </div>
+</div></section>
+
+<section id="jammer"><div class="wrap">
+ <h2>Jammer — how it works</h2>
+ <p class="lead">The Jammer is an 8-track loop recorder that lives inside Pepenator Retro. It records what you play, keeps everything on one synced clock and turns your improvisations into finished songs.</p>
+ <div class="grid">
+  <div class="blk"><h4>Recording</h4><p>Arm a track and the Jammer waits for the next bar start, then records. Record the synth, a microphone or line input, or both. Overdub mode stacks new takes on top of the track; Replace mode swaps the track for the new take. A count-in of one bar of clicks can lead you in, and the metronome is never recorded.</p></div>
+  <div class="blk"><h4>Sync</h4><p>The sequencer, arpeggiator, Jammer and tempo-synced delay all share one clock. Takes start on bar lines, their lengths snap to whole steps so loops chain seamlessly, and the tempo locks while a take is running so nothing drifts mid-recording. Latency compensation (auto-measured, adjustable 0–250 ms) keeps takes aligned with the beat on any device.</p></div>
+  <div class="blk"><h4>Rec to Jammer</h4><p>One button records the sequencer straight into a Jammer track, in time — a whole pattern pass, or a full Song-mode chain, becomes a single take you can then mix and arrange.</p></div>
+  <div class="blk"><h4>Arranging</h4><p>Drag clips around the timeline, trim their edges, split them at the playhead, copy, paste, duplicate, rename and recolor them. Set a loop region with adjustable snap (step, beat or bar), zoom the timeline, and undo any take, move or delete.</p></div>
+  <div class="blk"><h4>Mixer</h4><p>Every track has a fader, pan, mute and solo with a live level meter, plus a master volume. Solo one track to work on it, mute the rest, then balance your mix.</p></div>
+  <div class="blk"><h4>Saving &amp; export</h4><p>Songs save into the browser (with all 8 tracks and settings) or as a <b>.pepenator</b> file you can share — audio and arrangement included. Export the finished mix as a stereo WAV, 1 to 8 loop repetitions long.</p></div>
+ </div>
+
+ <h3>Jammer keyboard shortcuts</h3>
+ <table>
+  <tr><th>Key</th><th>Action</th></tr>
+  <tr><td class="k">Space</td><td>Play / stop the Jammer</td></tr>
+  <tr><td class="k">Enter</td><td>To song start (or loop start)</td></tr>
+  <tr><td class="k">Ctrl / Cmd + C</td><td>Copy the selected clip</td></tr>
+  <tr><td class="k">Ctrl / Cmd + V</td><td>Paste at the playhead</td></tr>
+  <tr><td class="k">Ctrl / Cmd + D</td><td>Duplicate after the clip</td></tr>
+ </table>
+</div></section>
+
+<section id="playing"><div class="wrap">
+ <h2>Playing the instruments</h2>
+ <p class="lead">Three ways to play — pick whichever suits you, or combine them.</p>
+ <div class="grid">
+  <div class="blk"><h4>Mouse &amp; touch</h4><p>Click or tap the on-screen keyboard (49 keys, C2–C6). Drag across the keys to glissando. The pitch and mod wheels respond to dragging, just like the real thing.</p></div>
+  <div class="blk"><h4>Computer keyboard</h4><p>Two octaves at your fingertips. Press <b>Escape</b> at any time to silence everything (panic).</p></div>
+  <div class="blk"><h4>USB / MIDI keyboard</h4><p>Connect any MIDI keyboard — Chrome and Edge support Web MIDI directly. Pitch bend, sustain pedal (CC64) and mod wheel (CC1) work out of the box.</p></div>
+ </div>
+ <table>
+  <tr><th>Keys</th><th>Notes</th></tr>
+  <tr><td class="k">Z S X D C V G B H N J M</td><td>Lower octave: C3 … B3</td></tr>
+  <tr><td class="k">Q 2 W 3 E R 5 T 6 Y 7 U</td><td>Upper octave: C4 … B4</td></tr>
+  <tr><td class="k">I 9 O 0 P</td><td>Upper extensions: C5 … E5</td></tr>
+  <tr><td class="k">Escape</td><td>Panic — stop all sound</td></tr>
+ </table>
+ <h3>MIDI Learn</h3>
+ <p class="lead" style="font-size:15px">Click <b>MIDI Learn</b>, click any knob on the panel, then move a knob or fader on your MIDI keyboard — the two are linked and the link is remembered. Clear the whole map with one button whenever you like.</p>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+ <h2>Roadmap</h2>
+ <p class="lead">Pepenator grows step by step. Planned next:</p>
+ <ul>
+  <li><b>Pepenator V2</b> — a more advanced, modern synthesizer: new sound engine flavor, contemporary presets and interface design.</li>
+  <li>More instruments in the family, each playable right on this site.</li>
+  <li>Continuous improvements to Pepenator Retro and the Jammer — Song mode, pattern-sound memory and recording sync upgrades are already live.</li>
+ </ul>
+</div></section>
+
+<footer><div class="wrap">
+ Pepenator — browser synthesizers. Source and updates on <a href="https://github.com/Petara20660/pepenator">GitHub</a>. Everything runs locally in your browser; nothing is uploaded anywhere.
+</div></footer>
 </body>
 </html>
