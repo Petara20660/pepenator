@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pepenator Vox — vocal effects processor</title>
+<style>
+:root{--ink:#0d0c08;--steel:#2b2c28;--steel2:#1c1d1a;--cream:#f2e8c9;--y:#ffc400;--red:#ff4b2e;--lcd:#7dffb0;--lcdbg:#04140a}
+*{box-sizing:border-box}
+body{margin:0;background:#12120e url('') ;color:var(--cream);font:14px 'Segoe UI',Arial,sans-serif;padding:18px}
+.rig{max-width:980px;margin:0 auto;background:linear-gradient(180deg,#33342f,#232420 60%,#1b1c18);border:3px solid var(--ink);border-radius:10px;box-shadow:0 10px 30px #000c,inset 0 1px 0 #ffffff22;padding:14px 16px 18px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:2px solid #00000055;padding-bottom:10px;margin-bottom:12px}
+.logo{display:flex;align-items:baseline;gap:8px}
+.logo span{font:900 30px/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;color:#151208;text-shadow:1px 1px 0 var(--y),2px 2px 0 #b8321f}
+.logo b{font:italic 900 15px/1 Impact,'Arial Black',sans-serif;letter-spacing:3px;color:var(--y);transform:rotate(-2deg)}
+#lcd{font:700 16px 'Courier New',monospace;color:var(--lcd);background:var(--lcdbg);border:2px solid #000;border-radius:4px;padding:6px 12px;min-width:300px;flex:1;text-shadow:0 0 8px #7dffb088;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meter{width:120px;height:26px;background:var(--lcdbg);border:2px solid #000;border-radius:4px}
+button{font:600 12px 'Segoe UI',sans-serif;letter-spacing:.5px;color:var(--cream);background:linear-gradient(#4a4b44,#33342e);border:2px solid var(--ink);border-radius:5px;padding:8px 12px;cursor:pointer;box-shadow:0 2px 0 #0008,inset 0 1px 0 #ffffff1f}
+button:hover{filter:brightness(1.15)}
+button.on{background:linear-gradient(#8a3b16,#6d2b0e);color:#ffe9b0;box-shadow:0 0 10px #ff4b2e66,inset 0 1px 0 #ffffff2e}
+button:disabled{opacity:.45;cursor:not-allowed}
+#rec.on{background:linear-gradient(#a02015,#701208);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{box-shadow:0 0 14px #ff2e1e}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sec{background:linear-gradient(#2a2b26,#20211c);border:2px solid var(--ink);border-radius:8px;padding:12px;margin-bottom:12px;box-shadow:inset 0 1px 0 #ffffff12}
+.sec h3{margin:0 0 10px;font:700 11px 'Segoe UI',sans-serif;letter-spacing:2.5px;color:var(--y);border-bottom:1px solid #ffc40033;padding-bottom:5px}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px}
+#presets button{padding:9px 4px;font-size:12px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px 14px}
+.knob{display:flex;flex-direction:column;gap:3px}
+.knob label{font:700 10px 'Segoe UI',sans-serif;letter-spacing:1.2px;color:#cfc7a8}
+.knob .vv{font:700 10px 'Courier New',monospace;color:var(--y)}
+.knob input{width:100%;accent-color:var(--red)}
+.note{font-size:12px;color:#bdb492;margin:6px 2px 0}
+.note b{color:var(--y)}
+.warn{color:#ffb84d}
+a{color:var(--y)}
+</style></head><body>
+<div class="rig">
+ <div class="top">
+  <div class="logo"><span>PEPENATOR</span><b>VOX</b></div>
+  <div id="lcd">PRESS START MIC</div>
+  <canvas id="meter" width="120" height="26"></canvas>
+ </div>
+ <div class="row">
+  <button id="start">▶ Start Mic</button>
+  <button id="stopmic" disabled>■ Mic off</button>
+  <button id="rec" disabled>● Rec take</button>
+  <button id="panic">Mute</button>
+  <label class="note" style="display:flex;align-items:center;gap:6px">Monitor <input type="checkbox" id="mon" checked></label>
+ </div>
+ <p class="note warn">⚠ Use headphones! Without them the microphone hears the speakers and the effect feeds back.</p>
+ <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
+
+ <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
+ <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
+  <div class="knob"><label>INPUT</label><input type="range" id="kin" min="0" max="2" step=".01" value="1"><span class="vv" id="vin"></span></div>
+  <div class="knob"><label>PITCH (ST)</label><input type="range" id="kp" min="-12" max="12" step="1" value="0"><span class="vv" id="vp"></span></div>
+  <div class="knob"><label>PITCH MIX</label><input type="range" id="kpm" min="0" max="1" step=".01" value="0"><span class="vv" id="vpm"></span></div>
+  <div class="knob"><label>FILTER TYPE</label><select id="kft" style="width:100%;padding:4px"><option>Lowpass</option><option>Highpass</option><option selected>Bandpass</option><option>Off</option></select><span class="vv">&nbsp;</span></div>
+  <div class="knob"><label>TONE</label><input type="range" id="kf" min="200" max="8000" step="10" value="2400"><span class="vv" id="vf"></span></div>
+  <div class="knob"><label>DRIVE</label><input type="range" id="kd" min="0" max="1" step=".01" value="0"><span class="vv" id="vd"></span></div>
+  <div class="knob"><label>ROBOT</label><input type="range" id="kr" min="0" max="1" step=".01" value="0"><span class="vv" id="vr"></span></div>
+  <div class="knob"><label>ROBOT FREQ</label><input type="range" id="krf" min="20" max="400" step="1" value="50"><span class="vv" id="vrf"></span></div>
+  <div class="knob"><label>CHORUS</label><input type="range" id="kc" min="0" max="1" step=".01" value="0"><span class="vv" id="vc"></span></div>
+  <div class="knob"><label>ECHO TIME</label><input type="range" id="kt" min=".05" max="1" step=".01" value=".3"><span class="vv" id="vt"></span></div>
+  <div class="knob"><label>ECHO</label><input type="range" id="ke" min="0" max="1" step=".01" value="0"><span class="vv" id="ve"></span></div>
+  <div class="knob"><label>REVERB</label><input type="range" id="kv" min="0" max="1" step=".01" value="0"><span class="vv" id="vv"></span></div>
+  <div class="knob"><label>ROOM SIZE</label><input type="range" id="krs" min="0" max="1" step=".01" value=".4"><span class="vv" id="vrs"></span></div>
+  <div class="knob"><label>OUTPUT</label><input type="range" id="ko" min="0" max="1.5" step=".01" value="1"><span class="vv" id="vo"></span></div>
+ </div></div>
+ <p class="note">Part of the <a href="index.html">Pepenator</a> family. Everything runs locally — your voice never leaves the browser.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0;
+const P={};
+const KIN='#kin',ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','ko'];
+ids.forEach(id=>P[id]=$('#'+id));
+
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0;
+let ratio=1;
+const N=()=>ctx.sampleRate;
+function shifter(){
+ sp=ctx.createScriptProcessor(2048,1,1);
+ const len=N(),buf=new Float32Array(len);let w=0,phase=0;
+ const G=Math.round(.09*N());
+ const read=(base,d)=>{let p=(base-d)%len;if(p<0)p+=len;const i0=p|0,fr=p-i0;const a=buf[i0],b=buf[(i0+1)%len];return a+(b-a)*fr};
+ sp.onaudioprocess=e=>{
+  const i=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);
+  for(let k=0;k<i.length;k++){buf[w]=i[k];w=(w+1)%len}
+  if(wetP<.005||Math.abs(ratio-1)<.001){o.set(i);return}
+  const H=G/2;
+  for(let k=0;k<o.length;k++){
+   phase+=ratio-1;if(phase>H)phase-=G;if(phase<-H)phase+=G;
+   const t2=phase>0?phase-G/2:phase+G/2;
+   const w1=Math.max(0,1-Math.abs(phase)/H),w2=Math.max(0,1-Math.abs(t2)/H);
+   const s=read(w,phase)*w1+read(w,t2)*w2;
+   o[k]=i[k]*(1-wetP)+s*wetP;
+  }
+ };
+ return sp;
+}
+function makeIR(sec){
+ const len=Math.max(1,Math.round(sec*N())),b=ctx.createBuffer(2,len,N());
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)}
+ return b;
+}
+function buildGraph(){
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
+ pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=0;
+ sp=shifter();pitchIn.connect(sp);sp.connect(pitchOut);
+ const dryP=ctx.createGain();pitchIn.connect(dryP);
+ const pmix=ctx.createGain();pitchOut.connect(pmix);dryP.connect(pmix);
+ filt=ctx.createBiquadFilter();filt.type='bandpass';filt.Q.value=1.2;
+ shaper=ctx.createWaveShaper();shaper.oversample='2x';setCurve(0);
+ ring=ctx.createGain();ring.gain.value=0;ringO=ctx.createOscillator();ringO.type='sine';ringO.frequency.value=50;ringO.connect(ring.gain);ringO.start();
+ chorusIn=ctx.createGain();
+ c1=ctx.createDelay(1);c2=ctx.createDelay(1);c1.delayTime.value=.017;c2.delayTime.value=.026;
+ cLfo1=ctx.createOscillator();cLfo2=ctx.createOscillator();cLfo1.frequency.value=.6;cLfo2.frequency.value=.8;
+ const cl1=ctx.createGain(),cl2=ctx.createGain();cl1.gain.value=.006;cl2.gain.value=.008;
+ cLfo1.connect(cl1);cl1.connect(c1.delayTime);cLfo2.connect(cl2);cl2.connect(c2.delayTime);cLfo1.start();cLfo2.start();
+ gL=ctx.createGain();gR=ctx.createGain();gL.gain.value=.5;gR.gain.value=.5;
+ const pL=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain(),pR=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+ if(pL.pan){pL.pan.value=-.7;pR.pan.value=.7}
+ dly=ctx.createDelay(2);dly.delayTime.value=.3;fb=ctx.createGain();fb.gain.value=0;fbF=ctx.createBiquadFilter();fbF.type='lowpass';fbF.frequency.value=3800;
+ conv=ctx.createConvolver();conv.buffer=makeIR(1.6);revG=ctx.createGain();revG.gain.value=0;
+ comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
+ master=ctx.createGain();master.gain.value=1;
+ analyser=ctx.createAnalyser();analyser.fftSize=512;
+ mediaDest=ctx.createMediaStreamDestination();
+ // routing
+ pmix.connect(filt);filt.connect(shaper);shaper.connect(ring);
+ ring.connect(chorusIn);
+ const postC=ctx.createGain();chorusIn.connect(postC);
+ gL.gain.value=0;gR.gain.value=0;postC.connect(gL);postC.connect(gR);
+ postC.connect(dly);dly.connect(fbF);fbF.connect(fb);fb.connect(dly);
+ postC.connect(conv);conv.connect(revG);
+ const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);
+ const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum);
+ sum.connect(comp);comp.connect(master);
+ master.connect(analyser);master.connect(ctx.destination);master.connect(mediaDest);
+ window._vox={dry,pmix,postC,gL,gR};
+ applyAll();
+ meterLoop();
+}
+function setCurve(a){
+ const n=256,c=new Float32Array(n);
+ for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=a<=0?x:Math.tanh(x*(1+a*6))/Math.tanh(1+a*6)}
+ shaper.curve=c;
+}
+function applyAll(){
+ if(!ctx)return;
+ inG.gain.value=+P.kin.value;
+ ratio=Math.pow(2,+P.kp.value/12);
+ wetP=+P.kpm.value;
+ filt.type=P.kft.value==='Off'?'allpass':P.kft.value.toLowerCase();
+ filt.frequency.value=+P.kf.value;filt.Q.value=P.kft.value==='Bandpass'?1.2:.8;
+ setCurve(+P.kd.value);
+ ringO.frequency.value=+P.krf.value;
+ const v=window._vox,rb=+P.kr.value;
+ ring.gain.value=rb;
+ v.gL.gain.value=+P.kc.value*.5;v.gR.gain.value=+P.kc.value*.5;
+ cLfo1.frequency.value=.6+ +P.kc.value*1.2;
+ dly.delayTime.value=+P.kt.value;fb.gain.value=+P.ke.value*.85;
+ revG.gain.value=+P.kv.value*.9;
+ const rs=+P.krs.value,sec=.4+rs*3.4;
+ if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
+ master.gain.value=panic?0:+P.ko.value;
+ $('#vin').textContent=(+P.kin.value).toFixed(2);
+ $('#vp').textContent=(+P.kp.value>0?'+':'')+(+P.kp.value)+' st';
+ $('#vpm').textContent=Math.round(P.kpm.value*100)+'%';
+ $('#vf').textContent=Math.round(+P.kf.value)+' Hz';
+ $('#vd').textContent=Math.round(P.kd.value*100)+'%';
+ $('#vr').textContent=Math.round(P.kr.value*100)+'%';
+ $('#vrf').textContent=Math.round(+P.krf.value)+' Hz';
+ $('#vc').textContent=Math.round(P.kc.value*100)+'%';
+ $('#vt').textContent=(+P.kt.value).toFixed(2)+' s';
+ $('#ve').textContent=Math.round(P.ke.value*100)+'%';
+ $('#vv').textContent=Math.round(P.kv.value*100)+'%';
+ $('#vrs').textContent=Math.round(P.krs.value*100)+'%';
+ $('#vo').textContent=(+P.ko.value).toFixed(2);
+}
+const PRESETS={
+ 'Clean':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:.1,kr:0,kc:.12,kt:.3,ke:0,kv:.12,krs:.3,ko:1},
+ 'Studio Plate':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:.08,kr:0,kc:.25,kt:.3,ke:.08,kv:.42,krs:.45,ko:1},
+ 'Cathedral':{kin:1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.15,kt:.4,ke:.1,kv:.6,krs:.85,ko:1},
+ 'Tape Echo':{kin:1,kp:0,kpm:0,kft:'Off',kf:7000,kd:.15,kr:0,kc:.1,kt:.34,ke:.4,kv:.15,krs:.35,ko:.95},
+ 'Telephone':{kin:1.2,kp:0,kpm:0,kft:'Bandpass',kf:1800,kd:.35,kr:0,kc:0,kt:.3,ke:0,kv:.06,krs:.2,ko:.9},
+ 'AM Radio':{kin:1.2,kp:0,kpm:0,kft:'Bandpass',kf:1100,kd:.55,kr:0,kc:0,kt:.25,ke:0,kv:.05,krs:.2,ko:.9},
+ 'Robot':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:.15,kr:.7,krf:50,kc:0,kt:.3,ke:.05,kv:.12,krs:.3,ko:.85},
+ 'Chipmunk':{kin:1,kp:7,kpm:1,kft:'Off',kf:8000,kd:0,kr:0,kc:.1,kt:.3,ke:0,kv:.1,krs:.3,ko:.9},
+ 'Deep Voice':{kin:1.1,kp:-6,kpm:1,kft:'Off',kf:7000,kd:.1,kr:0,kc:.08,kt:.3,ke:0,kv:.14,krs:.35,ko:1},
+ 'Octaver':{kin:1,kp:-12,kpm:.55,kft:'Off',kf:8000,kd:.05,kr:0,kc:.1,kt:.3,ke:0,kv:.1,krs:.3,ko:1},
+ 'Choir':{kin:1,kp:4,kpm:.35,kft:'Off',kf:9000,kd:0,kr:0,kc:.6,kt:.35,ke:.1,kv:.4,krs:.55,ko:.95},
+ 'Alien':{kin:1,kp:3,kpm:.8,kft:'Off',kf:8000,kd:.2,kr:.45,krf:120,kc:.2,kt:.42,ke:.3,kv:.25,krs:.5,ko:.9},
+ 'Underwater':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:600,kd:0,kr:0,kc:.55,kt:.5,ke:.2,kv:.3,krs:.6,ko:1},
+ 'Stadium':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.12,kt:.28,ke:.18,kv:.65,krs:1,ko:1}};
+let curPreset='';
+function loadPreset(nm){
+ const p=PRESETS[nm];if(!p)return;
+ ids.forEach(id=>{if(id==='kft')return;if(p[id]!==undefined)P[id].value=p[id]});
+ P.kft.value=p.kft;P.krf.value=p.krf!==undefined?p.krf:50;
+ curPreset=nm;applyAll();
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===nm));
+ lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
+}
+function lcd(t){$('#lcd').textContent=t}
+Object.keys(PRESETS).forEach(nm=>{
+ const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
+});
+ids.forEach(id=>P[id].addEventListener('input',()=>{applyAll();if(curPreset){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===curPreset))}}));
+$('#kft').addEventListener('change',applyAll);
+
+$('#start').onclick=async()=>{
+ if(!ctx)buildGraph();
+ if(ctx.state==='suspended')await ctx.resume();
+ if(stream){lcd('MIC ALREADY ON');return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ }catch(e){lcd('MIC PERMISSION DENIED');return}
+ src=ctx.createMediaStreamSource(stream);src.connect(inG);
+ $('#start').disabled=true;$('#stopmic').disabled=false;$('#rec').disabled=false;
+ lcd((curPreset||'CLEAN').toUpperCase()+' - MIC LIVE');
+};
+$('#stopmic').onclick=()=>{
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;if(src){src.disconnect();src=null}}
+ $('#start').disabled=false;$('#stopmic').disabled=true;$('#rec').disabled=true;
+ if(rec)$('#rec').click();
+ lcd('MIC OFF');
+};
+$('#rec').onclick=()=>{
+ if(!mediaDest)return;
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ chunks=[];try{rec=new MediaRecorder(mediaDest.stream)}catch(e){lcd('RECORDING NOT SUPPORTED');return}
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{
+  $('#rec').classList.remove('on');$('#rec').textContent='● Rec take';
+  const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pepenator-vox-take.webm';a.click();
+  lcd('TAKE SAVED - '+curPreset.toUpperCase());
+ };
+ rec.start();$('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
+ lcd('RECORDING - '+(curPreset||'CLEAN').toUpperCase());
+};
+$('#panic').onclick=()=>{
+ panic=panic?0:1;applyAll();
+ $('#panic').classList.toggle('on',!!panic);
+ lcd(panic?'MUTED':'READY');
+};
+function meterLoop(){
+ requestAnimationFrame(meterLoop);
+ const cv=$('#meter'),g=cv.getContext('2d');
+ g.clearRect(0,0,cv.width,cv.height);
+ if(!analyser)return;
+ const d=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(d);
+ let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]-128)/128);
+ const bars=20,on=Math.round(pk*bars*1.4);
+ for(let i=0;i<bars;i++){
+  g.fillStyle=i<on?(i>15?'#ff4b2e':i>11?'#ffc400':'#7dffb0'):'#0a2415';
+  g.fillRect(3+i*6,4,4,18);
+ }
+}
+lcd('PEPENATOR VOX - PRESS START MIC');
+loadPreset('Clean');
+</script>
+</body></html>
