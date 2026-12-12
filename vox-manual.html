@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pepenator Vox — User Guide</title>
+<meta name="description" content="Pepenator Vox user guide: setup with a USB mic or audio interface, every effect and knob explained, backing tracks, recording takes, and how to use Vox with Logic Pro, GarageBand and other audio software.">
+<style>
+:root{--y:#f4c20d;--red:#d8281c;--ink:#16130a;--bg:#14100a;--panel:#1e1812;--line:#3a2f1e;--txt:#efe6d2;--dim:#b8a888}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+a{color:var(--y)}
+h2{font-size:30px;margin:0 0 8px}
+.lead{color:var(--dim);font-size:18px}
+nav{position:sticky;top:0;z-index:10;background:#14100af2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:58px;flex-wrap:nowrap;overflow-x:auto}
+.logo{font:italic 900 24px/1 Impact,Haettenschweiler,"Arial Black",sans-serif;letter-spacing:1px;color:var(--y);text-shadow:2px 2px 0 var(--red);transform:skew(-6deg);text-decoration:none;white-space:nowrap}
+nav a.lnk{color:var(--txt);text-decoration:none;font-size:14px;letter-spacing:.5px;white-space:nowrap}
+nav a.lnk:hover{color:var(--y)}
+header.hero{padding:54px 0 34px;background:radial-gradient(ellipse at 70% -10%,#4a320855,transparent 55%),radial-gradient(ellipse at 10% 110%,#3a0d0855,transparent 55%)}
+.hero h1{font:italic 900 52px/1 Impact,Haettenschweiler,"Arial Black",sans-serif;margin:0 0 10px;color:var(--ink);text-shadow:2px 2px 0 var(--y),4px 4px 0 var(--red),6px 6px 0 #000;transform:skew(-4deg)}
+.hero .tag{font-size:19px;color:var(--dim);max-width:640px}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h3{font-size:19px;color:var(--y);margin:26px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.blk{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:8px;padding:16px 18px}
+.blk h4{margin:0 0 6px;font-size:15.5px;color:var(--y)}
+.blk p{margin:0;font-size:14px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:14px}
+td,th{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{color:var(--y);font-weight:600;background:var(--panel)}
+td.k{font-family:"Courier New",monospace;color:var(--y);white-space:nowrap}
+ol,ul{color:var(--dim);font-size:14.5px}
+li{margin:5px 0}
+.flow{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-family:"Courier New",monospace;font-size:13px;color:var(--y);overflow-x:auto;white-space:pre;line-height:1.7;margin-top:14px}
+.warn{color:#ffb84d}
+footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="logo" href="index.html">Pepenator</a>
+ <a class="lnk" href="#start">Getting started</a>
+ <a class="lnk" href="#signal">Signal flow</a>
+ <a class="lnk" href="#effects">Effects</a>
+ <a class="lnk" href="#knobs">Knobs</a>
+ <a class="lnk" href="#recording">Recording</a>
+ <a class="lnk" href="#daw">Logic &amp; DAWs</a>
+ <a class="lnk" href="#trouble">Troubleshooting</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+ <h1>Pepenator Vox</h1>
+ <p class="tag">User guide — how to set up the vocal effects processor, what every control does, and how to get your takes into Logic Pro, GarageBand or any other audio software.</p>
+ <p class="lead"><a href="vox.html">Open Pepenator Vox</a> · <a href="index.html">Back to the Pepenator site</a></p>
+</div></header>
+
+<section id="start"><div class="wrap">
+ <h2>Getting started</h2>
+ <ol>
+  <li><b>Plug in a microphone</b> — a USB mic or the input of an audio interface works directly. A headset mic works too.</li>
+  <li><b>Put on headphones.</b> This is important: on speakers the mic hears the effect coming back and the sound feeds away into a howling loop. <span class="warn">Always monitor with headphones.</span></li>
+  <li><b>Press ▶ Start Mic</b> and allow the browser to use the microphone. Vox switches off echo cancellation, noise suppression and automatic gain control so your voice arrives raw and full quality.</li>
+  <li><b>Pick an effect</b> from the 17 presets, then fine-tune with the knobs. The green LCD shows what is loaded.</li>
+  <li><b>Sing or speak.</b> Watch the waveform window — it shows the level of exactly what gets recorded. If the red <b>CLIP</b> light flashes, turn down the INPUT knob until it stops.</li>
+ </ol>
+ <p class="lead" style="font-size:15px">Vox runs entirely in your browser (Chrome or Edge recommended) — nothing is installed, nothing is uploaded. Your voice never leaves your machine.</p>
+</div></section>
+
+<section id="signal"><div class="wrap">
+ <h2>Signal flow</h2>
+ <p class="lead">Everything you sing passes through this chain — the same order as a hardware vocal rack:</p>
+ <div class="flow">Mic / line input
+   → Input gain → 75 Hz rumble filter
+   → Pitch paths:  manual pitch shifter · harmony layers · auto-tune corrector
+   → Tone filter (low / high / band-pass) → Drive (tube-style saturation)
+   → Robot (ring modulator) · Vocoder (6-band)
+   → Stereo chorus → Echo (up to 85% feedback) → Reverb (room size 0.4–3.8 s)
+   → Compressor → Output → headphones + recorder
+                                  → backing track mixed in → recorder</div>
+ <p class="lead" style="font-size:15px">The compressor at the end evens out the level before recording, and the waveform window taps the same point — so what you see is exactly what the recorder gets, backing track included.</p>
+</div></section>
+
+<section id="effects"><div class="wrap">
+ <h2>The effects (presets)</h2>
+ <table>
+  <tr><th>Preset</th><th>What it does</th></tr>
+  <tr><td class="k">Clean</td><td>Your voice, gently compressed with a touch of room. A good starting point.</td></tr>
+  <tr><td class="k">Studio Plate</td><td>Polished vocal: subtle chorus and a studio-style reverb plate.</td></tr>
+  <tr><td class="k">Cathedral</td><td>Huge, long stone-hall reverb.</td></tr>
+  <tr><td class="k">Tape Echo</td><td>Warm saturation with a repeating tape-style echo.</td></tr>
+  <tr><td class="k">Telephone</td><td>Narrow band-pass around 1.8 kHz plus crunch — the classic phone call.</td></tr>
+  <tr><td class="k">AM Radio</td><td>Even narrower and dirtier, like a small transistor radio.</td></tr>
+  <tr><td class="k">Robot</td><td>Ring modulation at 50 Hz gives the classic sci-fi robot voice. Turn ROBOT FREQ for different characters.</td></tr>
+  <tr><td class="k">Vocoder</td><td>Your voice controls a synthesized carrier — a singing, chattering robot choir. Sing steady notes for the clearest effect.</td></tr>
+  <tr><td class="k">Harmonizer</td><td>Adds two extra voices a third and a fifth above yours. Choose the interval pair with HARMONY TYPE.</td></tr>
+  <tr><td class="k">Auto-Tune</td><td>Snaps every note you sing to the nearest semitone — the hard-corrected pop sound. Small amounts give subtle polish.</td></tr>
+  <tr><td class="k">Chipmunk</td><td>Pitch shifted up 7 semitones.</td></tr>
+  <tr><td class="k">Deep Voice</td><td>Pitch shifted down 6 semitones.</td></tr>
+  <tr><td class="k">Octaver</td><td>Blends your normal voice with the same voice one octave down.</td></tr>
+  <tr><td class="k">Choir</td><td>A pitched layer plus heavy chorus — a one-person choir.</td></tr>
+  <tr><td class="k">Alien</td><td>Pitch + ring modulation + echo for creature voices.</td></tr>
+  <tr><td class="k">Underwater</td><td>Low-passed wobbly chorus, like speaking in a pool.</td></tr>
+  <tr><td class="k">Stadium</td><td>Big, bright hall with a slap echo.</td></tr>
+ </table>
+</div></section>
+
+<section id="knobs"><div class="wrap">
+ <h2>The knobs</h2>
+ <p class="lead">Drag a knob up or down to turn it. Mouse wheel = coarse, hold <b>Shift</b> while dragging = fine, double-click = reset to default.</p>
+ <table>
+  <tr><th>Knob</th><th>Range</th><th>What it does</th></tr>
+  <tr><td class="k">INPUT</td><td>0 – 2.00</td><td>Microphone input level. Raise for a quiet mic, lower if the CLIP light flashes.</td></tr>
+  <tr><td class="k">PITCH (ST)</td><td>−12 … +12</td><td>Shifts your voice in semitones (granular shifter).</td></tr>
+  <tr><td class="k">PITCH MIX</td><td>0 – 100%</td><td>How much of the shifted voice is blended in. 0% = normal, 100% = fully shifted.</td></tr>
+  <tr><td class="k">FILTER TYPE</td><td>LP / HP / BP / Off</td><td>Tone filter character: low-pass (dark), high-pass (thin), band-pass (telephone).</td></tr>
+  <tr><td class="k">TONE</td><td>200 – 8000 Hz</td><td>Filter cutoff frequency.</td></tr>
+  <tr><td class="k">DRIVE</td><td>0 – 100%</td><td>Tanh-style saturation: from warmth to fuzz.</td></tr>
+  <tr><td class="k">VOCODER</td><td>0 – 100%</td><td>Blends in the 6-band vocoder: your voice shapes a synthesized carrier tone.</td></tr>
+  <tr><td class="k">HARMONY</td><td>0 – 100%</td><td>Level of the two added harmony voices.</td></tr>
+  <tr><td class="k">HARMONY TYPE</td><td>3 pairs</td><td>Maj 3rd + 5th, Min 3rd + 5th, or 4th + 5th above your melody.</td></tr>
+  <tr><td class="k">AUTOTUNE</td><td>0 – 100%</td><td>Blends in the pitch-corrected voice. Each note snaps to the nearest semitone.</td></tr>
+  <tr><td class="k">ROBOT</td><td>0 – 100%</td><td>Ring modulation depth (robot effect).</td></tr>
+  <tr><td class="k">ROBOT FREQ</td><td>20 – 400 Hz</td><td>Ring modulation frequency — the robot's "pitch".</td></tr>
+  <tr><td class="k">CHORUS</td><td>0 – 100%</td><td>Stereo chorus width (two modulated delays).</td></tr>
+  <tr><td class="k">ECHO TIME</td><td>0.05 – 1.0 s</td><td>Delay time between repeats.</td></tr>
+  <tr><td class="k">ECHO</td><td>0 – 100%</td><td>Repeat level (feedback up to 85%, always darkened to avoid howling).</td></tr>
+  <tr><td class="k">REVERB</td><td>0 – 100%</td><td>Reverb amount.</td></tr>
+  <tr><td class="k">ROOM SIZE</td><td>0 – 100%</td><td>Reverb length: room (0.4 s) to cathedral (3.8 s).</td></tr>
+  <tr><td class="k">BACKING VOL</td><td>0 – 1.50</td><td>Volume of the loaded backing track.</td></tr>
+  <tr><td class="k">OUTPUT</td><td>0 – 1.50</td><td>Master output level (what you hear and what gets recorded).</td></tr>
+ </table>
+ <p class="lead" style="font-size:15px">The top bar adds: <b>▶ Start Mic</b> / <b>■ Mic off</b>, <b>● Rec take</b>, <b>Mute</b> (instant silence without stopping a recording), <b>Load backing</b>, <b>Play backing</b>, <b>Loop</b> and the <b>Monitor</b> checkbox (hear your own voice — leave it on with headphones, off if you route the output elsewhere).</p>
+</div></section>
+
+<section id="recording"><div class="wrap">
+ <h2>Backing tracks &amp; recording takes</h2>
+ <div class="grid">
+  <div class="blk"><h4>Load a backing track</h4><p>Press <b>Load backing</b> and pick any audio file (mp3, wav, m4a, ogg…). Press <b>Play backing</b> to hear it; <b>Loop</b> repeats it endlessly so you can sing take after take. BACKING VOL balances it against your voice.</p></div>
+  <div class="blk"><h4>Record</h4><p>Press <b>Rec take</b> while the backing plays, sing, then press again to stop. Without a backing you get one file (<b>pepenator-vox-take.webm</b>). With a backing you get two: the full mix (<b>pepenator-vox-take.webm</b>) and your voice alone (<b>pepenator-vox-voice.webm</b>).</p></div>
+  <div class="blk"><h4>Use the voice-only track</h4><p>The voice-only file is your processed vocal with no backing — drop it into any DAW or editor to build your own song around it. Both files download automatically to your browser's download folder.</p></div>
+  <div class="blk"><h4>Watch the waveform</h4><p>The waveform shows the recorded level in real time. Keep it green and away from the edges; when <b>CLIP</b> flashes red, lower INPUT (or BACKING VOL) — clipped audio cannot be repaired afterwards.</p></div>
+ </div>
+</div></section>
+
+<section id="daw"><div class="wrap">
+ <h2>Using Vox with Logic Pro, GarageBand &amp; other software</h2>
+ <p class="lead">Vox is a browser device, and it works with your DAW in two ways:</p>
+ <div class="grid">
+  <div class="blk"><h4>Way 1 — import the file (offline)</h4><p>Record a take in Vox, then drag the downloaded <b>.webm</b> file onto your computer. WebM uses the Opus codec; convert it to WAV once with VLC (Media → Convert/Save), the free <b>ffmpeg</b> command (<span class="k" style="white-space:normal">ffmpeg -i take.webm take.wav</span>) or any online converter, then import the WAV into Logic / GarageBand / Ableton like any audio file. Best for finishing a song.</p></div>
+  <div class="blk"><h4>Way 2 — real-time routing (live)</h4><p>Send Vox's output into your DAW with a virtual audio cable: <b>BlackHole</b> or <b>Loopback</b> on macOS, <b>VB-Cable</b> or <b>VoiceMeeter</b> on Windows. Set the system output (or the browser tab's output) to the virtual device, arm an audio track in Logic with that device as input, press record in the DAW and sing over a project playing there. Turn Vox's <b>Monitor</b> checkbox off so you only hear the DAW's monitoring. Best for jamming in time with your project.</p></div>
+  <div class="blk"><h4>Latency note</h4><p>Browser processing adds a small delay (typically 10–40 ms). For real-time routing, sing with the backing a touch ahead and nudge the recorded region earlier in the DAW, or just use Way 1 — the voice-only file is always perfectly takeable because it starts when you press Rec.</p></div>
+  <div class="blk"><h4>Alternative — mic straight into the DAW</h4><p>Logic has its own pitch correction, vocoders and harmonizers. If you want the take as raw audio, plug the mic into your interface and record in the DAW directly — Vox is there when you want its specific retro character or a quick, zero-setup effect chain.</p></div>
+ </div>
+</div></section>
+
+<section id="trouble"><div class="wrap">
+ <h2>Troubleshooting</h2>
+ <table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td class="k">No sound / flat waveform</td><td>Check the mic is selected as the system input, press Start Mic again, and raise INPUT. Some interfaces need their own monitoring software for zero-latency listening.</td></tr>
+  <tr><td class="k">Howling / feedback</td><td>You are on speakers. Use headphones, or turn Monitor off and lower INPUT.</td></tr>
+  <tr><td class="k">CLIP flashes constantly</td><td>Lower INPUT (and BACKING VOL if the backing is hot). The compressor helps, but it cannot rescue hard clipping.</td></tr>
+  <tr><td class="k">Autotune jumps oddly</td><td>It tracks one pitch at a time — sing one steady note, not chords. Unvoiced sounds (s, t, breath) pass through untouched by design.</td></tr>
+  <tr><td class="k">Vocoder sounds muddy</td><td>Sing clear, steady vowels; it follows the pitch it detects. Raise INPUT so the analysis gets a strong signal.</td></tr>
+  <tr><td class="k">Backing will not load</td><td>Use a common format (mp3/wav/m4a/ogg). DRM-protected store files cannot be decoded by the browser.</td></tr>
+  <tr><td class="k">Recording button disabled</td><td>Start the mic first — the recorder taps the live chain.</td></tr>
+ </table>
+</div></section>
+
+<footer><div class="wrap">
+ Pepenator Vox — part of the <a href="index.html">Pepenator</a> browser instrument family. Everything runs locally in your browser; nothing is uploaded anywhere.
+</div></footer>
+</body>
+</html>

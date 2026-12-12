@@ -68,6 +68,10 @@ a{color:var(--y)}
   <div class="kwrap" data-id="kd" data-v="0"><label>DRIVE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kr" data-v="0"><label>ROBOT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="krf" data-v="50"><label>ROBOT FREQ</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kvc" data-v="0"><label>VOCODER</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="kh" data-v="0"><label>HARMONY</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap"><label>HARMONY TYPE</label><select id="khs"><option>Maj 3rd + 5th</option><option>Min 3rd + 5th</option><option>4th + 5th</option></select></div>
+  <div class="kwrap" data-id="kat" data-v="0"><label>AUTOTUNE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kc" data-v="0"><label>CHORUS</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kt" data-v="0.3"><label>ECHO TIME</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="ke" data-v="0"><label>ECHO</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -76,36 +80,83 @@ a{color:var(--y)}
   <div class="kwrap" data-id="kbv" data-v="1"><label>BACKING VOL</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="ko" data-v="1"><label>OUTPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
  </div></div>
- <p class="note">Part of the <a href="index.html">Pepenator</a> family. Everything runs locally — your voice never leaves the browser.</p>
+ <p class="note">Part of the <a href="index.html">Pepenator</a> family — read the <a href="vox-manual.html">user guide</a> for setup, every knob and DAW tips. Everything runs locally; your voice never leaves the browser.</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0,recV=null,chunksV=[],bkBuf=null,bkSrc=null,clipT=0,ph=0;
-const P={kft:$('#kft')};
-const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','ko'];
+const P={kft:$('#kft'),khs:$('#khs')};
+const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','kh','khs','kat','kvc','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0,bkVol,bkMon,voxMon,voxMix;
-let ratio=1;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0,bkVol,bkMon,voxMon,voxMix,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
+let vocAmt=0;
 const N=()=>ctx.sampleRate;
-function shifter(){
- sp=ctx.createScriptProcessor(2048,1,1);
+function shifter(r0){
+ const node=ctx.createScriptProcessor(2048,1,1);
  const len=N(),buf=new Float32Array(len);let w=0,phase=0;
  const G=Math.round(.09*N());
  const read=(base,d)=>{let p=(base-d)%len;if(p<0)p+=len;const i0=p|0,fr=p-i0;const a=buf[i0],b=buf[(i0+1)%len];return a+(b-a)*fr};
- sp.onaudioprocess=e=>{
+ node.ratio=r0;node.wet=1;
+ node.onaudioprocess=e=>{
   const i=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);
   for(let k=0;k<i.length;k++){buf[w]=i[k];w=(w+1)%len}
-  if(wetP<.005||Math.abs(ratio-1)<.001){o.set(i);return}
-  const H=G/2;
+  if(node.wet<.005||Math.abs(node.ratio-1)<.001){o.set(i);return}
+  const rt=node.ratio,H=G/2;
   for(let k=0;k<o.length;k++){
-   phase+=ratio-1;if(phase>H)phase-=G;if(phase<-H)phase+=G;
+   phase+=rt-1;if(phase>H)phase-=G;if(phase<-H)phase+=G;
    const t2=phase>0?phase-G/2:phase+G/2;
    const w1=Math.max(0,1-Math.abs(phase)/H),w2=Math.max(0,1-Math.abs(t2)/H);
    const s=read(w,phase)*w1+read(w,t2)*w2;
-   o[k]=i[k]*(1-wetP)+s*wetP;
+   o[k]=i[k]*(1-node.wet)+s*node.wet;
   }
  };
- return sp;
+ return node;
+}
+function detectF0(d,sr){
+ const ds=2,n=1024;
+ if(d.length<n*ds)return 0;
+ let e0=0;for(let k=0;k<n;k++){const v=d[k*ds];e0+=v*v}
+ if(e0<.01)return 0;
+ let best=0,bl=0;
+ const minL=Math.floor(sr/ds/500),maxL=Math.floor(sr/ds/70);
+ for(let l=minL;l<=maxL;l++){
+  let sm=0,en=0;
+  for(let k=0;k<n-l;k++){const a=d[k*ds],b=d[(k+l)*ds];sm+=a*b;en+=b*b}
+  const r=sm/Math.sqrt(e0*en+1e-12);
+  if(r>best){best=r;bl=l}
+ }
+ if(best<.35||!bl)return 0;
+ return sr/ds/bl;
+}
+function vocoder(){
+ const node=ctx.createScriptProcessor(2048,1,1);
+ const sr=N(),Q=6,centers=[200,420,860,1700,3000,4400];
+ const mkc=f=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),a0=1+al;return[al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0]};
+ const bd=centers.map(f=>({c:mkc(f),m:{x1:0,x2:0,y1:0,y2:0},s:{x1:0,x2:0,y1:0,y2:0},e:0}));
+ let cph=0;
+ node.onaudioprocess=e=>{
+  const i=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);
+  if(vocAmt<.005){o.set(i);return}
+  const f0=detectF0(i,sr),cf=f0>0?f0:120;
+  for(let k=0;k<o.length;k++){
+   const x=i[k];
+   cph+=cf/sr;if(cph>1)cph--;
+   const cs=(cph*2-1)*.55;
+   let v=0;
+   for(const b of bd){
+    const B=b.c;
+    let y=B[0]*x+B[1]*b.m.x1+B[2]*b.m.x2-B[3]*b.m.y1-B[4]*b.m.y2;
+    b.m.x2=b.m.x1;b.m.x1=x;b.m.y2=b.m.y1;b.m.y1=y;
+    const a=Math.abs(y);
+    b.e+=a>b.e?(a-b.e)*.35:(a-b.e)*.08;
+    let z=B[0]*cs+B[1]*b.s.x1+B[2]*b.s.x2-B[3]*b.s.y1-B[4]*b.s.y2;
+    b.s.x2=b.s.x1;b.s.x1=cs;b.s.y2=b.s.y1;b.s.y1=z;
+    v+=z*b.e;
+   }
+   o[k]=i[k]*(1-vocAmt)+v*1.8*vocAmt;
+  }
+ };
+ return node;
 }
 function makeIR(sec){
  const len=Math.max(1,Math.round(sec*N())),b=ctx.createBuffer(2,len,N());
@@ -116,9 +167,25 @@ function buildGraph(){
  ctx=new(window.AudioContext||window.webkitAudioContext)();
  inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
  pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=0;
- sp=shifter();pitchIn.connect(sp);sp.connect(pitchOut);
+ sp=shifter(1);pitchIn.connect(sp);sp.connect(pitchOut);
  const dryP=ctx.createGain();pitchIn.connect(dryP);
  const pmix=ctx.createGain();pitchOut.connect(pmix);dryP.connect(pmix);
+ atIn=ctx.createGain();atSp=shifter(1);atOut=ctx.createGain();atOut.gain.value=0;
+ atIn.connect(atSp);atSp.connect(atOut);atOut.connect(pmix);
+ const atBase=atSp.onaudioprocess;
+ atSp.onaudioprocess=e=>{
+  const i=e.inputBuffer.getChannelData(0);
+  if(+P.kat.value>.01){
+   const f0=detectF0(i,N());
+   if(f0>0){const sem=Math.round(12*Math.log2(f0/440));atSp.ratio=Math.pow(2,sem/12)/(f0/440)}else atSp.ratio=1;
+  }
+  atBase(e);
+ };
+ hIn=ctx.createGain();h1=shifter(Math.pow(2,4/12));h2=shifter(Math.pow(2,7/12));hMix=ctx.createGain();hMix.gain.value=0;
+ hIn.connect(h1);hIn.connect(h2);h1.connect(hMix);h2.connect(hMix);hMix.connect(pmix);
+ vocIn=ctx.createGain();vocSp=vocoder();vocOut=ctx.createGain();vocOut.gain.value=1;
+ vocIn.connect(vocSp);vocSp.connect(vocOut);
+ inG.connect(hp);hp.connect(pitchIn);hp.connect(atIn);hp.connect(hIn);hp.connect(vocIn);
  filt=ctx.createBiquadFilter();filt.type='bandpass';filt.Q.value=1.2;
  shaper=ctx.createWaveShaper();shaper.oversample='2x';setCurve(0);
  ring=ctx.createGain();ring.gain.value=0;ringO=ctx.createOscillator();ringO.type='sine';ringO.frequency.value=50;ringO.connect(ring.gain);ringO.start();
@@ -144,7 +211,7 @@ function buildGraph(){
  gL.gain.value=0;gR.gain.value=0;postC.connect(gL);postC.connect(gR);
  postC.connect(dly);dly.connect(fbF);fbF.connect(fb);fb.connect(dly);
  postC.connect(conv);conv.connect(revG);
- const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);
+ const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);vocOut.connect(sum);
  const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum);
  sum.connect(comp);comp.connect(master);comp.connect(voxMix);comp.connect(voxMon);
  bkVol.connect(master);bkVol.connect(bkMon);
@@ -161,8 +228,11 @@ function setCurve(a){
 function applyAll(){
  if(!ctx)return;
  inG.gain.value=+P.kin.value;
- ratio=Math.pow(2,+P.kp.value/12);
- wetP=+P.kpm.value;
+ sp.ratio=Math.pow(2,+P.kp.value/12);sp.wet=+P.kpm.value;
+ atSp._on=+P.kat.value;atOut.gain.value=+P.kat.value;
+ const hm={'Maj 3rd + 5th':[4,7],'Min 3rd + 5th':[3,7],'4th + 5th':[5,7]}[P.khs.value]||[4,7];
+ h1.ratio=Math.pow(2,hm[0]/12);h2.ratio=Math.pow(2,hm[1]/12);hMix.gain.value=+P.kh.value*.5;
+ vocAmt=+P.kvc.value;
  filt.type=P.kft.value==='Off'?'allpass':P.kft.value.toLowerCase();
  filt.frequency.value=+P.kf.value;filt.Q.value=P.kft.value==='Bandpass'?1.2:.8;
  setCurve(+P.kd.value);
@@ -195,12 +265,15 @@ const PRESETS={
  'Choir':{kin:1,kp:4,kpm:.35,kft:'Off',kf:9000,kd:0,kr:0,kc:.6,kt:.35,ke:.1,kv:.4,krs:.55,ko:.95},
  'Alien':{kin:1,kp:3,kpm:.8,kft:'Off',kf:8000,kd:.2,kr:.45,krf:120,kc:.2,kt:.42,ke:.3,kv:.25,krs:.5,ko:.9},
  'Underwater':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:600,kd:0,kr:0,kc:.55,kt:.5,ke:.2,kv:.3,krs:.6,ko:1},
- 'Stadium':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.12,kt:.28,ke:.18,kv:.65,krs:1,ko:1}};
+ 'Stadium':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.12,kt:.28,ke:.18,kv:.65,krs:1,ko:1},
+ 'Vocoder':{kin:1.3,kp:0,kpm:0,kft:'Off',kf:8000,kd:.1,kr:0,kvc:.85,kh:0,kat:0,kc:.05,kt:.3,ke:.05,kv:.1,krs:.3,ko:.95},
+ 'Harmonizer':{kin:1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kvc:0,kh:.65,kat:0,kc:.2,kt:.3,ke:0,kv:.25,krs:.45,ko:1},
+ 'Auto-Tune':{kin:1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kvc:0,kh:.2,kat:.95,kc:.15,kt:.3,ke:0,kv:.2,krs:.4,ko:1}};
 let curPreset='';
 function loadPreset(nm){
  const p=PRESETS[nm];if(!p)return;
- ids.forEach(id=>{if(id==='kft')return;if(p[id]!==undefined)P[id].value=p[id]});
- P.kft.value=p.kft;P.krf.value=p.krf!==undefined?p.krf:50;
+ ids.forEach(id=>{if(id==='kft'||id==='khs')return;if(p[id]!==undefined)P[id].value=p[id]});
+ P.kft.value=p.kft;P.khs.value=p.khs||'Maj 3rd + 5th';P.krf.value=p.krf!==undefined?p.krf:50;
  curPreset=nm;applyAll();
  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===nm));
  lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
@@ -209,7 +282,7 @@ function lcd(t){$('#lcd').textContent=t}
 Object.keys(PRESETS).forEach(nm=>{
  const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
 });
-const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),ko:v=>v.toFixed(2)};
+const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],kh:[0,1,.01],kat:[0,1,.01],kvc:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),kh:v=>Math.round(v*100)+'%',kat:v=>Math.round(v*100)+'%',kvc:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
 document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  const id=w.dataset.id,[a,b,st]=CFG[id],kn=w.querySelector('.knob'),vv=w.querySelector('.vv');
  const setK=v=>{v=Math.min(b,Math.max(a,Math.round(v/st)*st));V[id]=v;kn.style.setProperty('--a',((v-a)/(b-a)*270-135)+'deg');vv.textContent=FMT[id](v);applyAll()};
