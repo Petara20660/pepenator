@@ -36,6 +36,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .warn{color:#ffb84d}
 a{color:var(--y)}
 #wave{display:block;width:100%;height:70px;background:var(--lcdbg);border:2px solid #000;border-radius:4px}
+.wavrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+#kwd{padding:4px 6px;background:#151512;color:var(--cream);border:2px solid #000;border-radius:5px;font:700 11px var(--lbl)}
 </style></head><body>
 <div class="rig">
  <div class="top">
@@ -57,7 +59,7 @@ a{color:var(--y)}
  <p class="note warn">⚠ Use headphones! Without them the microphone hears the speakers and the effect feeds back.</p>
  <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
 
- <div class="sec"><h3>LEVEL &amp; WAVEFORM</h3><canvas id="wave"></canvas></div>
+ <div class="sec"><h3>LEVEL &amp; WAVEFORM</h3><canvas id="wave"></canvas><div class="wavrow"><span class="note" style="margin:0">Takes: <b>stereo</b></span><select id="kwd"><option>16-bit</option><option>24-bit</option></select><span class="note" style="margin:0">WAV</span></div></div>
  <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
   <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
   <div class="kwrap" data-id="kin" data-v="1"><label>INPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -164,25 +166,32 @@ function makeIR(sec){
  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)}
  return b;
 }
-function toWav(bufs,sr){
- let n=0;for(const b of bufs)n+=b.length;
- const out=new ArrayBuffer(44+n*2),v=new DataView(out);
+function toWav(bufs,sr,bits){
+ const ch=2,bps=bits>>3;
+ let n=0;for(const b of bufs)n+=b[0].length;
+ const bytes=44+n*ch*bps;
+ const out=new ArrayBuffer(bytes),v=new DataView(out);
  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
- ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');
- v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
- ws(36,'data');v.setUint32(40,n*2,true);
+ ws(0,'RIFF');v.setUint32(4,bytes-8,true);ws(8,'WAVE');ws(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*ch*bps,true);v.setUint16(32,ch*bps,true);v.setUint16(34,bits,true);
+ ws(36,'data');v.setUint32(40,n*ch*bps,true);
  let off=44;
- for(const b of bufs)for(let i=0;i<b.length;i++){const x=Math.max(-1,Math.min(1,b[i]));v.setInt16(off,x<0?x*0x8000:x*0x7fff,true);off+=2}
+ const s16=x=>{x=x<-1?-1:x>1?1:x;v.setInt16(off,x<0?x*0x8000:x*0x7fff,true);off+=2};
+ const s24=x=>{x=x<-1?-1:x>1?1:x;const a=Math.round(x*8388607);v.setUint8(off,a&255);v.setUint8(off+1,(a>>8)&255);v.setUint8(off+2,(a>>16)&255);off+=3};
+ for(const b of bufs){const L=b[0],R=b[1];
+  for(let i=0;i<L.length;i++){if(bits===16){s16(L[i]);s16(R[i])}else{s24(L[i]);s24(R[i])}}
+ }
  return new Blob([out],{type:'audio/wav'});
 }
 function wavTap(source,slot){
- const proc=ctx.createScriptProcessor(4096,1,1);
+ const proc=ctx.createScriptProcessor(4096,2,2);
  const mute=ctx.createGain();mute.gain.value=0;
  source.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
  proc.onaudioprocess=e=>{
   if(!slot.on)return;
-  slot.bufs.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  const i=e.inputBuffer,L=i.getChannelData(0),R=i.numberOfChannels>1?i.getChannelData(1):L;
+  slot.bufs.push([new Float32Array(L),new Float32Array(R)]);
  };
 }
 function buildGraph(){
@@ -229,11 +238,11 @@ function buildGraph(){
  pmix.connect(filt);filt.connect(shaper);shaper.connect(ring);
  ring.connect(chorusIn);
  const postC=ctx.createGain();chorusIn.connect(postC);
- gL.gain.value=0;gR.gain.value=0;postC.connect(gL);postC.connect(gR);
+ gL.gain.value=0;gR.gain.value=0;postC.connect(gL);postC.connect(gR);c1.connect(gL);c2.connect(gR);
  postC.connect(dly);dly.connect(fbF);fbF.connect(fb);fb.connect(dly);
  postC.connect(conv);conv.connect(revG);
- const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);vocOut.connect(sum);
- const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum);
+ const sum=ctx.createChannelMerger(2);gL.connect(sum,0,0);gR.connect(sum,0,1);dly.connect(sum,0,0);dly.connect(sum,0,1);revG.connect(sum,0,0);revG.connect(sum,0,1);vocOut.connect(sum,0,0);vocOut.connect(sum,0,1);
+ const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum,0,0);dry.connect(sum,0,1);
  sum.connect(comp);comp.connect(master);comp.connect(voxMon);
  bkVol.connect(master);bkVol.connect(bkMon);
  master.connect(analyser);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
@@ -364,16 +373,17 @@ $('#rec').onclick=()=>{
   $('#rec').classList.remove('on');$('#rec').textContent='● Rec take';
   const ba=RA.bufs,bb=RB.bufs;
   setTimeout(()=>{
-   dl(toWav(ba,N()),'pepenator-vox-take.wav');
-   if(bb.length)dl(toWav(bb,N()),'pepenator-vox-voice.wav');
-   lcd('TAKE SAVED (WAV)'+(bb.length?' - TAKE + VOICE':'')+' - '+(curPreset||'CLEAN').toUpperCase());
+   const bits=$('#kwd').value==='24-bit'?24:16;
+   dl(toWav(ba,N(),bits),'pepenator-vox-take.wav');
+   if(bb.length)dl(toWav(bb,N(),bits),'pepenator-vox-voice.wav');
+   lcd('TAKE SAVED ('+bits+'-BIT STEREO)'+(bb.length?' - TAKE + VOICE':'')+' - '+(curPreset||'CLEAN').toUpperCase());
    if(RA.bufs===ba)RA.bufs=[];if(RB.bufs===bb)RB.bufs=[];
   },150);
   return;
  }
  RA.bufs=[];RB.bufs=[];RA.on=true;RB.on=!!bkBuf;
  $('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
- lcd('RECORDING (WAV) - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
+ lcd('RECORDING ('+$('#kwd').value.toUpperCase()+' STEREO) - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
 };
 $('#panic').onclick=()=>{
  panic=panic?0:1;applyAll();
