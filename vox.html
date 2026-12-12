@@ -84,11 +84,12 @@ a{color:var(--y)}
 </div>
 <script>
 const $=s=>document.querySelector(s);
-let ctx=null,src=null,stream=null,rec=null,chunks=[],panic=0,recV=null,chunksV=[],bkBuf=null,bkSrc=null,clipT=0,ph=0;
+let ctx=null,src=null,stream=null,panic=0,bkBuf=null,bkSrc=null,clipT=0,ph=0;
+const RA={on:false,bufs:[]},RB={on:false,bufs:[]};
 const P={kft:$('#kft'),khs:$('#khs')};
 const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','kh','khs','kat','kvc','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,mediaDest,pw,wetP=0,bkVol,bkMon,voxMon,voxMix,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
 let vocAmt=0;
 const N=()=>ctx.sampleRate;
 function shifter(r0){
@@ -163,6 +164,27 @@ function makeIR(sec){
  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)}
  return b;
 }
+function toWav(bufs,sr){
+ let n=0;for(const b of bufs)n+=b.length;
+ const out=new ArrayBuffer(44+n*2),v=new DataView(out);
+ const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ ws(36,'data');v.setUint32(40,n*2,true);
+ let off=44;
+ for(const b of bufs)for(let i=0;i<b.length;i++){const x=Math.max(-1,Math.min(1,b[i]));v.setInt16(off,x<0?x*0x8000:x*0x7fff,true);off+=2}
+ return new Blob([out],{type:'audio/wav'});
+}
+function wavTap(source,slot){
+ const proc=ctx.createScriptProcessor(4096,1,1);
+ const mute=ctx.createGain();mute.gain.value=0;
+ source.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+ proc.onaudioprocess=e=>{
+  if(!slot.on)return;
+  slot.bufs.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+ };
+}
 function buildGraph(){
  ctx=new(window.AudioContext||window.webkitAudioContext)();
  inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
@@ -202,7 +224,6 @@ function buildGraph(){
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
  master=ctx.createGain();master.gain.value=1;
  analyser=ctx.createAnalyser();analyser.fftSize=512;
- mediaDest=ctx.createMediaStreamDestination();voxMix=ctx.createMediaStreamDestination();
  bkVol=ctx.createGain();bkMon=ctx.createGain();voxMon=ctx.createGain();
  // routing
  pmix.connect(filt);filt.connect(shaper);shaper.connect(ring);
@@ -213,9 +234,10 @@ function buildGraph(){
  postC.connect(conv);conv.connect(revG);
  const sum=ctx.createGain();gL.connect(sum);gR.connect(sum);dly.connect(sum);revG.connect(sum);vocOut.connect(sum);
  const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum);
- sum.connect(comp);comp.connect(master);comp.connect(voxMix);comp.connect(voxMon);
+ sum.connect(comp);comp.connect(master);comp.connect(voxMon);
  bkVol.connect(master);bkVol.connect(bkMon);
- master.connect(analyser);master.connect(mediaDest);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
+ master.connect(analyser);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
+ wavTap(master,RA);wavTap(comp,RB);
  window._vox={dry,pmix,postC,gL,gR};
  applyAll();
  meterLoop();
@@ -332,27 +354,26 @@ $('#start').onclick=async()=>{
 $('#stopmic').onclick=()=>{
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;if(src){src.disconnect();src=null}}
  $('#start').disabled=false;$('#stopmic').disabled=true;$('#rec').disabled=true;
- if(rec)$('#rec').click();
+ if(RA.on)$('#rec').click();
  lcd('MIC OFF');
 };
 $('#rec').onclick=()=>{
- if(!mediaDest)return;
- if(rec&&rec.state==='recording'){rec.stop();if(recV&&recV.state==='recording')recV.stop();return}
- chunks=[];chunksV=[];
- try{rec=new MediaRecorder(mediaDest.stream)}catch(e){lcd('RECORDING NOT SUPPORTED');return}
- rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{
+ if(!master)return;
+ if(RA.on){
+  RA.on=false;RB.on=false;
   $('#rec').classList.remove('on');$('#rec').textContent='● Rec take';
+  const ba=RA.bufs,bb=RB.bufs;
   setTimeout(()=>{
-   dl(new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'}),'pepenator-vox-take.webm');
-   if(chunksV.length)dl(new Blob(chunksV,{type:chunksV[0].type}),'pepenator-vox-voice.webm');
-   lcd('TAKE SAVED'+(chunksV.length?' - TAKE + VOICE TRACKS':'')+' - '+(curPreset||'CLEAN').toUpperCase());
-  },250);
- };
- if(bkBuf){try{recV=new MediaRecorder(voxMix.stream);recV.ondataavailable=e=>{if(e.data.size)chunksV.push(e.data)}}catch(err){recV=null}}
- rec.start();if(recV)recV.start();
+   dl(toWav(ba,N()),'pepenator-vox-take.wav');
+   if(bb.length)dl(toWav(bb,N()),'pepenator-vox-voice.wav');
+   lcd('TAKE SAVED (WAV)'+(bb.length?' - TAKE + VOICE':'')+' - '+(curPreset||'CLEAN').toUpperCase());
+   if(RA.bufs===ba)RA.bufs=[];if(RB.bufs===bb)RB.bufs=[];
+  },150);
+  return;
+ }
+ RA.bufs=[];RB.bufs=[];RA.on=true;RB.on=!!bkBuf;
  $('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
- lcd('RECORDING - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
+ lcd('RECORDING (WAV) - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
 };
 $('#panic').onclick=()=>{
  panic=panic?0:1;applyAll();
