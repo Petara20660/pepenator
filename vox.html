@@ -71,6 +71,7 @@ a{color:var(--y)}
   <div class="kwrap" data-id="kr" data-v="0"><label>ROBOT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="krf" data-v="50"><label>ROBOT FREQ</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kvc" data-v="0"><label>VOCODER</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
+  <div class="kwrap" data-id="ksy" data-v="0.06"><label>SYNC</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kh" data-v="0"><label>HARMONY</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap"><label>HARMONY TYPE</label><select id="khs"><option>Maj 3rd + 5th</option><option>Min 3rd + 5th</option><option>4th + 5th</option></select></div>
   <div class="kwrap" data-id="kat" data-v="0"><label>AUTOTUNE</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -89,13 +90,13 @@ const $=s=>document.querySelector(s);
 let ctx=null,src=null,stream=null,panic=0,bkBuf=null,bkSrc=null,clipT=0,ph=0;
 const RA={on:false,bufs:[]},RB={on:false,bufs:[]};
 const P={kft:$('#kft'),khs:$('#khs')};
-const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','kh','khs','kat','kvc','ko'];
+const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs','kbv','ksy','kh','khs','kat','kvc','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
 let vocAmt=0;
 const N=()=>ctx.sampleRate;
 function shifter(r0){
- const node=ctx.createScriptProcessor(2048,1,1);
+ const node=ctx.createScriptProcessor(1024,1,1);
  const len=N(),buf=new Float32Array(len);let w=0,phase=0;
  const G=Math.round(.09*N());
  const read=(base,d)=>{let p=(base-d)%len;if(p<0)p+=len;const i0=p|0,fr=p-i0;const a=buf[i0],b=buf[(i0+1)%len];return a+(b-a)*fr};
@@ -116,7 +117,7 @@ function shifter(r0){
  return node;
 }
 function detectF0(d,sr){
- const ds=2,n=1024;
+ const ds=2,n=512;
  if(d.length<n*ds)return 0;
  let e0=0;for(let k=0;k<n;k++){const v=d[k*ds];e0+=v*v}
  if(e0<.01)return 0;
@@ -132,7 +133,7 @@ function detectF0(d,sr){
  return sr/ds/bl;
 }
 function vocoder(){
- const node=ctx.createScriptProcessor(2048,1,1);
+ const node=ctx.createScriptProcessor(1024,1,1);
  const sr=N(),Q=6,centers=[200,420,860,1700,3000,4400];
  const mkc=f=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),a0=1+al;return[al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0]};
  const bd=centers.map(f=>({c:mkc(f),m:{x1:0,x2:0,y1:0,y2:0},s:{x1:0,x2:0,y1:0,y2:0},e:0}));
@@ -233,7 +234,7 @@ function buildGraph(){
  comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
  master=ctx.createGain();master.gain.value=1;
  analyser=ctx.createAnalyser();analyser.fftSize=512;
- bkVol=ctx.createGain();bkMon=ctx.createGain();voxMon=ctx.createGain();
+ bkVol=ctx.createGain();bkDly=ctx.createDelay(.5);bkMon=ctx.createGain();voxMon=ctx.createGain();
  // routing
  pmix.connect(filt);filt.connect(shaper);shaper.connect(ring);
  ring.connect(chorusIn);
@@ -244,7 +245,7 @@ function buildGraph(){
  const sum=ctx.createChannelMerger(2);gL.connect(sum,0,0);gR.connect(sum,0,1);dly.connect(sum,0,0);dly.connect(sum,0,1);revG.connect(sum,0,0);revG.connect(sum,0,1);vocOut.connect(sum,0,0);vocOut.connect(sum,0,1);
  const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum,0,0);dry.connect(sum,0,1);
  sum.connect(comp);comp.connect(master);comp.connect(voxMon);
- bkVol.connect(master);bkVol.connect(bkMon);
+ bkVol.connect(bkDly);bkDly.connect(master);bkVol.connect(bkMon);
  master.connect(analyser);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
  wavTap(master,RA);wavTap(comp,RB);
  window._vox={dry,pmix,postC,gL,gR};
@@ -278,6 +279,7 @@ function applyAll(){
  if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
  master.gain.value=panic?0:+P.ko.value;
  if(bkVol)bkVol.gain.value=+P.kbv.value;
+ if(bkDly)bkDly.delayTime.value=+P.ksy.value;
  if(bkMon)bkMon.gain.value=panic?0:1;
  if(voxMon)voxMon.gain.value=panic?0:($('#mon').checked?+P.ko.value:0);
 
@@ -313,7 +315,7 @@ function lcd(t){$('#lcd').textContent=t}
 Object.keys(PRESETS).forEach(nm=>{
  const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
 });
-const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],kh:[0,1,.01],kat:[0,1,.01],kvc:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),kh:v=>Math.round(v*100)+'%',kat:v=>Math.round(v*100)+'%',kvc:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
+const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],ksy:[0,.25,.005],kh:[0,1,.01],kat:[0,1,.01],kvc:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),ksy:v=>Math.round(v*1000)+' ms',kh:v=>Math.round(v*100)+'%',kat:v=>Math.round(v*100)+'%',kvc:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
 document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  const id=w.dataset.id,[a,b,st]=CFG[id],kn=w.querySelector('.knob'),vv=w.querySelector('.vv');
  const setK=v=>{v=Math.min(b,Math.max(a,Math.round(v/st)*st));V[id]=v;kn.style.setProperty('--a',((v-a)/(b-a)*270-135)+'deg');vv.textContent=FMT[id](v);applyAll()};
