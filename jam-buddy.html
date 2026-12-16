@@ -45,7 +45,7 @@
   .scr.tl { top: 10px; left: 10px; } .scr.tr { top: 10px; right: 10px; }
   .scr.bl { bottom: 10px; left: 10px; } .scr.br { bottom: 10px; right: 10px; }
   .plate { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; }
-  .logo { display: flex; align-items: baseline; gap: 9px; transform: skew(-6deg); }
+  .logo { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; transform: skew(-6deg); }
   .logo span {
     font: italic 900 30px/1 Impact, Haettenschweiler, "Arial Black", sans-serif;
     letter-spacing: 2px; color: #f2e8c9;
@@ -56,7 +56,9 @@
     letter-spacing: 3px; color: #ffc400; transform: rotate(-2deg);
     text-shadow: 1px 1px 0 #b8321f;
   }
-  .logo svg { width: 120px; height: 9px; margin-left: 2px; align-self: center; }
+  .logo svg { width: 74px; height: 5px; margin-left: 1px; }
+  .inmeter { width: 130px; height: 9px; background: #111318; border: 1px solid #2a2d34; border-radius: 4px; overflow: hidden; }
+  .inmeter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4ce04a, #ffc400 70%, #d8281c); transition: width 60ms linear; }
   .led-pwr {
     margin-left: auto; width: 10px; height: 10px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #6a6a72, #2c2c31 70%);
@@ -276,6 +278,17 @@
         <div class="mch"><label>Bass</label><input id="fBass" class="fader" type="range" min="0" max="100" value="90"><label class="ctl"><span class="sw"><input id="mBass" type="checkbox" checked><i></i></span></label></div>
         <div class="mch"><label>Backing</label><input id="fBack" class="fader" type="range" min="0" max="100" value="85"><label class="ctl"><span class="sw"><input id="mBack" type="checkbox" checked><i></i></span></label></div>
       </div>
+    </fieldset>
+
+    <fieldset class="hwpanel">
+      <legend>Audio in &mdash; plug in your instrument</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button id="inBtn" class="hw sec">PLUG IN</button>
+        <div class="mch"><label>In level</label><input id="inGain" class="fader" type="range" min="0" max="100" value="70"></div>
+        <div class="inmeter"><i id="inMeter"></i></div>
+        <span id="inName" style="color:#8a8f98;font-size:11px">not connected</span>
+      </div>
+      <p class="hint">Plug your guitar, bass or any other instrument into your audio interface and route it to the computer's input, then hit <b>PLUG IN</b> and allow the input. The Jam-Buddy hears every note you play, follows your tempo and key, and plays along in real time. <b>Use headphones</b> &mdash; with speakers the input can feed back into itself. The input is captured by <b>REC</b> and the loop recorder, and its level sits on the mixer's <b>You</b> channel.</p>
     </fieldset>
 
     <fieldset class="hwpanel">
@@ -612,6 +625,10 @@
   var el = {
     startBtn: document.getElementById("startBtn"),
     jamBtn: document.getElementById("jamBtn"),
+    inBtn: document.getElementById("inBtn"),
+    inGain: document.getElementById("inGain"),
+    inMeter: document.getElementById("inMeter"),
+    inName: document.getElementById("inName"),
     styleSel: document.getElementById("styleSel"),
     kitSel: document.getElementById("kitSel"),
     soundSel: document.getElementById("soundSel"),
@@ -1280,11 +1297,11 @@
     return foldBpm(60 / (bestLag * hop / sr));
   }
 
-  function noteOn(pitch, velocity) {
+  function noteOn(pitch, velocity, noVoice) {
     var now = ctx ? ctx.currentTime : 0;
     var v = velocity / 127;
 
-    if (ctx) startMonitorVoice(pitch, v);
+    if (ctx && !noVoice) startMonitorVoice(pitch, v);
 
     if (!backing.playing && state.lastOnset > 0) {
       var iv = now - state.lastOnset;
@@ -2291,6 +2308,98 @@
   loadMidiMap();
   syncMixer();
   markSection();
+
+  // ---------- Audio input (plug in your instrument) ----------
+  var inStream = null, inSrc = null, inGainNode = null, inTap = null, inSink = null;
+  var inEnv = 0, inLastOn = 0, inLastMidi = 0, inConnected = false;
+  function inDetectPitch(buf, sr) {
+    var n = buf.length;
+    var minLag = Math.floor(sr / 900), maxLag = Math.min(Math.floor(sr / 70), n - 2);
+    var e0 = 0, i;
+    for (i = 0; i < n; i++) e0 += buf[i] * buf[i];
+    if (e0 < 1e-4) return 0;
+    var bestLag = 0, bestScore = 0;
+    for (var lag = minLag; lag <= maxLag; lag++) {
+      var s = 0, e1 = 0, e2 = 0;
+      for (var q = 0; q + lag < n; q++) {
+        s += buf[q] * buf[q + lag];
+        e1 += buf[q] * buf[q];
+        e2 += buf[q + lag] * buf[q + lag];
+      }
+      var score = s / (Math.sqrt(e1 * e2) + 1e-9);
+      if (score > bestScore) { bestScore = score; bestLag = lag; }
+    }
+    if (!bestLag || bestScore < 0.5) return 0;
+    return sr / bestLag;
+  }
+  function inMidiFromFreq(f) {
+    return Math.round(69 + 12 * Math.log(f / 440) / Math.LN2);
+  }
+  function inOnTap(e) {
+    if (!inConnected || !ctx) return;
+    var b = e.inputBuffer.getChannelData(0);
+    var sr = e.inputBuffer.sampleRate;
+    var rms = 0, i;
+    for (i = 0; i < b.length; i++) rms += b[i] * b[i];
+    rms = Math.sqrt(rms / b.length);
+    el.inMeter.style.width = Math.min(100, rms * 320) + "%";
+    var envPrev = inEnv;
+    inEnv = Math.max(rms, inEnv * 0.9985);
+    var now = ctx.currentTime;
+    if (rms > 0.012 && rms > envPrev * 1.4 && now - inLastOn > 0.13) {
+      inLastOn = now;
+      var f = inDetectPitch(b, sr);
+      var midi = f > 60 ? inMidiFromFreq(f) : (inLastMidi || 0);
+      if (midi) {
+        if (f > 60) inLastMidi = midi;
+        var vel = Math.round(Math.min(127, 40 + rms * 420));
+        noteOn(midi, vel, true);
+      }
+    }
+  }
+  el.inBtn.addEventListener("click", function () {
+    if (inConnected) {
+      try { inStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      if (inSrc) { try { inSrc.disconnect(); } catch (e) {} }
+      if (inTap) { try { inTap.disconnect(); } catch (e) {} }
+      if (inSink) { try { inSink.disconnect(); } catch (e) {} }
+      inStream = inSrc = inTap = inSink = null;
+      inConnected = false;
+      inEnv = 0; inLastMidi = 0;
+      el.inBtn.textContent = "PLUG IN";
+      el.inName.textContent = "not connected";
+      el.inMeter.style.width = "0";
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function (stream) {
+      if (!state.started) el.startBtn.click();
+      inStream = stream;
+      inSrc = ctx.createMediaStreamSource(stream);
+      inGainNode = ctx.createGain();
+      inGainNode.gain.value = parseInt(el.inGain.value, 10) / 100 * 1.6;
+      inSrc.connect(inGainNode);
+      inGainNode.connect(busYou);
+      inTap = ctx.createScriptProcessor ? ctx.createScriptProcessor(2048, 1, 1) : null;
+      if (inTap) {
+        inSrc.connect(inTap);
+        inSink = ctx.createGain();
+        inSink.gain.value = 0;
+        inTap.connect(inSink);
+        inSink.connect(ctx.destination);
+        inTap.onaudioprocess = inOnTap;
+      }
+      inConnected = true;
+      el.inBtn.textContent = "UNPLUG";
+      el.inName.textContent = "input live \u2014 use headphones";
+    }).catch(function () {
+      el.inName.textContent = "input blocked \u2014 allow microphone / line-in";
+    });
+  });
+  el.inGain.addEventListener("input", function () {
+    if (inGainNode) inGainNode.gain.value = parseInt(el.inGain.value, 10) / 100 * 1.6;
+  });
 
   setInterval(scheduler, 25);
   setInterval(decayLoop, 60);
