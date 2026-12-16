@@ -95,6 +95,13 @@
   .ledrow span.lit.beat { background: var(--accent2); box-shadow: 0 0 8px rgba(143,206,110,.8); border-color: #4d7a3a; }
   .selrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 16px 0 4px; }
   .krow { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0 2px; }
+  .rowcap {
+    font-size: .62rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--lcd-fg); border: 1px solid #3a3a3a; border-radius: 3px;
+    padding: 4px 8px; align-self: center; background: rgba(255,255,255,.04);
+    margin-right: 4px;
+  }
+  .selrow .kwrap { align-self: flex-end; margin-bottom: 2px; }
   button.hw {
     background: linear-gradient(180deg, #f6c95a, #d99e14);
     color: #241a05;
@@ -229,7 +236,29 @@
     </div>
 
     <div class="selrow">
+      <span class="rowcap">You</span>
       <button id="startBtn" class="hw">Start</button>
+      <label class="ctl">Sound
+        <select id="soundSel"></select>
+      </label>
+      <label class="ctl">MIDI in
+        <select id="midiSel"><option value="">&ndash; none &ndash;</option></select>
+      </label>
+      <div class="kwrap">
+        <div class="knob" id="volKnob"><div class="knd"></div></div>
+        <span class="kval" id="volVal">75</span>
+        <label>Volume</label>
+      </div>
+      <div class="kwrap">
+        <div class="knob" id="reactKnob"><div class="knd"></div></div>
+        <span class="kval" id="reactVal">60</span>
+        <label>Reactiveness</label>
+      </div>
+      <label class="ctl"><span class="sw"><input id="monitorOn" type="checkbox" checked><i></i></span>Play my notes</label>
+    </div>
+
+    <div class="selrow">
+      <span class="rowcap">Band</span>
       <button id="jamBtn" class="hw sec" disabled>ACCOMP: OFF</button>
       <label class="ctl">Style
         <select id="styleSel"></select>
@@ -254,25 +283,6 @@
           <option value="eight">808 Bass</option>
         </select>
       </label>
-      <label class="ctl">Sound
-        <select id="soundSel"></select>
-      </label>
-      <label class="ctl">MIDI in
-        <select id="midiSel"><option value="">&ndash; none &ndash;</option></select>
-      </label>
-    </div>
-
-    <div class="krow">
-      <div class="kwrap">
-        <div class="knob" id="volKnob"><div class="knd"></div></div>
-        <span class="kval" id="volVal">75</span>
-        <label>Volume</label>
-      </div>
-      <div class="kwrap">
-        <div class="knob" id="reactKnob"><div class="knd"></div></div>
-        <span class="kval" id="reactVal">60</span>
-        <label>Reactiveness</label>
-      </div>
       <div class="kwrap">
         <div class="knob" id="fillKnob"><div class="knd"></div></div>
         <span class="kval" id="fillVal">70</span>
@@ -283,7 +293,6 @@
         <span class="kval" id="grooveVal">50</span>
         <label>Groove</label>
       </div>
-      <label class="ctl"><span class="sw"><input id="monitorOn" type="checkbox" checked><i></i></span>Play my notes</label>
       <label class="ctl"><span class="sw"><input id="drumsOn" type="checkbox" checked><i></i></span>Drums</label>
       <label class="ctl"><span class="sw"><input id="bassOn" type="checkbox" checked><i></i></span>Bass</label>
     </div>
