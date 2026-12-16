@@ -514,14 +514,14 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   };
 
   var KITS = {
+    studio: { n: "Studio (real kit)", smp: true },
     acoustic: { n: "Acoustic", kick: { f0: 150, f1: 45, drop: 0.12, dec: 0.28, g: 0.9, click: 0.1 }, snare: { f: 185, n: 1800, dec: 0.18, ng: 0.6 }, hat: { f: 7000, dec: 0.05, odec: 0.3 }, crash: { f: 6000, dec: 1.4 } },
     rock: { n: "Rock", kick: { f0: 120, f1: 40, drop: 0.14, dec: 0.35, g: 1.0, click: 0.15 }, snare: { f: 170, n: 1500, dec: 0.22, ng: 0.7 }, hat: { f: 6500, dec: 0.06, odec: 0.35 }, crash: { f: 5500, dec: 1.8 } },
     jazz: { n: "Jazz (brushes)", kick: { f0: 110, f1: 50, drop: 0.08, dec: 0.18, g: 0.6, click: 0 }, snare: { f: 200, n: 2600, dec: 0.12, ng: 0.35, brush: true }, hat: { f: 7500, dec: 0.04, odec: 0.25, ride: true }, crash: { f: 7000, dec: 1.2 } },
     k808: { n: "808", kick: { f0: 100, f1: 35, drop: 0.18, dec: 0.6, g: 1.1, click: 0.05 }, snare: { f: 220, n: 3000, dec: 0.25, ng: 0.5 }, hat: { f: 8000, dec: 0.03, odec: 0.4 } },
     k909: { n: "909", kick: { f0: 160, f1: 50, drop: 0.1, dec: 0.25, g: 0.95, click: 0.3 }, snare: { f: 240, n: 2200, dec: 0.16, ng: 0.6 }, hat: { f: 8500, dec: 0.035, odec: 0.3 } },
     techno: { n: "Techno", kick: { f0: 130, f1: 38, drop: 0.12, dec: 0.3, g: 1.05, click: 0.35 }, snare: { f: 200, n: 1600, dec: 0.14, ng: 0.65, clap: true }, hat: { f: 9000, dec: 0.03, odec: 0.25 } },
-    lofi: { n: "Lo-Fi", kick: { f0: 100, f1: 42, drop: 0.13, dec: 0.3, g: 0.8, click: 0 }, snare: { f: 160, n: 1200, dec: 0.2, ng: 0.45 }, hat: { f: 5500, dec: 0.05, odec: 0.3 } },
-    studio: { n: "Studio (real kit)", smp: true }
+    lofi: { n: "Lo-Fi", kick: { f0: 100, f1: 42, drop: 0.13, dec: 0.3, g: 0.8, click: 0 }, snare: { f: 160, n: 1200, dec: 0.2, ng: 0.45 }, hat: { f: 5500, dec: 0.05, odec: 0.3 } }
   };
 
   var SOUNDS = [
@@ -612,7 +612,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     intensity: 0,
     react: 0.6,
     style: "rock",
-    kit: "acoustic",
+    kit: "studio",
     cym: "hat",
     bassSound: "finger",
     drumsOn: true,
