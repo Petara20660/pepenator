@@ -13,5 +13,5 @@ Open `pepenator.html` in any modern browser (Chrome/Edge/Firefox). Click **Start
 - Arpeggiator and 16-step sequencer with accents, ties, swing and per-step drum triggers
 - 9 fully synthesized drum kits plus a built-in beat library with fills
 - Jammer: 8-track loop recorder with overdub, mic input, song save/load and WAV export
-- Jam-Buddy: real-time accompaniment machine that listens to your playing and answers with drums and bass, locked to your tempo and key
+- Jam-Buddy: real-time accompaniment machine — play through 62 built-in instruments (piano, e-pianos, guitars, strings, brass, mallets, synths) while it locks to your tempo and key and answers with drums and bass
 - Web MIDI in with MIDI Learn, user presets, pattern slots and export/import

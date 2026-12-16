@@ -83,8 +83,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Jam-Buddy</h1>
-  <p class="sub">Play your MIDI keyboard &mdash; the Jam-Buddy listens to your playing and answers with drums and bass, locked to your tempo and key, in real time.</p>
+  <h1>Pepenator Jam-Buddy</h1>
+  <p class="sub">Play your MIDI keyboard &mdash; hear yourself through 55+ built-in instruments, and the Jam-Buddy answers with drums and bass, locked to your tempo and key, in real time.</p>
 
   <div class="panel">
     <div class="row">
@@ -98,12 +98,16 @@
           <option value="bossa">Bossa nova</option>
         </select>
       </label>
+      <label class="ctl">Sound
+        <select id="soundSel"></select>
+      </label>
       <label class="ctl">MIDI input
         <select id="midiSel"><option value="">&ndash; none &ndash;</option></select>
       </label>
     </div>
     <div class="row" style="margin-top:12px">
       <label class="ctl">Volume <input id="vol" type="range" min="0" max="100" value="75" style="width:120px"></label>
+      <label class="ctl">Play my notes <input id="monitorOn" type="checkbox" checked></label>
       <label class="ctl">Drums <input id="drumsOn" type="checkbox" checked></label>
       <label class="ctl">Bass <input id="bassOn" type="checkbox" checked></label>
       <label class="ctl">Reactiveness <input id="react" type="range" min="0" max="100" value="60" style="width:110px"></label>
@@ -116,9 +120,9 @@
     </div>
     <div id="stepLights"></div>
     <p class="hint">
-      Just play &mdash; the band locks to your tempo and key. Play quietly and sparsely and the band lays back;
-      play harder and busier and it wakes up. No MIDI device at hand? Try the computer keyboard:
-      <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play notes and <kbd>Space</kbd> lands a beat.
+      Pick a <b>Sound</b> to hear yourself through it &mdash; turn <b>Play my notes</b> off if your keyboard already makes its own sound.
+      Just play: the band locks to your tempo and key. Play quietly and it lays back; play harder and busier and it wakes up.
+      No MIDI device? The computer keyboard works: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play notes and <kbd>Space</kbd> lands a beat.
     </p>
   </div>
 </div>
@@ -167,9 +171,84 @@
   };
   var PENTA_MINOR = [0, 3, 5, 7, 10, 12];
 
+  var SOUNDS = [
+    { g: "Pianos & Keys", n: "Concert Piano", t: "pi", p: { b: 0.5, d: 5, wet: 0.15 } },
+    { g: "Pianos & Keys", n: "Bright Piano", t: "pi", p: { b: 0.9, d: 4.5, wet: 0.15 } },
+    { g: "Pianos & Keys", n: "Rock Piano", t: "pi", p: { b: 0.65, d: 3.5, wet: 0.12 } },
+    { g: "Pianos & Keys", n: "Honky-Tonk Piano", t: "pi", p: { b: 0.7, d: 2.5, det: 8, wet: 0.12 } },
+    { g: "Pianos & Keys", n: "Electric Piano", t: "fm", p: { r: 1, i: 1.3, id: 0.5, br: 7, bd: 0.07, dur: 5, wet: 0.2 } },
+    { g: "Pianos & Keys", n: "DX E-Piano", t: "fm", p: { r: 1, i: 2.4, id: 0.3, br: 14, bd: 0.04, dur: 5, wet: 0.2 } },
+    { g: "Pianos & Keys", n: "Wurli", t: "fm", p: { r: 1, i: 0.8, id: 0.6, br: 4, bd: 0.12, dur: 5, wet: 0.15 } },
+    { g: "Pianos & Keys", n: "Harpsichord", t: "ks", p: { damp: 0.9965, tone: 4500, dur: 2.5, wet: 0.15 } },
+    { g: "Pianos & Keys", n: "Clavinet", t: "ks", p: { damp: 0.9935, tone: 6000, dur: 1.2, wet: 0.1 } },
+    { g: "Pianos & Keys", n: "Celesta", t: "fm", p: { r: 3, i: 0.7, id: 0.2, br: 6, bd: 0.06, dur: 3, wet: 0.25, g: 0.6 } },
+
+    { g: "Organs", n: "Drawbar Organ", t: "org", p: { h: [1, 0.7, 0.4, 0.25, 0.12, 0.06] } },
+    { g: "Organs", n: "Rock Organ", t: "org", p: { h: [1, 0.8, 0.3, 0.15, 0, 0.25], click: 0.3, trem: 5 } },
+    { g: "Organs", n: "Church Organ", t: "org", p: { h: [1, 0.5, 0.6, 0.35, 0.25, 0.15], a: 0.1, wet: 0.55 } },
+    { g: "Organs", n: "Reed Organ", t: "sub", p: { w: "sawtooth", cut: 1400, a: 0.07, d: 0.2, s: 0.8, r: 0.15, wet: 0.2 } },
+    { g: "Organs", n: "Accordion", t: "sub", p: { w: "sawtooth", det: 12, cut: 2600, a: 0.05, d: 0.15, s: 0.85, trem: 5.5, r: 0.12 } },
+
+    { g: "Guitars & Plucked", n: "Nylon Guitar", t: "ks", p: { damp: 0.9945, tone: 2600, dur: 3, wet: 0.18 } },
+    { g: "Guitars & Plucked", n: "Steel Guitar", t: "ks", p: { damp: 0.996, tone: 4200, dur: 3.5, wet: 0.18 } },
+    { g: "Guitars & Plucked", n: "12-String Guitar", t: "ks", p: { damp: 0.9958, tone: 4000, dur: 3, duo: 1, wet: 0.18 } },
+    { g: "Guitars & Plucked", n: "Clean Electric", t: "ks", p: { damp: 0.995, tone: 3000, dur: 3, wet: 0.15 } },
+    { g: "Guitars & Plucked", n: "Jazz Guitar", t: "ks", p: { damp: 0.9962, tone: 1700, dur: 3, wet: 0.12 } },
+    { g: "Guitars & Plucked", n: "Overdrive Guitar", t: "sub", p: { w: "sawtooth", cut: 2400, q: 3, cutE: 1.4, a: 0.01, d: 0.3, s: 0.7, r: 0.15, drive: 1, g: 0.8 } },
+    { g: "Guitars & Plucked", n: "Muted Guitar", t: "ks", p: { damp: 0.986, tone: 2600, dur: 0.6 } },
+    { g: "Guitars & Plucked", n: "Banjo", t: "ks", p: { damp: 0.992, tone: 5500, dur: 1.4, wet: 0.15 } },
+    { g: "Guitars & Plucked", n: "Sitar", t: "ks", p: { damp: 0.997, tone: 4200, dur: 4, buzz: 1, wet: 0.2 } },
+    { g: "Guitars & Plucked", n: "Koto", t: "ks", p: { damp: 0.9965, tone: 3400, dur: 2.2, wet: 0.2 } },
+    { g: "Guitars & Plucked", n: "Harp", t: "ks", p: { damp: 0.9968, tone: 3000, dur: 5, wet: 0.3 } },
+
+    { g: "Bass", n: "Acoustic Bass", t: "ks", p: { damp: 0.995, tone: 1100, dur: 3 } },
+    { g: "Bass", n: "Finger Bass", t: "ks", p: { damp: 0.9952, tone: 1400, dur: 3 } },
+    { g: "Bass", n: "Pick Bass", t: "ks", p: { damp: 0.9935, tone: 2700, dur: 2.5 } },
+    { g: "Bass", n: "Slap Bass", t: "ks", p: { damp: 0.9905, tone: 3800, dur: 1.2 } },
+    { g: "Bass", n: "Synth Bass", t: "sub", p: { w: "sawtooth", sub: 0.8, cut: 850, q: 6, cutE: 1.6, a: 0.004, d: 0.35, s: 0.55, r: 0.12, g: 1.1 } },
+
+    { g: "Strings", n: "Violin", t: "sub", p: { w: "sawtooth", cut: 3200, a: 0.09, d: 0.2, s: 0.85, vib: 0.011, r: 0.18, wet: 0.35 } },
+    { g: "Strings", n: "Cello", t: "sub", p: { w: "sawtooth", cut: 1500, a: 0.12, d: 0.25, s: 0.85, vib: 0.008, r: 0.2, wet: 0.35 } },
+    { g: "Strings", n: "String Ensemble", t: "sub", p: { w: "sawtooth", det: 16, cut: 2800, a: 0.16, d: 0.3, s: 0.8, vib: 0.004, r: 0.3, wet: 0.5 } },
+    { g: "Strings", n: "Synth Strings", t: "sub", p: { w: "sawtooth", det: 24, cut: 2100, a: 0.45, d: 0.4, s: 0.85, r: 0.5, wet: 0.6 } },
+    { g: "Strings", n: "Pizzicato Strings", t: "ks", p: { damp: 0.99, tone: 2400, dur: 0.8, wet: 0.25 } },
+    { g: "Strings", n: "Tremolo Strings", t: "sub", p: { w: "sawtooth", det: 10, cut: 2400, a: 0.12, d: 0.3, s: 0.8, trem: 6.5, r: 0.3, wet: 0.4 } },
+
+    { g: "Brass", n: "Trumpet", t: "sub", p: { w: "sawtooth", cut: 2600, q: 1.5, cutE: 2.2, a: 0.04, d: 0.15, s: 0.75, vib: 0.005, r: 0.12 } },
+    { g: "Brass", n: "Trombone", t: "sub", p: { w: "sawtooth", cut: 1700, cutE: 1.8, a: 0.05, d: 0.2, s: 0.75, r: 0.15, wet: 0.25 } },
+    { g: "Brass", n: "French Horn", t: "sub", p: { w: "sawtooth", cut: 1300, a: 0.09, d: 0.3, s: 0.8, r: 0.2, wet: 0.45 } },
+    { g: "Brass", n: "Brass Section", t: "sub", p: { w: "sawtooth", det: 12, cut: 2300, q: 1, cutE: 2, a: 0.05, d: 0.2, s: 0.75, r: 0.15, wet: 0.3 } },
+    { g: "Brass", n: "Muted Trumpet", t: "sub", p: { w: "sawtooth", cut: 1500, q: 8, cutE: 2.6, a: 0.03, d: 0.15, s: 0.7, r: 0.1 } },
+
+    { g: "Winds", n: "Flute", t: "sub", p: { w: "sine", n: 0.3, cut: 4200, a: 0.07, d: 0.2, s: 0.9, vib: 0.006, r: 0.12, wet: 0.3 } },
+    { g: "Winds", n: "Piccolo", t: "sub", p: { w: "sine", n: 0.25, cut: 6000, a: 0.05, d: 0.2, s: 0.9, vib: 0.005, r: 0.12, wet: 0.3, g: 0.7 } },
+    { g: "Winds", n: "Clarinet", t: "sub", p: { w: "square", cut: 2100, a: 0.05, d: 0.2, s: 0.85, r: 0.12 } },
+    { g: "Winds", n: "Oboe", t: "sub", p: { w: "sawtooth", cut: 2800, q: 2, a: 0.06, d: 0.2, s: 0.8, r: 0.12 } },
+    { g: "Winds", n: "Pan Flute", t: "sub", p: { w: "sine", n: 0.4, cut: 3800, a: 0.045, d: 0.2, s: 0.85, r: 0.12, wet: 0.35 } },
+
+    { g: "Voice", n: "Choir Aahs", t: "sub", p: { w: "sawtooth", det: 18, cut: 1700, a: 0.3, d: 0.4, s: 0.9, r: 0.4, wet: 0.6 } },
+    { g: "Voice", n: "Voice Oohs", t: "sub", p: { w: "sine", det: 10, cut: 1200, a: 0.2, d: 0.3, s: 0.9, r: 0.35, wet: 0.5 } },
+
+    { g: "Mallets & Bells", n: "Vibraphone", t: "fm", p: { r: 4, i: 0.45, id: 0.35, br: 10, bd: 0.02, trem: 5, dur: 5, wet: 0.3 } },
+    { g: "Mallets & Bells", n: "Marimba", t: "fm", p: { r: 3, i: 0.8, id: 0.12, dur: 2, wet: 0.2 } },
+    { g: "Mallets & Bells", n: "Xylophone", t: "fm", p: { r: 5, i: 0.6, id: 0.1, dur: 1.5, wet: 0.2 } },
+    { g: "Mallets & Bells", n: "Glockenspiel", t: "fm", p: { r: 6, i: 0.35, id: 0.12, dur: 2.5, wet: 0.3, g: 0.6 } },
+    { g: "Mallets & Bells", n: "Music Box", t: "fm", p: { r: 4, i: 0.5, id: 0.15, dur: 2.5, wet: 0.4, g: 0.6 } },
+    { g: "Mallets & Bells", n: "Tubular Bells", t: "fm", p: { r: 1.4, i: 1.1, id: 0.6, br: 3.9, bd: 0.3, dur: 6, wet: 0.5, g: 0.6 } },
+    { g: "Mallets & Bells", n: "Steel Drum", t: "fm", p: { r: 2, i: 0.7, id: 0.15, dur: 2, wet: 0.25 } },
+    { g: "Mallets & Bells", n: "Kalimba", t: "fm", p: { r: 2.2, i: 0.4, id: 0.1, dur: 1.5, wet: 0.2, g: 0.7 } },
+
+    { g: "Synth", n: "Square Lead", t: "sub", p: { w: "square", cut: 3800, q: 2, a: 0.01, d: 0.2, s: 0.7, r: 0.1 } },
+    { g: "Synth", n: "Saw Lead", t: "sub", p: { w: "sawtooth", cut: 4800, q: 1.2, a: 0.008, d: 0.2, s: 0.7, r: 0.1 } },
+    { g: "Synth", n: "Analog Pad", t: "sub", p: { w: "sawtooth", det: 18, cut: 1400, a: 0.6, d: 0.5, s: 0.85, r: 1.1, wet: 0.55 } },
+    { g: "Synth", n: "Fat Bass", t: "sub", p: { w: "square", sub: 0.9, cut: 700, q: 5, a: 0.005, d: 0.3, s: 0.6, r: 0.12 } },
+    { g: "Synth", n: "Fantasy Bell", t: "fm", p: { r: 3.5, i: 1.3, id: 0.5, dur: 4, wet: 0.4, g: 0.6 } }
+  ];
+
   var state = {
     started: false,
     jamming: false,
+    monitor: true,
     bpm: 100,
     bpmStable: false,
     keyRoot: 0,
@@ -193,21 +272,26 @@
   var ctx = null;
   var master = null;
   var noiseBuf = null;
+  var convolver = null;
   var midiAccess = null;
   var activeInputId = "";
   var lights = [];
   var uiTick = 0;
+  var monVoices = {};
+  var monList = [];
 
   var el = {
     startBtn: document.getElementById("startBtn"),
     jamBtn: document.getElementById("jamBtn"),
     styleSel: document.getElementById("styleSel"),
+    soundSel: document.getElementById("soundSel"),
     midiSel: document.getElementById("midiSel"),
     midiStatus: document.getElementById("midiStatus"),
     bpmView: document.getElementById("bpmView"),
     keyView: document.getElementById("keyView"),
     intView: document.getElementById("intView"),
     vol: document.getElementById("vol"),
+    monitorOn: document.getElementById("monitorOn"),
     drumsOn: document.getElementById("drumsOn"),
     bassOn: document.getElementById("bassOn"),
     react: document.getElementById("react"),
@@ -215,6 +299,19 @@
   };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function midiToFreq(p) { return 440 * Math.pow(2, (p - 69) / 12); }
+
+  function makeIR(sec) {
+    var len = Math.floor(ctx.sampleRate * sec);
+    var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      }
+    }
+    return buf;
+  }
 
   function initAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -222,6 +319,11 @@
     master = ctx.createGain();
     master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
     master.connect(ctx.destination);
+    convolver = ctx.createConvolver();
+    convolver.buffer = makeIR(2.2);
+    var revOut = ctx.createGain();
+    revOut.gain.value = 0.9;
+    convolver.connect(revOut).connect(master);
 
     var len = Math.floor(ctx.sampleRate * 0.5);
     noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -229,10 +331,29 @@
     for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   }
 
+  function wireOut(g, wet) {
+    g.connect(master);
+    if (wet > 0) {
+      var s = ctx.createGain();
+      s.gain.value = wet;
+      g.connect(s);
+      s.connect(convolver);
+    }
+  }
+
   function env(gain, t, peak, a, d) {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(peak, t + a);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+
+  function driveCurve(amount) {
+    var n = 256, curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = i / (n - 1) * 2 - 1;
+      curve[i] = Math.tanh(x * (1 + amount * 6));
+    }
+    return curve;
   }
 
   function playKick(t, vel) {
@@ -286,7 +407,7 @@
   }
 
   function playBass(t, midi, vel, dur) {
-    var f = 440 * Math.pow(2, (midi - 69) / 12);
+    var f = midiToFreq(midi);
     var osc = ctx.createOscillator();
     var sub = ctx.createOscillator();
     var lp = ctx.createBiquadFilter();
@@ -307,6 +428,302 @@
     osc.stop(t + dur + 0.1); sub.stop(t + dur + 0.1);
   }
 
+  function pianoVoice(p, f, vel, t) {
+    var out = ctx.createGain();
+    out.gain.value = 0.8 * (p.g || 1);
+    wireOut(out, p.wet || 0.12);
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = clamp(f * 8 + vel * 5000 + p.b * 3000, 500, 12000);
+    lp.connect(out);
+    var parts = [[1, 1, 1], [2, 0.45, 1.0016], [3, 0.22, 1.003], [4, 0.1, 1.005], [5, 0.05, 1.008], [6, 0.03, 1.012]];
+    var base = p.d * clamp(220 / f, 0.25, 1.5);
+    var oscs = [];
+    for (var i = 0; i < parts.length; i++) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sine";
+      var det = p.det ? (Math.random() - 0.5) * p.det * 0.001 : 0;
+      osc.frequency.value = f * parts[i][2] * (1 + det);
+      var amp = parts[i][1] * (0.35 + vel * 0.65);
+      g.gain.setValueAtTime(amp, t);
+      g.gain.setTargetAtTime(0.0001, t + 0.012, base / (i + 1.4));
+      osc.connect(g).connect(lp);
+      osc.start(t);
+      osc.stop(t + base * 2 + 1);
+      oscs.push(osc);
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2500;
+    var ng = ctx.createGain();
+    env(ng, t, 0.12 * vel, 0.001, 0.02);
+    src.connect(bp).connect(ng).connect(out);
+    src.start(t);
+    src.stop(t + 0.06);
+    return { release: function (rt) { out.gain.setTargetAtTime(0.0001, rt, 0.09); } };
+  }
+
+  function fmVoice(p, f, vel, t) {
+    var out = ctx.createGain();
+    var peak = 0.55 * (p.g || 1);
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(peak, t + 0.004);
+    out.gain.setTargetAtTime(peak * 0.3, t + 0.01, p.dur ? p.dur / 3 : 1.2);
+    wireOut(out, p.wet || 0.2);
+
+    var car = ctx.createOscillator();
+    car.type = "sine";
+    car.frequency.value = f;
+    var mod = ctx.createOscillator();
+    mod.type = "sine";
+    mod.frequency.value = f * p.r;
+    var mg = ctx.createGain();
+    var depth = f * p.i * (0.4 + vel * 0.8);
+    mg.gain.setValueAtTime(depth, t);
+    mg.gain.setTargetAtTime(depth * 0.06, t + 0.01, p.id || 0.3);
+    mod.connect(mg).connect(car.frequency);
+    car.connect(out);
+
+    var oscs = [car, mod];
+    if (p.br) {
+      var bell = ctx.createOscillator();
+      var bg = ctx.createGain();
+      bell.type = "sine";
+      bell.frequency.value = f * p.br;
+      bg.gain.setValueAtTime(0.18 * vel, t);
+      bg.gain.setTargetAtTime(0.0001, t + 0.01, p.bd || 0.08);
+      bell.connect(bg).connect(out);
+      bell.start(t);
+      bell.stop(t + (p.bd || 0.08) * 6 + 0.2);
+      oscs.push(bell);
+    }
+    if (p.trem) {
+      var lfo = ctx.createOscillator();
+      var lg = ctx.createGain();
+      lfo.frequency.value = p.trem;
+      lg.gain.value = peak * 0.25;
+      lfo.connect(lg).connect(out.gain);
+      lfo.start(t);
+      oscs.push(lfo);
+    }
+    var dur = (p.dur || 4) + 0.5;
+    for (var i = 0; i < oscs.length; i++) { oscs[i].start(t); oscs[i].stop(t + dur); }
+    return { release: function (rt) { out.gain.cancelScheduledValues(rt); out.gain.setTargetAtTime(0.0001, rt, 0.07); } };
+  }
+
+  function ksVoice(p, f, vel, t) {
+    var freqs = p.duo ? [f, f * 1.004] : [f];
+    var out = ctx.createGain();
+    out.gain.value = 0.6 * (p.g || 1) * (p.duo ? 0.6 : 1);
+    wireOut(out, p.wet || 0.15);
+    var last = null;
+    for (var k = 0; k < freqs.length; k++) {
+      var ff = freqs[k];
+      var delay = ctx.createDelay(0.1);
+      delay.delayTime.value = 1 / ff;
+      var filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = Math.min(p.tone, ctx.sampleRate / 2 - 2000);
+      var fb = ctx.createGain();
+      fb.gain.value = p.damp;
+      delay.connect(filt);
+      filt.connect(fb);
+      fb.connect(delay);
+      if (p.buzz) {
+        var hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 2000;
+        filt.connect(hp).connect(delay);
+      }
+      var bl = Math.max(2, Math.floor(ctx.sampleRate * 2 / ff));
+      var b = ctx.createBuffer(1, bl, ctx.sampleRate);
+      var bd = b.getChannelData(0);
+      for (var i = 0; i < bl; i++) bd[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource();
+      src.buffer = b;
+      src.connect(delay);
+      src.connect(out);
+      src.start(t);
+      src.stop(t + p.dur + 0.1);
+      last = src;
+    }
+    var dur = p.dur + 0.2;
+    return { release: function (rt) { out.gain.setTargetAtTime(0.0001, rt, 0.04); if (last) { try { last.stop(rt + 0.2); } catch (e) {} } } };
+  }
+
+  function subVoice(p, f, vel, t) {
+    var out = ctx.createGain();
+    var peak = 0.4 * vel * (p.g || 1);
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(peak, t + (p.a || 0.01));
+    out.gain.setTargetAtTime(peak * (p.s !== undefined ? p.s : 0.7), t + (p.a || 0.01) + 0.02, p.d || 0.25);
+    wireOut(out, p.wet || 0.15);
+
+    var cut = clamp(p.cut * (0.5 + f / 440), 200, 11000);
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = p.q || 0.8;
+    lp.frequency.setValueAtTime(clamp(cut * 0.4, 200, 11000), t);
+    lp.frequency.linearRampToValueAtTime(clamp(cut * (p.cutE || 1), 200, 11000), t + (p.a || 0.01) + 0.03);
+    lp.frequency.setTargetAtTime(cut, t + (p.a || 0.01) + 0.06, 0.3);
+    lp.connect(out);
+
+    var stops = [];
+    function mkOsc(wave, freq, g) {
+      var o = ctx.createOscillator();
+      o.type = wave;
+      o.frequency.value = freq;
+      var og = ctx.createGain();
+      og.gain.value = g;
+      o.connect(og).connect(lp);
+      o.start(t);
+      stops.push(o);
+      return o;
+    }
+    mkOsc(p.w, f, 0.5);
+    if (p.det) mkOsc(p.w, f * Math.pow(2, p.det / 1200), 0.4);
+    if (p.det) mkOsc(p.w, f * Math.pow(2, -p.det / 1200), 0.3);
+    if (p.sub) mkOsc("sine", f / 2, p.sub);
+
+    if (p.vib) {
+      var lfo = ctx.createOscillator();
+      var lg = ctx.createGain();
+      lfo.frequency.value = 5.2;
+      lg.gain.value = f * p.vib;
+      lfo.connect(lg);
+      lg.connect(stops[0].frequency);
+      if (stops[1]) lg.connect(stops[1].frequency);
+      if (stops[2]) lg.connect(stops[2].frequency);
+      lfo.start(t + 0.25);
+      stops.push(lfo);
+    }
+    if (p.trem) {
+      var tl = ctx.createOscillator();
+      var tg = ctx.createGain();
+      tl.frequency.value = p.trem;
+      tg.gain.value = peak * 0.3;
+      tl.connect(tg).connect(out.gain);
+      tl.start(t);
+      stops.push(tl);
+    }
+    if (p.n) {
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      var nb = ctx.createBiquadFilter();
+      nb.type = "bandpass";
+      nb.frequency.value = clamp(f * 2.5, 1000, 8000);
+      nb.Q.value = 1;
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(p.n * 0.25 * vel, t + (p.a || 0.01) * 0.5);
+      ng.gain.setTargetAtTime(p.n * 0.06 * vel, t + (p.a || 0.01), 0.4);
+      src.connect(nb).connect(ng).connect(out);
+      src.start(t);
+      stops.push(src);
+    }
+    if (p.drive) {
+      var ws = ctx.createWaveShaper();
+      ws.curve = driveCurve(p.drive);
+      out.disconnect();
+      out.connect(ws);
+      wireOut(ws, p.wet || 0.15);
+    }
+    return {
+      release: function (rt) {
+        out.gain.cancelScheduledValues(rt);
+        out.gain.setTargetAtTime(0.0001, rt, (p.r || 0.12) / 3);
+        setTimeout(function () {
+          for (var i = 0; i < stops.length; i++) { try { stops[i].stop(); } catch (e) {} }
+        }, ((p.r || 0.12) + 0.3) * 1000);
+      }
+    };
+  }
+
+  function organVoice(p, f, vel, t) {
+    var out = ctx.createGain();
+    var peak = 0.35 * (p.g || 1);
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(peak, t + (p.a || 0.006));
+    wireOut(out, p.wet || 0.15);
+    var harms = [1, 2, 3, 4, 6, 8];
+    var stops = [];
+    for (var i = 0; i < harms.length; i++) {
+      if (!p.h[i]) continue;
+      var o = ctx.createOscillator();
+      var og = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = f * harms[i];
+      og.gain.value = p.h[i] * 0.5 * (0.6 + vel * 0.4);
+      o.connect(og).connect(out);
+      o.start(t);
+      stops.push(o);
+    }
+    if (p.click) {
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      var hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 3000;
+      var cg = ctx.createGain();
+      env(cg, t, p.click * vel, 0.001, 0.012);
+      src.connect(hp).connect(cg).connect(out);
+      src.start(t);
+      src.stop(t + 0.04);
+    }
+    if (p.trem) {
+      var tl = ctx.createOscillator();
+      var tg = ctx.createGain();
+      tl.frequency.value = p.trem;
+      tg.gain.value = peak * 0.25;
+      tl.connect(tg).connect(out.gain);
+      tl.start(t);
+      stops.push(tl);
+    }
+    return {
+      release: function (rt) {
+        out.gain.cancelScheduledValues(rt);
+        out.gain.setTargetAtTime(0.0001, rt, 0.03);
+        setTimeout(function () {
+          for (var i = 0; i < stops.length; i++) { try { stops[i].stop(); } catch (e) {} }
+        }, 300);
+      }
+    };
+  }
+
+  function makeVoice(snd, f, vel, t) {
+    if (snd.t === "pi") return pianoVoice(snd.p, f, vel, t);
+    if (snd.t === "fm") return fmVoice(snd.p, f, vel, t);
+    if (snd.t === "ks") return ksVoice(snd.p, f, vel, t);
+    if (snd.t === "org") return organVoice(snd.p, f, vel, t);
+    return subVoice(snd.p, f, vel, t);
+  }
+
+  function startMonitorVoice(pitch, vel) {
+    if (!ctx || !state.monitor) return;
+    var snd = SOUNDS[parseInt(el.soundSel.value, 10)] || SOUNDS[0];
+    var f = midiToFreq(pitch);
+    releaseMonitorVoice(pitch);
+    var v = makeVoice(snd, f, clamp(vel, 0.05, 1), ctx.currentTime);
+    monVoices[pitch] = v;
+    monList.push(pitch);
+    while (monList.length > 24) {
+      var old = monList.shift();
+      if (monVoices[old]) { monVoices[old].release(ctx.currentTime); delete monVoices[old]; }
+    }
+  }
+
+  function releaseMonitorVoice(pitch) {
+    var v = monVoices[pitch];
+    if (v && ctx) { v.release(ctx.currentTime); }
+    delete monVoices[pitch];
+    var idx = monList.indexOf(pitch);
+    if (idx >= 0) monList.splice(idx, 1);
+  }
+
   function median(arr) {
     var a = arr.slice().sort(function (x, y) { return x - y; });
     var m = a.length >> 1;
@@ -320,8 +737,10 @@
   }
 
   function noteOn(pitch, velocity) {
-    var now = ctx.currentTime;
+    var now = ctx ? ctx.currentTime : 0;
     var v = velocity / 127;
+
+    if (ctx) startMonitorVoice(pitch, v);
 
     if (state.lastOnset > 0) {
       var iv = now - state.lastOnset;
@@ -492,6 +911,7 @@
       noteOn(pitch, vel);
     } else if (status === 0x80 || (status === 0x90 && vel === 0)) {
       delete state.activeNotes[pitch];
+      if (ctx) releaseMonitorVoice(pitch);
     }
   }
 
@@ -563,7 +983,30 @@
 
   function onKeyUp(e) {
     var pitch = KEYMAP[e.keyCode];
-    if (pitch) delete state.activeNotes[pitch];
+    if (pitch) {
+      delete state.activeNotes[pitch];
+      if (ctx) releaseMonitorVoice(pitch);
+    }
+  }
+
+  function fillSoundSel() {
+    var groups = [];
+    var byGroup = {};
+    SOUNDS.forEach(function (s, i) {
+      if (!byGroup[s.g]) { byGroup[s.g] = []; groups.push(s.g); }
+      byGroup[s.g].push([s, i]);
+    });
+    groups.forEach(function (g) {
+      var og = document.createElement("optgroup");
+      og.label = g;
+      byGroup[g].forEach(function (pair) {
+        var opt = document.createElement("option");
+        opt.value = pair[1];
+        opt.textContent = pair[0].n;
+        og.appendChild(opt);
+      });
+      el.soundSel.appendChild(og);
+    });
   }
 
   function updateViews() {
@@ -608,6 +1051,9 @@
   el.vol.addEventListener("input", function () {
     if (master) master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
   });
+  el.monitorOn.addEventListener("change", function () {
+    state.monitor = el.monitorOn.checked;
+  });
   el.drumsOn.addEventListener("change", function () {
     state.drumsOn = el.drumsOn.checked;
   });
@@ -621,6 +1067,7 @@
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keyup", onKeyUp);
 
+  fillSoundSel();
   for (var i = 0; i < 16; i++) {
     var s = document.createElement("span");
     if (i % 4 === 0) s.className = "beat";
