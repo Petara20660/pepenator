@@ -273,6 +273,16 @@
         <span class="kval" id="reactVal">60</span>
         <label>Reactiveness</label>
       </div>
+      <div class="kwrap">
+        <div class="knob" id="fillKnob"><div class="knd"></div></div>
+        <span class="kval" id="fillVal">70</span>
+        <label>Fills</label>
+      </div>
+      <div class="kwrap">
+        <div class="knob" id="grooveKnob"><div class="knd"></div></div>
+        <span class="kval" id="grooveVal">50</span>
+        <label>Groove</label>
+      </div>
       <label class="ctl"><span class="sw"><input id="monitorOn" type="checkbox" checked><i></i></span>Play my notes</label>
       <label class="ctl"><span class="sw"><input id="drumsOn" type="checkbox" checked><i></i></span>Drums</label>
       <label class="ctl"><span class="sw"><input id="bassOn" type="checkbox" checked><i></i></span>Bass</label>
@@ -611,6 +621,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     keyCandidateCount: 0,
     intensity: 0,
     react: 0.6,
+    fillAmt: 0.7,
+    grooveAmt: 0.5,
     style: "rock",
     kit: "studio",
     cym: "hat",
@@ -651,7 +663,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   var monList = [];
   var busYou = null, busDrums = null, busBass = null, busBack = null;
   var recTap = null, recChunks = [];
-  var volCtl = null, reactCtl = null;
+  var volCtl = null, reactCtl = null, fillCtl = null, grooveCtl = null;
 
   var el = {
     startBtn: document.getElementById("startBtn"),
@@ -677,7 +689,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     drumsOn: document.getElementById("drumsOn"),
     bassOn: document.getElementById("bassOn"),
     reactKnob: document.getElementById("reactKnob"),
+    fillKnob: document.getElementById("fillKnob"),
+    grooveKnob: document.getElementById("grooveKnob"),
     reactVal: document.getElementById("reactVal"),
+    fillVal: document.getElementById("fillVal"),
+    grooveVal: document.getElementById("grooveVal"),
     pwrLed: document.getElementById("pwrLed"),
     stepLights: document.getElementById("stepLights"),
     backFile: document.getElementById("backFile"),
@@ -1715,17 +1731,18 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   }
 
   function bassEvents(style, bar, len, level) {
+    var ga = state.grooveAmt;
     if ((style === "jazz" || style === "blues") && level >= 0.35) {
       var c = WCONTOURS[bar % 4].slice();
-      if (bar % 4 === 3 && level > 0.55) c[3] = Math.random() < 0.6 ? -1 : 13;
+      if (bar % 4 === 3 && level > 0.55 && Math.random() < 0.4 + 0.6 * ga) c[3] = Math.random() < 0.6 ? -1 : 13;
       var evs = [];
       for (var i = 0; i < 4; i++) evs.push([i * 4, c[i], 3.2, 0]);
-      if (level > 0.7 && Math.random() < 0.3) evs.push([14, 0, 1, 1]);
+      if (level > 0.7 && Math.random() < 0.15 + 0.3 * ga) evs.push([14, 0, 1, 1]);
       return evs;
     }
     var set = BGROOVES[style] || BGROOVES.rock;
     var idx = (Math.floor(bar / 2) * 7 + 1) % set.length;
-    if (Math.random() < 0.25) idx = (idx + 1) % set.length;
+    if (Math.random() < 0.1 + 0.4 * ga) idx = (idx + 1) % set.length;
     var evs2 = set[idx];
     if (!evs2) return [];
     if (level < 0.35) {
@@ -1743,7 +1760,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var ev = null;
     for (var i = 0; i < evs.length; i++) if (evs[i][0] === pos) { ev = evs[i]; break; }
     if (!ev) {
-      if (level > 0.65 && pos % 4 === 3 && Math.random() < 0.22) {
+      if (level > 0.65 && pos % 4 === 3 && Math.random() < 0.25 * state.grooveAmt * 2) {
         playBass(tt + humanize(), bassNoteFor(0, rootPc), 0.16, stepDur * 0.6);
       }
       return;
@@ -1770,9 +1787,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     if (level < 0.08) return;
 
     var bars = step / len;
-    var fillZone = (step % (len * 4)) >= len * 4 - 4 && level > 0.45;
+    var phraseId = Math.floor(step / (len * 4));
+    var fh = Math.sin(phraseId * 12.9898) * 43758.5453; fh -= Math.floor(fh);
+    var fillZone = (step % (len * 4)) >= len * 4 - 4 && level > 0.45 && fh < state.fillAmt;
     if (backing.playing) fillZone = false;
-    if (!backing.playing && state.section === "B" && (step % (len * 2)) >= len * 2 - 4 && level > 0.3) fillZone = true;
+    if (!backing.playing && state.section === "B" && (step % (len * 2)) >= len * 2 - 4 && level > 0.3 && fh < state.fillAmt) fillZone = true;
 
     if (state.drumsOn) {
       if (!backing.playing && fillZone) {
@@ -2103,6 +2122,12 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   reactCtl = makeKnob(el.reactKnob, el.reactVal, 0, 100, 60, function (v) {
     state.react = v / 100;
   }, function () { return knobDown("react"); });
+  fillCtl = makeKnob(el.fillKnob, el.fillVal, 0, 100, 70, function (v) {
+    state.fillAmt = v / 100;
+  }, function () { return knobDown("fill"); });
+  grooveCtl = makeKnob(el.grooveKnob, el.grooveVal, 0, 100, 50, function (v) {
+    state.grooveAmt = v / 100;
+  }, function () { return knobDown("groove"); });
 
   el.backFile.addEventListener("change", function () {
     var file = el.backFile.files && el.backFile.files[0];
@@ -2284,6 +2309,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
         var v = val / 127 * 100;
         if (key === "vol" && volCtl) volCtl.set(v);
         else if (key === "react" && reactCtl) reactCtl.set(v);
+        else if (key === "fill" && fillCtl) fillCtl.set(v);
+        else if (key === "groove" && grooveCtl) grooveCtl.set(v);
       }
     });
   }
@@ -2523,6 +2550,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   function snapshot() {
     return {
       vol: el.volVal.textContent, react: el.reactVal.textContent,
+      fill: el.fillVal.textContent, groove: el.grooveVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
       style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, sound: el.soundSel.value,
@@ -2534,6 +2562,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   function applyPreset(p) {
     if (p.vol !== undefined && volCtl) volCtl.set(parseFloat(p.vol) || 75);
     if (p.react !== undefined && reactCtl) reactCtl.set(parseFloat(p.react) || 60);
+    if (p.fill !== undefined && fillCtl) fillCtl.set(parseFloat(p.fill));
+    if (p.groove !== undefined && grooveCtl) grooveCtl.set(parseFloat(p.groove));
     el.monitorOn.checked = !!p.monitor; state.monitor = !!p.monitor;
     el.drumsOn.checked = !!p.drums; state.drumsOn = !!p.drums;
     el.bassOn.checked = !!p.bass; state.bassOn = !!p.bass;
@@ -2721,6 +2751,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     jamBtn: ["Accompaniment", "Turns the band on or off. With Count-in on, the band waits one bar of clicks before it starts following you."],
     volKnob: ["Volume", "Overall volume of everything you hear: your instrument, the band and any backing track."],
     reactKnob: ["Reactiveness", "How quickly the band follows your dynamics. Low is calm and steady, high reacts to every hit."],
+    fillKnob: ["Fills", "How often the drummer throws in fills at the end of a 4-bar phrase: 0 = straight ahead with no fills, 100 = a fill on almost every phrase ending."],
+    grooveKnob: ["Groove", "How much the bass improvises: low keeps a steady, repeating root groove; high adds more groove changes, ghost notes, octave pops and chromatic approach notes that react to your playing."],
     monitorOn: ["Play my notes", "Lets you hear your own playing through the selected instrument sound. Untick it if your keyboard or instrument already makes its own sound."],
     drumsOn: ["Drums", "Turns the drum accompaniment on or off."],
     bassOn: ["Bass", "Turns the bass accompaniment on or off."],
