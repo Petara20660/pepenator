@@ -100,7 +100,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <div class="card">
    <span class="st">AVAILABLE</span>
    <h3>Jam-Buddy</h3>
-   <p>A real-time accompaniment machine: hear yourself through 62 built-in instruments &mdash; piano, e-pianos, guitars, strings, brass, mallets and synths &mdash; while it locks to your tempo and key and answers with drums and bass.</p>
+   <p>A real-time accompaniment machine: hear yourself through 62 built-in instruments, jam over your own backing tracks, and choose from 16 genres and 7 drum kits while it locks to your tempo and key and answers with drums and bass.</p>
    <a class="btn" href="jam-buddy.html">Open the Jam-Buddy</a>
   </div>
   <div class="card">
@@ -196,16 +196,16 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
 
 <section id="jambuddy"><div class="wrap">
  <h2>Jam-Buddy &mdash; the band that follows you</h2>
- <p class="lead">Press <b>Start</b>, pick a <b>Sound</b> &mdash; concert piano, Rhodes-style e-piano, nylon guitar, strings, vibraphone and 57 more, all synthesized in the browser &mdash; and just play: you hear yourself through the chosen instrument, the Jam-Buddy works out your tempo and key, and plays drums and bass along with you, in time. Play quietly and it lays back; play hard and busy and it lifts the energy. Use a USB / MIDI keyboard (Chrome or Edge), or try it right away with the computer keyboard. If your keyboard already makes its own sound, untick <b>Play my notes</b>.</p>
+ <p class="lead">Press <b>Start</b>, pick a <b>Sound</b> &mdash; concert piano, Rhodes-style e-piano, nylon guitar, strings, vibraphone and 57 more, all synthesized in the browser &mdash; and just play: you hear yourself through the chosen instrument, the Jam-Buddy works out your tempo and key, and plays drums and bass along with you, in time. Load your own <b>backing track</b> (mp3/wav) and the band detects its tempo, locks to its bars and plays on top of it. Choose from <b>16 genres</b> (rock, funk, pop, disco, dance, hip-hop, reggae, jazz, blues, shuffle, country, ballad, latin, bossa, metal, waltz) and <b>7 drum kits</b> (Acoustic, Rock, Jazz brushes, 808, 909, Techno, Lo-Fi). Use a USB / MIDI keyboard (Chrome or Edge), or try it right away with the computer keyboard. If your keyboard already makes its own sound, untick <b>Play my notes</b>.</p>
  <div class="embed">
   <iframe src="jam-buddy.html" title="Pepenator Jam-Buddy" allow="midi"></iframe>
   <div class="cap">Jam-Buddy, embedded and playable. <a href="jam-buddy.html" target="_blank">Open full screen</a> for the best experience.</div>
  </div>
  <div class="grid">
-  <div class="blk"><h4>It listens</h4><p>Every note you play is an onset with a velocity. The inter-onset intervals feed a tempo tracker (median filtering, so a single wrong hit cannot derail the groove), the pitch classes feed a key detector (Krumhansl-Schmuckler profiles), and how hard and densely you play sets the band's energy level.</p></div>
+  <div class="blk"><h4>It listens</h4><p>Every note you play is an onset with a velocity. The inter-onset intervals feed a tempo tracker (median filtering, so a single wrong hit cannot derail the groove), the pitch classes feed a key detector (Krumhansl-Schmuckler profiles), and how hard and densely you play sets the band's energy level. Load a backing track and the same engine reads the file itself: an onset envelope plus autocorrelation finds the BPM, and a manual <b>Key</b> (or Auto, following your playing) keeps the bass in the song's tonality.</p></div>
   <div class="blk"><h4>It locks in</h4><p>A lookahead scheduler plans every 16th note about 100 ms ahead on the audio clock, so the groove stays rock-solid even when the browser is busy. When your tempo settles, the beat grid gently re-anchors to your onsets so the drums never fight your feel.</p></div>
   <div class="blk"><h4>62 instrument sounds</h4><p>Every sound is synthesized locally &mdash; no samples, no downloads. Multi-partial piano with inharmonic overtones, FM electric pianos and mallets, Karplus-Strong plucked strings for guitars, bass and harp, subtractive strings, brass, winds and synths, additive drawbar organs &mdash; with a generated reverb and per-instrument space.</p></div>
-  <div class="blk"><h4>It reacts</h4><p>Four styles &mdash; Rock, Funk, Shuffle and Bossa nova &mdash; with drum patterns and bass lines built from the key and root notes you are playing. The <b>Reactiveness</b> knob sets how quickly the band follows your dynamics, from laid-back to glued to your every move.</p></div>
+  <div class="blk"><h4>16 genres, 7 drum kits</h4><p>Every genre has its own drum pattern, bass feel and swing &mdash; from disco's four-on-the-floor and reggae's one-drop to metal gallops and a true 3/4 waltz. The kits are fully synthesized and characterful: the 808 booms with a long sub tail, the Jazz kit plays with brushes and a ride, Lo-Fi is dusty and filtered. The <b>Reactiveness</b> knob sets how quickly the band follows your dynamics.</p></div>
   <div class="blk"><h4>Local &amp; private</h4><p>Everything runs locally in your browser &mdash; no upload, no install, no plugins. A single HTML file, like every instrument in the family.</p></div>
  </div>
 </div></section>

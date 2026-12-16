@@ -46,10 +46,11 @@
   button.secondary { background: #2a2118; color: var(--text); border: 1px solid var(--line); }
   button:disabled { opacity: .5; cursor: default; }
   select, input[type="range"] { accent-color: var(--accent); }
-  select {
+  select, input[type="number"] {
     background: #2a2118; color: var(--text);
     border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .95rem;
   }
+  input[type="number"] { width: 76px; }
   label.ctl { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--dim); }
   .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
   .stat {
@@ -79,24 +80,27 @@
     background: #2a2118; border: 1px solid var(--line); border-bottom-width: 2px;
     border-radius: 4px; padding: 1px 5px; font-size: .82rem;
   }
+  #backName { color: var(--text); font-size: .88rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  fieldset {
+    border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; padding: 12px 16px 14px;
+  }
+  legend { color: var(--dim); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; padding: 0 6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Pepenator Jam-Buddy</h1>
-  <p class="sub">Play your MIDI keyboard &mdash; hear yourself through 55+ built-in instruments, and the Jam-Buddy answers with drums and bass, locked to your tempo and key, in real time.</p>
+  <p class="sub">Play your MIDI keyboard &mdash; hear yourself through 62 built-in instruments, load a backing track to jam over, and the Jam-Buddy answers with drums and bass locked to your tempo and key, in real time.</p>
 
   <div class="panel">
     <div class="row">
       <button id="startBtn">Start</button>
       <button id="jamBtn" class="secondary" disabled>Accompaniment: OFF</button>
       <label class="ctl">Style
-        <select id="styleSel">
-          <option value="rock" selected>Rock</option>
-          <option value="funk">Funk</option>
-          <option value="shuffle">Shuffle</option>
-          <option value="bossa">Bossa nova</option>
-        </select>
+        <select id="styleSel"></select>
+      </label>
+      <label class="ctl">Drum kit
+        <select id="kitSel"></select>
       </label>
       <label class="ctl">Sound
         <select id="soundSel"></select>
@@ -125,6 +129,27 @@
       No MIDI device? The computer keyboard works: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play notes and <kbd>Space</kbd> lands a beat.
     </p>
   </div>
+
+  <fieldset>
+    <legend>Backing track</legend>
+    <div class="row">
+      <label class="ctl"><input id="backFile" type="file" accept="audio/*" style="max-width:220px"></label>
+      <span id="backName">no file loaded</span>
+      <button id="backPlay" class="secondary" disabled>Play</button>
+      <button id="backStop" class="secondary" disabled>Stop</button>
+      <label class="ctl">Loop <input id="backLoop" type="checkbox"></label>
+      <label class="ctl">BPM <input id="bpmMan" type="number" min="40" max="240" step="1" placeholder="auto"></label>
+      <label class="ctl">Key
+        <select id="keyRootSel"><option value="">Auto</option></select>
+        <select id="keyModeSel">
+          <option value="">Auto</option>
+          <option value="maj">major</option>
+          <option value="min">minor</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">Load an audio file (mp3/wav/m4a&hellip;) and press <b>Play</b>: the tempo is detected from the file, the accompaniment locks to the backing track and follows its bars. If the detected BPM is off, type the right one &mdash; the band re-syncs instantly. Set <b>Key</b> manually so the bass follows the song; leave it on Auto to let the band follow your playing instead.</p>
+  </fieldset>
 </div>
 
 <script>
@@ -135,41 +160,136 @@
   var MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
   var MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 
+  function P(k, s, h, o, b, bd, extra) {
+    var pat = { kick: k, snare: s, hat: h, hatOpen: o || [], bass: b, bassDeg: bd };
+    if (extra) for (var key in extra) pat[key] = extra[key];
+    return pat;
+  }
+
   var STYLES = {
-    rock: {
-      kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
-      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
-      bass:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
-      bassDeg: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,4,0]
-    },
-    funk: {
-      kick:  [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0],
-      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-      hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
-      hatOpen: [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
-      bass:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
-      bassDeg: [0,0,0,0, 0,0,7,0, 0,0,0,7, 0,0,5,0]
-    },
-    shuffle: {
-      kick:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
-      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-      hat:   [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
-      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      bassDeg: [0,0,0,0, 0,0,4,0, 0,0,7,0, 0,0,4,0]
-    },
-    bossa: {
-      kick:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
-      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      bass:  [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
-      bassDeg: [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]
-    }
+    rock: { g: "Rock & Funk", n: "Rock", sw: 0, p: P(
+      [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,4,0]) },
+    funk: { g: "Rock & Funk", n: "Funk", sw: 0, p: P(
+      [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+      [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+      [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
+      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      [0,0,0,0, 0,0,7,0, 0,0,0,7, 0,0,5,0]) },
+    pop: { g: "Pop & Dance", n: "Pop", sw: 0, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,1, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
+      [0,0,0,0, 0,0,4,0, 0,0,0,0, 0,0,4,0]) },
+    disco: { g: "Pop & Dance", n: "Disco", sw: 0, p: P(
+      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,7,0,7, 0,7,0,7, 0,7,0,7, 0,7,0,7]) },
+    dance: { g: "Pop & Dance", n: "Dance / EDM", sw: 0, p: P(
+      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [0,1,1,1, 0,1,1,1, 0,1,1,1, 0,1,1,1],
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
+    hiphop: { g: "Hip-Hop & Groove", n: "Hip-Hop", sw: 0.16, p: P(
+      [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
+    reggae: { g: "Hip-Hop & Groove", n: "Reggae", sw: 0, p: P(
+      [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      [0,0,0,7, 0,0,0,0, 0,0,0,7, 0,0,0,0]) },
+    jazz: { g: "Jazz & Swing", n: "Jazz Swing", sw: 0.33, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0],
+      [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,5,0,0, 7,0,0,0, 10,0,0,0, 7,0,0,0]) },
+    blues: { g: "Jazz & Swing", n: "Blues 12/8", sw: 0.33, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
+      [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]) },
+    shuffle: { g: "Jazz & Swing", n: "Shuffle", sw: 0.33, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      [0,0,0,0, 0,0,4,0, 0,0,7,0, 0,0,4,0]) },
+    country: { g: "Roots", n: "Country", sw: 0, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 7,0,0,0, 0,0,0,0, 7,0,0,0]) },
+    ballad: { g: "Roots", n: "Ballad", sw: 0, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      [0,0,0,0, 0,0,0,0, 4,0,0,0, 0,0,0,0]) },
+    latin: { g: "Latin", n: "Latin", sw: 0, p: P(
+      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,1],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,1, 0,0,0,1, 1,0,0,0, 0,1,0,0],
+      [0,0,0,7, 0,0,0,0, 0,0,0,0, 5,0,0,0]) },
+    bossa: { g: "Latin", n: "Bossa nova", sw: 0, p: P(
+      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
+      [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]) },
+    metal: { g: "Metal", n: "Metal", sw: 0, p: P(
+      [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+      [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
+    waltz: { g: "Latin", n: "Waltz (3/4)", sw: 0, len: 12, p: P(
+      [1,0,0,0, 0,0,0,0, 1,0,0,0],
+      [0,0,0,0, 1,0,0,0, 0,1,0,0],
+      [0,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 0,0,0,0, 0,0,0,0],
+      [1,0,0,0, 1,0,0,0, 1,0,0,0],
+      [0,0,0,0, 7,0,0,0, 7,0,0,0]) }
   };
-  var PENTA_MINOR = [0, 3, 5, 7, 10, 12];
+
+  var KITS = {
+    acoustic: { n: "Acoustic", kick: { f0: 150, f1: 45, drop: 0.12, dec: 0.28, g: 0.9, click: 0.1 }, snare: { f: 185, n: 1800, dec: 0.18, ng: 0.6 }, hat: { f: 7000, dec: 0.05, odec: 0.3 }, crash: { f: 6000, dec: 1.4 } },
+    rock: { n: "Rock", kick: { f0: 120, f1: 40, drop: 0.14, dec: 0.35, g: 1.0, click: 0.15 }, snare: { f: 170, n: 1500, dec: 0.22, ng: 0.7 }, hat: { f: 6500, dec: 0.06, odec: 0.35 }, crash: { f: 5500, dec: 1.8 } },
+    jazz: { n: "Jazz (brushes)", kick: { f0: 110, f1: 50, drop: 0.08, dec: 0.18, g: 0.6, click: 0 }, snare: { f: 200, n: 2600, dec: 0.12, ng: 0.35, brush: true }, hat: { f: 7500, dec: 0.04, odec: 0.25, ride: true }, crash: { f: 7000, dec: 1.2 } },
+    k808: { n: "808", kick: { f0: 100, f1: 35, drop: 0.18, dec: 0.6, g: 1.1, click: 0.05 }, snare: { f: 220, n: 3000, dec: 0.25, ng: 0.5 }, hat: { f: 8000, dec: 0.03, odec: 0.4 } },
+    k909: { n: "909", kick: { f0: 160, f1: 50, drop: 0.1, dec: 0.25, g: 0.95, click: 0.3 }, snare: { f: 240, n: 2200, dec: 0.16, ng: 0.6 }, hat: { f: 8500, dec: 0.035, odec: 0.3 } },
+    techno: { n: "Techno", kick: { f0: 130, f1: 38, drop: 0.12, dec: 0.3, g: 1.05, click: 0.35 }, snare: { f: 200, n: 1600, dec: 0.14, ng: 0.65, clap: true }, hat: { f: 9000, dec: 0.03, odec: 0.25 } },
+    lofi: { n: "Lo-Fi", kick: { f0: 100, f1: 42, drop: 0.13, dec: 0.3, g: 0.8, click: 0 }, snare: { f: 160, n: 1200, dec: 0.2, ng: 0.45 }, hat: { f: 5500, dec: 0.05, odec: 0.3 } }
+  };
 
   var SOUNDS = [
     { g: "Pianos & Keys", n: "Concert Piano", t: "pi", p: { b: 0.5, d: 5, wet: 0.15 } },
@@ -258,6 +378,7 @@
     intensity: 0,
     react: 0.6,
     style: "rock",
+    kit: "acoustic",
     drumsOn: true,
     bassOn: true,
     step: 0,
@@ -268,6 +389,8 @@
     activeNotes: {},
     lastEvt: 0
   };
+
+  var backing = { buf: null, name: "", src: null, playing: false, t0: 0, bpm: 0, loop: false };
 
   var ctx = null;
   var master = null;
@@ -284,6 +407,7 @@
     startBtn: document.getElementById("startBtn"),
     jamBtn: document.getElementById("jamBtn"),
     styleSel: document.getElementById("styleSel"),
+    kitSel: document.getElementById("kitSel"),
     soundSel: document.getElementById("soundSel"),
     midiSel: document.getElementById("midiSel"),
     midiStatus: document.getElementById("midiStatus"),
@@ -295,11 +419,26 @@
     drumsOn: document.getElementById("drumsOn"),
     bassOn: document.getElementById("bassOn"),
     react: document.getElementById("react"),
-    stepLights: document.getElementById("stepLights")
+    stepLights: document.getElementById("stepLights"),
+    backFile: document.getElementById("backFile"),
+    backName: document.getElementById("backName"),
+    backPlay: document.getElementById("backPlay"),
+    backStop: document.getElementById("backStop"),
+    backLoop: document.getElementById("backLoop"),
+    bpmMan: document.getElementById("bpmMan"),
+    keyRootSel: document.getElementById("keyRootSel"),
+    keyModeSel: document.getElementById("keyModeSel")
   };
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function midiToFreq(p) { return 440 * Math.pow(2, (p - 69) / 12); }
+  function kit() { return KITS[state.kit] || KITS.acoustic; }
+  function barLen() { return (STYLES[state.style].len || 16); }
+  function currentBpm() { return (backing.playing && backing.bpm) ? backing.bpm : state.bpm; }
+  function manualKey() {
+    if (el.keyRootSel.value === "") return null;
+    return { root: parseInt(el.keyRootSel.value, 10), minor: el.keyModeSel.value === "min" };
+  }
 
   function makeIR(sec) {
     var len = Math.floor(ctx.sampleRate * sec);
@@ -357,35 +496,66 @@
   }
 
   function playKick(t, vel) {
+    var k = kit().kick;
     var osc = ctx.createOscillator();
     var g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(150, t);
-    osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    env(g, t, 0.9 * vel, 0.002, 0.28);
+    osc.frequency.setValueAtTime(k.f0, t);
+    osc.frequency.exponentialRampToValueAtTime(k.f1, t + k.drop);
+    env(g, t, k.g * vel, 0.002, k.dec);
     osc.connect(g).connect(master);
     osc.start(t);
-    osc.stop(t + 0.35);
+    osc.stop(t + k.dec + 0.1);
+    if (k.click) {
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      var hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 2000;
+      var cg = ctx.createGain();
+      env(cg, t, k.click * vel, 0.001, 0.012);
+      src.connect(hp).connect(cg).connect(master);
+      src.start(t);
+      src.stop(t + 0.04);
+    }
   }
 
   function playSnare(t, vel, brush) {
+    var s = kit().snare;
+    var useBrush = brush || s.brush;
+    if (s.clap && !brush) {
+      for (var c = 0; c < 3; c++) {
+        var csrc = ctx.createBufferSource();
+        csrc.buffer = noiseBuf;
+        var cbp = ctx.createBiquadFilter();
+        cbp.type = "bandpass";
+        cbp.frequency.value = 1500;
+        cbp.Q.value = 1.5;
+        var cg = ctx.createGain();
+        env(cg, t + c * 0.012, 0.5 * vel * (c === 2 ? 1 : 0.5), 0.001, 0.1);
+        csrc.connect(cbp).connect(cg).connect(master);
+        csrc.start(t + c * 0.012);
+        csrc.stop(t + c * 0.012 + 0.2);
+      }
+      return;
+    }
     var src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     var bp = ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = brush ? 3200 : 1800;
-    bp.Q.value = brush ? 0.8 : 1.2;
+    bp.frequency.value = useBrush ? 3200 : s.n;
+    bp.Q.value = useBrush ? 0.8 : 1.2;
     var g = ctx.createGain();
-    env(g, t, (brush ? 0.35 : 0.6) * vel, 0.001, brush ? 0.12 : 0.18);
+    env(g, t, (useBrush ? 0.35 : s.ng) * vel, 0.001, useBrush ? 0.12 : s.dec);
     src.connect(bp).connect(g).connect(master);
     src.start(t);
-    src.stop(t + 0.3);
+    src.stop(t + s.dec + 0.15);
 
-    if (!brush) {
+    if (!useBrush) {
       var tone = ctx.createOscillator();
       var tg = ctx.createGain();
       tone.type = "triangle";
-      tone.frequency.setValueAtTime(185, t);
+      tone.frequency.setValueAtTime(s.f, t);
       env(tg, t, 0.25 * vel, 0.001, 0.1);
       tone.connect(tg).connect(master);
       tone.start(t);
@@ -394,16 +564,55 @@
   }
 
   function playHat(t, vel, open) {
+    var h = kit().hat;
+    if (h.ride && !open) {
+      var rs = ctx.createBufferSource();
+      rs.buffer = noiseBuf;
+      var rbp = ctx.createBiquadFilter();
+      rbp.type = "bandpass";
+      rbp.frequency.value = 6500;
+      rbp.Q.value = 0.7;
+      var rg = ctx.createGain();
+      env(rg, t, 0.14 * vel, 0.001, 0.45);
+      rs.connect(rbp).connect(rg).connect(master);
+      rs.start(t);
+      rs.stop(t + 0.6);
+      var ping = ctx.createOscillator();
+      var pg = ctx.createGain();
+      ping.type = "sine";
+      ping.frequency.value = 5200;
+      env(pg, t, 0.05 * vel, 0.001, 0.3);
+      ping.connect(pg).connect(master);
+      ping.start(t);
+      ping.stop(t + 0.4);
+      return;
+    }
     var src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     var hp = ctx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = 7000;
+    hp.frequency.value = h.f;
     var g = ctx.createGain();
-    env(g, t, (open ? 0.3 : 0.18) * vel, 0.001, open ? 0.3 : 0.05);
+    env(g, t, (open ? 0.3 : 0.18) * vel, 0.001, open ? h.odec : h.dec);
     src.connect(hp).connect(g).connect(master);
     src.start(t);
-    src.stop(t + 0.4);
+    src.stop(t + (open ? h.odec : h.dec) + 0.15);
+  }
+
+  function playCrash(t, vel) {
+    var c = kit().crash;
+    if (!c) return;
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = c.f;
+    bp.Q.value = 0.4;
+    var g = ctx.createGain();
+    env(g, t, 0.25 * vel, 0.002, c.dec);
+    src.connect(bp).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + c.dec + 0.2);
   }
 
   function playBass(t, midi, vel, dur) {
@@ -438,7 +647,6 @@
     lp.connect(out);
     var parts = [[1, 1, 1], [2, 0.45, 1.0016], [3, 0.22, 1.003], [4, 0.1, 1.005], [5, 0.05, 1.008], [6, 0.03, 1.012]];
     var base = p.d * clamp(220 / f, 0.25, 1.5);
-    var oscs = [];
     for (var i = 0; i < parts.length; i++) {
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
@@ -451,7 +659,6 @@
       osc.connect(g).connect(lp);
       osc.start(t);
       osc.stop(t + base * 2 + 1);
-      oscs.push(osc);
     }
     var src = ctx.createBufferSource();
     src.buffer = noiseBuf;
@@ -550,7 +757,6 @@
       src.stop(t + p.dur + 0.1);
       last = src;
     }
-    var dur = p.dur + 0.2;
     return { release: function (rt) { out.gain.setTargetAtTime(0.0001, rt, 0.04); if (last) { try { last.stop(rt + 0.2); } catch (e) {} } } };
   }
 
@@ -736,13 +942,56 @@
     return b;
   }
 
+  function detectFileBpm(buf) {
+    var sr = buf.sampleRate;
+    var L = buf.getChannelData(0);
+    var R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+    var hop = 512, win = 1024;
+    var maxSec = 90;
+    var n = Math.min(Math.floor((L.length - win) / hop), Math.floor(sr * maxSec / hop));
+    if (n < 200) return 0;
+    var envArr = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var sum = 0, off = i * hop;
+      for (var j = 0; j < win; j += 4) {
+        var s = L[off + j];
+        if (R) s = (s + R[off + j]) * 0.5;
+        sum += s * s;
+      }
+      envArr[i] = Math.sqrt(sum / (win / 4));
+    }
+    var onset = new Float32Array(n);
+    var mean = 0;
+    for (var a = 1; a < n; a++) {
+      onset[a] = Math.max(0, envArr[a] - envArr[a - 1]);
+      mean += onset[a];
+    }
+    mean /= n;
+    if (mean <= 0) return 0;
+    for (var b2 = 0; b2 < n; b2++) onset[b2] /= mean;
+    var minLag = Math.max(2, Math.floor(60 / 200 * sr / hop));
+    var maxLag = Math.min(n - 1, Math.ceil(60 / 60 * sr / hop));
+    var bestLag = 0, bestScore = 0;
+    for (var lag = minLag; lag <= maxLag; lag++) {
+      var sc = 0;
+      for (var k = 0; k + lag < n; k += 2) sc += onset[k] * onset[k + lag];
+      sc /= (n - lag);
+      var bpmHere = 60 / (lag * hop / sr);
+      var pref = 1 - Math.abs(bpmHere - 115) / 220;
+      sc *= Math.max(0.4, pref);
+      if (sc > bestScore) { bestScore = sc; bestLag = lag; }
+    }
+    if (!bestLag) return 0;
+    return foldBpm(60 / (bestLag * hop / sr));
+  }
+
   function noteOn(pitch, velocity) {
     var now = ctx ? ctx.currentTime : 0;
     var v = velocity / 127;
 
     if (ctx) startMonitorVoice(pitch, v);
 
-    if (state.lastOnset > 0) {
+    if (!backing.playing && state.lastOnset > 0) {
       var iv = now - state.lastOnset;
       if (iv > 0.12 && iv < 2.5) {
         state.intervals.push(iv);
@@ -786,6 +1035,12 @@
   }
 
   function detectKey() {
+    if (manualKey()) {
+      var mk = manualKey();
+      state.keyRoot = mk.root;
+      state.keyMinor = mk.minor;
+      return;
+    }
     var best = null, bestScore = -1;
     var tot = 0;
     for (var pc0 = 0; pc0 < 12; pc0++) tot += state.pcHist[pc0];
@@ -817,14 +1072,17 @@
   }
 
   function currentBassRoot() {
+    var mk = manualKey();
+    if (mk) return mk.root;
     var held = Object.keys(state.activeNotes).map(Number);
     var counts = new Array(12).fill(0);
     for (var i = 0; i < held.length; i++) counts[held[i] % 12]++;
     for (var pc = 0; pc < 12; pc++) counts[pc] += state.pcHist[pc] * 2;
-    var best = 0, bestV = -1;
+    var best = -1, bestV = -1;
     for (var j = 0; j < 12; j++) {
       if (counts[j] > bestV) { bestV = counts[j]; best = j; }
     }
+    if (best < 0 || (bestV <= 0 && !held.length)) return state.keyRoot;
     return best;
   }
 
@@ -836,20 +1094,24 @@
   }
 
   function scheduleStep(step, t, stepDur) {
-    var pat = STYLES[state.style];
-    var pos = step % 16;
-    var level = state.intensity;
+    var st = STYLES[state.style];
+    var pat = st.p;
+    var len = st.len || 16;
+    var pos = step % len;
+    var level = backing.playing ? Math.max(state.intensity, 0.55) : state.intensity;
     var humanize = function () { return (Math.random() - 0.5) * 0.012; };
-    var swing = state.style === "shuffle" ? stepDur * 0.33 : 0;
+    var swing = st.sw ? stepDur * st.sw : 0;
     var tt = t + ((pos % 4 === 2) ? swing : 0);
 
     if (level < 0.08) return;
 
-    var fillZone = (step % 64) >= 60 && level > 0.45;
+    var bars = step / len;
+    var fillZone = (step % (len * 4)) >= len * 4 - 4 && level > 0.45;
+    if (backing.playing) fillZone = false;
 
     if (state.drumsOn) {
-      if (fillZone) {
-        if (pos >= 12) playSnare(t + humanize(), 0.4 + (pos - 12) * 0.15, pos < 14);
+      if (!backing.playing && fillZone) {
+        if (pos >= len - 4) playSnare(t + humanize(), 0.4 + (pos - (len - 4)) * 0.15, pos < len - 2);
       } else if (level < 0.2) {
         if (pat.hat[pos] && pos % 4 === 0) playHat(tt + humanize(), 0.35 + level, false);
       } else {
@@ -860,13 +1122,16 @@
           if (pos % 4 === 0) hv = clamp(hv + 0.15, 0, 1);
           playHat(tt + humanize(), hv, !!pat.hatOpen[pos] && level > 0.5);
         }
+        if (kit().crash && pos === 0 && Math.floor(bars) % 4 === 0 && level > 0.45) {
+          playCrash(t, clamp(0.5 + level * 0.4, 0, 1));
+        }
       }
     }
 
     if (state.bassOn && !fillZone && level > 0.25 && pat.bass[pos]) {
       var rootPc = currentBassRoot();
-      var deg = pat.bassDeg[pos];
-      var offset = deg === 7 ? 7 : (deg === 4 ? 5 : 0);
+      var deg = pat.bassDeg[pos] || 0;
+      var offset = deg === 7 ? 7 : (deg === 4 ? 5 : (deg === 5 ? 5 : (deg === 10 ? 10 : 0)));
       var pc = (rootPc + offset) % 12;
       var note = bassMidi(pc);
       var dur = stepDur * (state.style === "bossa" ? 3 : 1.6);
@@ -876,8 +1141,7 @@
 
   function scheduler() {
     if (!state.started || !state.jamming) return;
-    var spb = 60 / state.bpm;
-    var stepDur = spb / 4;
+    var stepDur = 60 / currentBpm() / 4;
     while (state.nextStepTime < ctx.currentTime + 0.1) {
       scheduleStep(state.step, state.nextStepTime, stepDur);
       state.step++;
@@ -890,7 +1154,7 @@
     var now = performance.now();
     var dt = uiTick ? Math.min((now - uiTick) / 1000, 0.5) : 0;
     uiTick = now;
-    if (dt > 0 && now - state.lastEvt > 700) {
+    if (dt > 0 && !backing.playing && now - state.lastEvt > 700) {
       state.intensity = clamp(state.intensity - dt * 0.35 * (1.2 - state.react), 0, 1);
     }
     var cur = ctx ? state.step - 1 : -1;
@@ -965,10 +1229,57 @@
     });
   }
 
+  function stopBacking() {
+    if (backing.src) {
+      try { backing.src.onended = null; backing.src.stop(); } catch (e) {}
+      backing.src = null;
+    }
+    if (backing.playing) {
+      backing.playing = false;
+      state.bpmStable = state.bpmStable && false;
+      state.intervals = [];
+      el.backPlay.textContent = "Play";
+    }
+  }
+
+  function playBacking() {
+    if (!ctx || !backing.buf) return;
+    stopBacking();
+    var src = ctx.createBufferSource();
+    src.buffer = backing.buf;
+    src.loop = backing.loop;
+    src.connect(master);
+    var t0 = ctx.currentTime + 0.06;
+    if (backing.bpm) {
+      state.bpm = backing.bpm;
+      state.bpmStable = true;
+    }
+    src.start(t0);
+    src.onended = function () {
+      if (!backing.loop) {
+        backing.playing = false;
+        backing.src = null;
+        el.backPlay.textContent = "Play";
+        state.bpmStable = false;
+        state.intervals = [];
+      }
+    };
+    backing.src = src;
+    backing.playing = true;
+    backing.t0 = t0;
+    state.step = 0;
+    state.nextStepTime = t0;
+    state.jamming = true;
+    state.intensity = Math.max(state.intensity, 0.5);
+    el.jamBtn.textContent = "Accompaniment: ON";
+    el.backPlay.textContent = "Restart";
+  }
+
   var KEYMAP = { 65: 60, 83: 62, 68: 64, 70: 65, 71: 67, 72: 69, 74: 71, 75: 72 };
 
   function onKeyDown(e) {
     if (e.repeat) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
     if (e.code === "Space" && state.started) {
       e.preventDefault();
       noteOn(48, 100);
@@ -989,30 +1300,66 @@
     }
   }
 
+  function fillSelect(sel, entries, keepFirst) {
+    while (sel.options.length > (keepFirst ? 1 : 0)) sel.remove(keepFirst ? 1 : 0);
+    var lastGroup = null, og = null;
+    entries.forEach(function (it) {
+      if (it.group !== lastGroup) {
+        og = document.createElement("optgroup");
+        og.label = it.group;
+        sel.appendChild(og);
+        lastGroup = it.group;
+      }
+      var opt = document.createElement("option");
+      opt.value = it.value;
+      opt.textContent = it.label;
+      og.appendChild(opt);
+    });
+  }
+
   function fillSoundSel() {
+    var entries = SOUNDS.map(function (s, i) { return { group: s.g, value: i, label: s.n }; });
+    fillSelect(el.soundSel, entries, false);
+  }
+
+  function fillStyleSel() {
     var groups = [];
-    var byGroup = {};
-    SOUNDS.forEach(function (s, i) {
-      if (!byGroup[s.g]) { byGroup[s.g] = []; groups.push(s.g); }
-      byGroup[s.g].push([s, i]);
+    var seen = {};
+    var entries = [];
+    Object.keys(STYLES).forEach(function (id) {
+      var st = STYLES[id];
+      if (!seen[st.g]) { seen[st.g] = true; groups.push(st.g); }
     });
     groups.forEach(function (g) {
-      var og = document.createElement("optgroup");
-      og.label = g;
-      byGroup[g].forEach(function (pair) {
-        var opt = document.createElement("option");
-        opt.value = pair[1];
-        opt.textContent = pair[0].n;
-        og.appendChild(opt);
+      Object.keys(STYLES).forEach(function (id) {
+        if (STYLES[id].g === g) entries.push({ group: g, value: id, label: STYLES[id].n });
       });
-      el.soundSel.appendChild(og);
+    });
+    fillSelect(el.styleSel, entries, false);
+  }
+
+  function fillKitSel() {
+    var entries = Object.keys(KITS).map(function (id) { return { group: "Drum kits", value: id, label: KITS[id].n }; });
+    fillSelect(el.kitSel, entries, false);
+  }
+
+  function fillKeyRootSel() {
+    NOTE_NAMES.forEach(function (n, i) {
+      var opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = n;
+      el.keyRootSel.appendChild(opt);
     });
   }
 
   function updateViews() {
-    el.bpmView.textContent = state.bpmStable ? Math.round(state.bpm) : "\u2013";
-    el.bpmView.className = "v" + (state.bpmStable ? " on" : "");
-    el.keyView.textContent = NOTE_NAMES[state.keyRoot] + (state.keyMinor ? " minor" : " major");
+    var showBpm = backing.playing ? backing.bpm : (state.bpmStable ? state.bpm : 0);
+    el.bpmView.textContent = showBpm ? Math.round(showBpm) : "\u2013";
+    el.bpmView.className = "v" + (showBpm ? " on" : "");
+    var mk = manualKey();
+    el.keyView.textContent = mk
+      ? NOTE_NAMES[mk.root] + (mk.minor ? " minor" : " major")
+      : NOTE_NAMES[state.keyRoot] + (state.keyMinor ? " minor" : " major");
     el.intView.textContent = Math.round(state.intensity * 100) + "%";
     el.intView.className = "v" + (state.intensity > 0.25 ? " on" : "");
   }
@@ -1034,8 +1381,10 @@
     state.jamming = !state.jamming;
     if (state.jamming) {
       state.nextStepTime = ctx.currentTime + 0.1;
-      state.intensity = 0;
-      state.intervals = [];
+      if (!backing.playing) {
+        state.intensity = 0;
+        state.intervals = [];
+      }
       el.jamBtn.textContent = "Accompaniment: ON";
     } else {
       el.jamBtn.textContent = "Accompaniment: OFF";
@@ -1044,6 +1393,12 @@
 
   el.styleSel.addEventListener("change", function () {
     state.style = el.styleSel.value;
+    if (state.started && state.jamming) {
+      state.nextStepTime = ctx.currentTime + 0.05;
+    }
+  });
+  el.kitSel.addEventListener("change", function () {
+    state.kit = el.kitSel.value;
   });
   el.midiSel.addEventListener("change", function () {
     bindInput(el.midiSel.value);
@@ -1064,10 +1419,62 @@
     state.react = parseInt(el.react.value, 10) / 100;
   });
 
+  el.backFile.addEventListener("change", function () {
+    var file = el.backFile.files && el.backFile.files[0];
+    if (!file) return;
+    el.backName.textContent = "loading\u2026";
+    file.arrayBuffer().then(function (ab) {
+      ctx.decodeAudioData(ab, function (buf) {
+        backing.buf = buf;
+        backing.name = file.name;
+        el.backName.textContent = file.name;
+        el.backPlay.disabled = false;
+        el.backStop.disabled = false;
+        var bpm = detectFileBpm(buf);
+        if (bpm) {
+          backing.bpm = bpm;
+          el.bpmMan.value = Math.round(bpm);
+        }
+      }, function () {
+        el.backName.textContent = "could not decode file";
+      });
+    });
+  });
+  el.backPlay.addEventListener("click", function () {
+    if (state.started && backing.buf) playBacking();
+  });
+  el.backStop.addEventListener("click", function () {
+    stopBacking();
+    el.backPlay.textContent = "Play";
+  });
+  el.backLoop.addEventListener("change", function () {
+    backing.loop = el.backLoop.checked;
+    if (backing.src) backing.src.loop = backing.loop;
+  });
+  el.bpmMan.addEventListener("change", function () {
+    var v = parseFloat(el.bpmMan.value);
+    if (v >= 40 && v <= 240) {
+      backing.bpm = v;
+      if (backing.playing) {
+        var stepDur = 60 / v / 4;
+        var elapsed = ctx.currentTime - backing.t0;
+        var nextIdx = Math.floor(elapsed / stepDur) + 1;
+        state.bpm = v;
+        state.step = nextIdx;
+        state.nextStepTime = backing.t0 + nextIdx * stepDur;
+      }
+    }
+  });
+  el.keyRootSel.addEventListener("change", detectKey);
+  el.keyModeSel.addEventListener("change", detectKey);
+
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keyup", onKeyUp);
 
   fillSoundSel();
+  fillStyleSel();
+  fillKitSel();
+  fillKeyRootSel();
   for (var i = 0; i < 16; i++) {
     var s = document.createElement("span");
     if (i % 4 === 0) s.className = "beat";
