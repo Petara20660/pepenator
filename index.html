@@ -59,6 +59,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
  <a class="lnk" href="#retro">Pepenator Retro</a>
  <a class="lnk" href="#jammer">Jammer</a>
  <a class="lnk" href="#vox">Pepenator Vox</a>
+ <a class="lnk" href="#jampartner">Jam Partner</a>
  <a class="lnk" href="#playing">Playing &amp; MIDI</a>
  <a class="lnk" href="#roadmap">Roadmap</a>
  <span class="sp"></span>
@@ -95,6 +96,12 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
    <h3>Pepenator Vox</h3>
    <p>A vocal effects processor: sing through 17 effects &mdash; vocoder, harmony voices, auto-tune, pitch shift, robot, telephone, echo, reverb and more &mdash; with a USB mic or audio interface, and record takes right in the browser.</p>
    <a class="btn" href="vox.html">Open Vox</a>
+  </div>
+  <div class="card">
+   <span class="st">AVAILABLE</span>
+   <h3>Jam Partner</h3>
+   <p>A real-time accompaniment machine: it listens to your MIDI keyboard, locks to your tempo and key, and answers with drums and bass &mdash; a jam buddy that follows your playing.</p>
+   <a class="btn" href="jam-partner.html">Open the Jam Partner</a>
   </div>
   <div class="card">
    <span class="st soon">COMING SOON</span>
@@ -184,6 +191,21 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <div class="blk"><h4>The effects</h4><p>17 presets: Clean, Studio Plate, Cathedral, Tape Echo, Telephone, AM Radio, Robot, Vocoder (6-band, your voice drives a synthesized carrier), Harmonizer (third + fifth above your melody, three interval pairs), Auto-Tune (semitone snapping), Chipmunk (+7 st), Deep Voice (&minus;6 st), Octaver (&minus;12 st blend), Choir, Alien, Underwater and Stadium. Under the hood: granular pitch shifter, pitch detection, resonant filter, drive, ring modulator, stereo chorus, echo and a generated reverb with adjustable room size.</p></div>
   <div class="blk"><h4>Recording takes</h4><p>Press <b>Rec take</b> to record your performance with the effect applied, then press again to stop &mdash; the take downloads automatically as a <b>stereo WAV</b> audio file (16 or 24-bit), ready to drop into the Jammer, Logic or any editor. Load your own song or sample as a <b>backing track</b> and sing over it: when a backing is loaded, every take is saved twice &mdash; as the full mix with the backing and as a <b>voice-only</b> track you can drop into your own production. The <b>Mute</b> button silences output instantly without stopping the recording, and a live waveform window shows your level with a <b>CLIP</b> warning before the sound breaks up.</p></div>
   <div class="blk"><h4>Local &amp; private</h4><p>Everything runs locally in your browser &mdash; your voice is never uploaded or stored anywhere. No install, no plugins, no account.</p></div>
+ </div>
+</div></section>
+
+<section id="jampartner"><div class="wrap">
+ <h2>Jam Partner &mdash; the band that follows you</h2>
+ <p class="lead">Press <b>Start</b>, switch the accompaniment on and just play: the Jam Partner listens to your notes, works out your tempo and key, and plays drums and bass along with you, in time. Play quietly and it lays back; play hard and busy and it lifts the energy. Use a USB / MIDI keyboard (Chrome or Edge), or try it right away with the computer keyboard.</p>
+ <div class="embed">
+  <iframe src="jam-partner.html" title="Pepenator Jam Partner" allow="midi"></iframe>
+  <div class="cap">Jam Partner, embedded and playable. <a href="jam-partner.html" target="_blank">Open full screen</a> for the best experience.</div>
+ </div>
+ <div class="grid">
+  <div class="blk"><h4>It listens</h4><p>Every note you play is an onset with a velocity. The inter-onset intervals feed a tempo tracker (median filtering, so a single wrong hit cannot derail the groove), the pitch classes feed a key detector (Krumhansl-Schmuckler profiles), and how hard and densely you play sets the band's energy level.</p></div>
+  <div class="blk"><h4>It locks in</h4><p>A lookahead scheduler plans every 16th note about 100 ms ahead on the audio clock, so the groove stays rock-solid even when the browser is busy. When your tempo settles, the beat grid gently re-anchors to your onsets so the drums never fight your feel.</p></div>
+  <div class="blk"><h4>It reacts</h4><p>Four styles &mdash; Rock, Funk, Shuffle and Bossa nova &mdash; with drum patterns and bass lines built from the key and root notes you are playing. The <b>Reactiveness</b> knob sets how quickly the band follows your dynamics, from laid-back to glued to your every move.</p></div>
+  <div class="blk"><h4>Local &amp; private</h4><p>Everything runs locally in your browser &mdash; no upload, no install, no plugins. A single HTML file, like every instrument in the family.</p></div>
  </div>
 </div></section>
 

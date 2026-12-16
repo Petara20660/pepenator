@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pepenator Jam Partner — plays along with you</title>
+<style>
+  :root {
+    --bg: #14100a;
+    --panel: #1e1710;
+    --line: #3a2f22;
+    --text: #efe6d8;
+    --dim: #a89a88;
+    --accent: #f0b429;
+    --accent2: #8fce6e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--dim); margin: 0 0 18px; font-size: .95rem; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  button {
+    background: var(--accent);
+    color: #241a05;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #2a2118; color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: default; }
+  select, input[type="range"] { accent-color: var(--accent); }
+  select {
+    background: #2a2118; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .95rem;
+  }
+  label.ctl { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--dim); }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .stat {
+    flex: 1 1 120px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 110px;
+  }
+  .stat .k { font-size: .75rem; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+  .stat .v { font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
+  .stat .v.on { color: var(--accent2); }
+  #stepLights { display: flex; gap: 4px; margin-top: 14px; }
+  #stepLights span {
+    width: 16px; height: 10px; border-radius: 3px;
+    background: #2a2118; border: 1px solid var(--line);
+  }
+  #stepLights span.beat { height: 14px; }
+  #stepLights span.lit { background: var(--accent); border-color: var(--accent); }
+  #stepLights span.lit.beat { background: var(--accent2); border-color: var(--accent2); }
+  .hint { color: var(--dim); font-size: .88rem; margin: 10px 0 0; }
+  .status-ok { color: var(--accent2); }
+  .status-warn { color: #e2b34c; }
+  .status-err { color: #e4736a; }
+  kbd {
+    background: #2a2118; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 5px; font-size: .82rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jam Partner</h1>
+  <p class="sub">Play your MIDI keyboard &mdash; the Jam Partner listens to your playing and answers with drums and bass, locked to your tempo and key, in real time.</p>
+
+  <div class="panel">
+    <div class="row">
+      <button id="startBtn">Start</button>
+      <button id="jamBtn" class="secondary" disabled>Accompaniment: OFF</button>
+      <label class="ctl">Style
+        <select id="styleSel">
+          <option value="rock" selected>Rock</option>
+          <option value="funk">Funk</option>
+          <option value="shuffle">Shuffle</option>
+          <option value="bossa">Bossa nova</option>
+        </select>
+      </label>
+      <label class="ctl">MIDI input
+        <select id="midiSel"><option value="">&ndash; none &ndash;</option></select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="ctl">Volume <input id="vol" type="range" min="0" max="100" value="75" style="width:120px"></label>
+      <label class="ctl">Drums <input id="drumsOn" type="checkbox" checked></label>
+      <label class="ctl">Bass <input id="bassOn" type="checkbox" checked></label>
+      <label class="ctl">Reactiveness <input id="react" type="range" min="0" max="100" value="60" style="width:110px"></label>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">MIDI</div><div class="v" id="midiStatus">&ndash;</div></div>
+      <div class="stat"><div class="k">Tempo</div><div class="v" id="bpmView">&ndash;</div></div>
+      <div class="stat"><div class="k">Key</div><div class="v" id="keyView">&ndash;</div></div>
+      <div class="stat"><div class="k">Intensity</div><div class="v" id="intView">&ndash;</div></div>
+    </div>
+    <div id="stepLights"></div>
+    <p class="hint">
+      Just play &mdash; the band locks to your tempo and key. Play quietly and sparsely and the band lays back;
+      play harder and busier and it wakes up. No MIDI device at hand? Try the computer keyboard:
+      <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play notes and <kbd>Space</kbd> lands a beat.
+    </p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+  var MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+
+  var STYLES = {
+    rock: {
+      kick:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+      bass:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
+      bassDeg: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,4,0]
+    },
+    funk: {
+      kick:  [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+      hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+      hatOpen: [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
+      bass:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      bassDeg: [0,0,0,0, 0,0,7,0, 0,0,0,7, 0,0,5,0]
+    },
+    shuffle: {
+      kick:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
+      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+      bassDeg: [0,0,0,0, 0,0,4,0, 0,0,7,0, 0,0,4,0]
+    },
+    bossa: {
+      kick:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      hatOpen: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+      bass:  [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
+      bassDeg: [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]
+    }
+  };
+  var PENTA_MINOR = [0, 3, 5, 7, 10, 12];
+
+  var state = {
+    started: false,
+    jamming: false,
+    bpm: 100,
+    bpmStable: false,
+    keyRoot: 0,
+    keyMinor: false,
+    keyCandidate: null,
+    keyCandidateCount: 0,
+    intensity: 0,
+    react: 0.6,
+    style: "rock",
+    drumsOn: true,
+    bassOn: true,
+    step: 0,
+    nextStepTime: 0,
+    lastOnset: 0,
+    intervals: [],
+    pcHist: new Array(12).fill(0),
+    activeNotes: {},
+    lastEvt: 0
+  };
+
+  var ctx = null;
+  var master = null;
+  var noiseBuf = null;
+  var midiAccess = null;
+  var activeInputId = "";
+  var lights = [];
+  var uiTick = 0;
+
+  var el = {
+    startBtn: document.getElementById("startBtn"),
+    jamBtn: document.getElementById("jamBtn"),
+    styleSel: document.getElementById("styleSel"),
+    midiSel: document.getElementById("midiSel"),
+    midiStatus: document.getElementById("midiStatus"),
+    bpmView: document.getElementById("bpmView"),
+    keyView: document.getElementById("keyView"),
+    intView: document.getElementById("intView"),
+    vol: document.getElementById("vol"),
+    drumsOn: document.getElementById("drumsOn"),
+    bassOn: document.getElementById("bassOn"),
+    react: document.getElementById("react"),
+    stepLights: document.getElementById("stepLights")
+  };
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function initAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
+    master.connect(ctx.destination);
+
+    var len = Math.floor(ctx.sampleRate * 0.5);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  function env(gain, t, peak, a, d) {
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peak, t + a);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+
+  function playKick(t, vel) {
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    env(g, t, 0.9 * vel, 0.002, 0.28);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.35);
+  }
+
+  function playSnare(t, vel, brush) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = brush ? 3200 : 1800;
+    bp.Q.value = brush ? 0.8 : 1.2;
+    var g = ctx.createGain();
+    env(g, t, (brush ? 0.35 : 0.6) * vel, 0.001, brush ? 0.12 : 0.18);
+    src.connect(bp).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + 0.3);
+
+    if (!brush) {
+      var tone = ctx.createOscillator();
+      var tg = ctx.createGain();
+      tone.type = "triangle";
+      tone.frequency.setValueAtTime(185, t);
+      env(tg, t, 0.25 * vel, 0.001, 0.1);
+      tone.connect(tg).connect(master);
+      tone.start(t);
+      tone.stop(t + 0.15);
+    }
+  }
+
+  function playHat(t, vel, open) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 7000;
+    var g = ctx.createGain();
+    env(g, t, (open ? 0.3 : 0.18) * vel, 0.001, open ? 0.3 : 0.05);
+    src.connect(hp).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + 0.4);
+  }
+
+  function playBass(t, midi, vel, dur) {
+    var f = 440 * Math.pow(2, (midi - 69) / 12);
+    var osc = ctx.createOscillator();
+    var sub = ctx.createOscillator();
+    var lp = ctx.createBiquadFilter();
+    var g = ctx.createGain();
+    osc.type = "sawtooth";
+    sub.type = "sine";
+    osc.frequency.value = f;
+    sub.frequency.value = f / 2;
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(f * 5, t);
+    lp.frequency.exponentialRampToValueAtTime(f * 1.4, t + dur);
+    lp.Q.value = 3;
+    env(g, t, 0.5 * vel, 0.004, dur);
+    osc.connect(lp);
+    sub.connect(lp);
+    lp.connect(g).connect(master);
+    osc.start(t); sub.start(t);
+    osc.stop(t + dur + 0.1); sub.stop(t + dur + 0.1);
+  }
+
+  function median(arr) {
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+
+  function foldBpm(b) {
+    while (b < 60) b *= 2;
+    while (b > 200) b /= 2;
+    return b;
+  }
+
+  function noteOn(pitch, velocity) {
+    var now = ctx.currentTime;
+    var v = velocity / 127;
+
+    if (state.lastOnset > 0) {
+      var iv = now - state.lastOnset;
+      if (iv > 0.12 && iv < 2.5) {
+        state.intervals.push(iv);
+        if (state.intervals.length > 14) state.intervals.shift();
+        if (state.intervals.length >= 4) {
+          var med = median(state.intervals);
+          var bpm = foldBpm(60 / med);
+          var spread = 0;
+          for (var i = 0; i < state.intervals.length; i++) {
+            var f = foldBpm(60 / state.intervals[i]);
+            spread += Math.abs(f - bpm);
+          }
+          state.bpmStable = spread / state.intervals.length < 6;
+          if (state.bpmStable) {
+            state.bpm = state.bpm * 0.75 + bpm * 0.25;
+            correctPhase(now);
+          }
+        }
+      }
+    }
+    state.lastOnset = now;
+
+    state.pcHist[pitch % 12] += v;
+    for (var pc = 0; pc < 12; pc++) state.pcHist[pc] *= 0.985;
+    detectKey();
+
+    state.intensity = clamp(state.intensity + v * 0.28, 0, 1);
+    state.lastEvt = now;
+  }
+
+  function correctPhase(now) {
+    var stepDur = (60 / state.bpm) / 4;
+    if (state.nextStepTime <= now) return;
+    var grid = state.nextStepTime - stepDur;
+    var off = (now - grid) % stepDur;
+    if (off < 0) off += stepDur;
+    var err = off > stepDur / 2 ? off - stepDur : off;
+    if (Math.abs(err) < 0.05) {
+      state.nextStepTime -= err * 0.25;
+    }
+  }
+
+  function detectKey() {
+    var best = null, bestScore = -1;
+    var tot = 0;
+    for (var pc0 = 0; pc0 < 12; pc0++) tot += state.pcHist[pc0];
+    if (tot < 0.5) return;
+    for (var root = 0; root < 12; root++) {
+      for (var minor = 0; minor < 2; minor++) {
+        var prof = minor ? MINOR_PROFILE : MAJOR_PROFILE;
+        var s = 0;
+        for (var pc = 0; pc < 12; pc++) {
+          s += state.pcHist[(root + pc) % 12] * prof[pc];
+        }
+        s /= tot;
+        if (s > bestScore) { bestScore = s; best = { root: root, minor: !!minor }; }
+      }
+    }
+    if (!best) return;
+    if (state.keyCandidate &&
+        state.keyCandidate.root === best.root &&
+        state.keyCandidate.minor === best.minor) {
+      state.keyCandidateCount++;
+    } else {
+      state.keyCandidate = best;
+      state.keyCandidateCount = 1;
+    }
+    if (state.keyCandidateCount >= 4) {
+      state.keyRoot = best.root;
+      state.keyMinor = best.minor;
+    }
+  }
+
+  function currentBassRoot() {
+    var held = Object.keys(state.activeNotes).map(Number);
+    var counts = new Array(12).fill(0);
+    for (var i = 0; i < held.length; i++) counts[held[i] % 12]++;
+    for (var pc = 0; pc < 12; pc++) counts[pc] += state.pcHist[pc] * 2;
+    var best = 0, bestV = -1;
+    for (var j = 0; j < 12; j++) {
+      if (counts[j] > bestV) { bestV = counts[j]; best = j; }
+    }
+    return best;
+  }
+
+  function bassMidi(pc) {
+    var m = 36 + pc;
+    while (m < 36) m += 12;
+    while (m > 50) m -= 12;
+    return m;
+  }
+
+  function scheduleStep(step, t, stepDur) {
+    var pat = STYLES[state.style];
+    var pos = step % 16;
+    var level = state.intensity;
+    var humanize = function () { return (Math.random() - 0.5) * 0.012; };
+    var swing = state.style === "shuffle" ? stepDur * 0.33 : 0;
+    var tt = t + ((pos % 4 === 2) ? swing : 0);
+
+    if (level < 0.08) return;
+
+    var fillZone = (step % 64) >= 60 && level > 0.45;
+
+    if (state.drumsOn) {
+      if (fillZone) {
+        if (pos >= 12) playSnare(t + humanize(), 0.4 + (pos - 12) * 0.15, pos < 14);
+      } else if (level < 0.2) {
+        if (pat.hat[pos] && pos % 4 === 0) playHat(tt + humanize(), 0.35 + level, false);
+      } else {
+        if (pat.kick[pos]) playKick(t + humanize(), clamp(0.6 + level * 0.4, 0, 1));
+        if (pat.snare[pos] && level > 0.3) playSnare(t + humanize(), clamp(0.4 + level * 0.5, 0, 1), state.style === "bossa");
+        if (pat.hat[pos]) {
+          var hv = clamp(0.3 + level * 0.5, 0, 1);
+          if (pos % 4 === 0) hv = clamp(hv + 0.15, 0, 1);
+          playHat(tt + humanize(), hv, !!pat.hatOpen[pos] && level > 0.5);
+        }
+      }
+    }
+
+    if (state.bassOn && !fillZone && level > 0.25 && pat.bass[pos]) {
+      var rootPc = currentBassRoot();
+      var deg = pat.bassDeg[pos];
+      var offset = deg === 7 ? 7 : (deg === 4 ? 5 : 0);
+      var pc = (rootPc + offset) % 12;
+      var note = bassMidi(pc);
+      var dur = stepDur * (state.style === "bossa" ? 3 : 1.6);
+      playBass(t + humanize(), note, clamp(0.5 + level * 0.4, 0, 1), dur);
+    }
+  }
+
+  function scheduler() {
+    if (!state.started || !state.jamming) return;
+    var spb = 60 / state.bpm;
+    var stepDur = spb / 4;
+    while (state.nextStepTime < ctx.currentTime + 0.1) {
+      scheduleStep(state.step, state.nextStepTime, stepDur);
+      state.step++;
+      state.nextStepTime += stepDur;
+    }
+  }
+
+  function decayLoop() {
+    if (!state.started) return;
+    var now = performance.now();
+    var dt = uiTick ? Math.min((now - uiTick) / 1000, 0.5) : 0;
+    uiTick = now;
+    if (dt > 0 && now - state.lastEvt > 700) {
+      state.intensity = clamp(state.intensity - dt * 0.35 * (1.2 - state.react), 0, 1);
+    }
+    var cur = ctx ? state.step - 1 : -1;
+    for (var i = 0; i < 16; i++) {
+      lights[i].className = (i % 4 === 0 ? "beat " : "") +
+        (state.jamming && ctx && (cur % 16) === i ? "lit" : "");
+    }
+  }
+
+  function handleMidiMessage(e) {
+    var data = e.data;
+    if (!data || data.length < 2) return;
+    var status = data[0] & 0xf0;
+    var pitch = data[1];
+    var vel = data.length > 2 ? data[2] : 100;
+    if (status === 0x90 && vel > 0) {
+      state.activeNotes[pitch] = true;
+      noteOn(pitch, vel);
+    } else if (status === 0x80 || (status === 0x90 && vel === 0)) {
+      delete state.activeNotes[pitch];
+    }
+  }
+
+  function refreshMidiList() {
+    if (!midiAccess) return;
+    var sel = el.midiSel;
+    var prev = activeInputId;
+    while (sel.options.length > 1) sel.remove(1);
+    var inputs = Array.from(midiAccess.inputs.values());
+    inputs.forEach(function (input) {
+      var opt = document.createElement("option");
+      opt.value = input.id;
+      opt.textContent = input.name || input.id;
+      sel.appendChild(opt);
+    });
+    if (prev && inputs.some(function (i) { return i.id === prev; })) {
+      sel.value = prev;
+    } else if (inputs.length === 1) {
+      sel.value = inputs[0].id;
+      bindInput(inputs[0].id);
+    } else if (sel.value === "") {
+      setMidiStatus(inputs.length ? "pick a device" : "no devices", "warn");
+    }
+  }
+
+  function bindInput(id) {
+    if (!midiAccess) return;
+    midiAccess.inputs.forEach(function (input) {
+      input.onmidimessage = input.id === id ? handleMidiMessage : null;
+    });
+    activeInputId = id;
+    setMidiStatus(id ? "connected" : "none", id ? "ok" : "warn");
+  }
+
+  function setMidiStatus(text, cls) {
+    el.midiStatus.textContent = text;
+    el.midiStatus.className = "v " + (cls ? "status-" + cls : "");
+  }
+
+  function initMidi() {
+    if (!navigator.requestMIDIAccess) {
+      setMidiStatus("unsupported", "warn");
+      return;
+    }
+    navigator.requestMIDIAccess({ sysex: false }).then(function (access) {
+      midiAccess = access;
+      refreshMidiList();
+      access.onstatechange = function () { refreshMidiList(); };
+    }, function () {
+      setMidiStatus("denied", "err");
+    });
+  }
+
+  var KEYMAP = { 65: 60, 83: 62, 68: 64, 70: 65, 71: 67, 72: 69, 74: 71, 75: 72 };
+
+  function onKeyDown(e) {
+    if (e.repeat) return;
+    if (e.code === "Space" && state.started) {
+      e.preventDefault();
+      noteOn(48, 100);
+      return;
+    }
+    var pitch = KEYMAP[e.keyCode];
+    if (pitch && state.started) {
+      noteOn(pitch, 90);
+      state.activeNotes[pitch] = true;
+    }
+  }
+
+  function onKeyUp(e) {
+    var pitch = KEYMAP[e.keyCode];
+    if (pitch) delete state.activeNotes[pitch];
+  }
+
+  function updateViews() {
+    el.bpmView.textContent = state.bpmStable ? Math.round(state.bpm) : "\u2013";
+    el.bpmView.className = "v" + (state.bpmStable ? " on" : "");
+    el.keyView.textContent = NOTE_NAMES[state.keyRoot] + (state.keyMinor ? " minor" : " major");
+    el.intView.textContent = Math.round(state.intensity * 100) + "%";
+    el.intView.className = "v" + (state.intensity > 0.25 ? " on" : "");
+  }
+
+  el.startBtn.addEventListener("click", function () {
+    if (state.started) return;
+    initAudio();
+    initMidi();
+    state.started = true;
+    state.nextStepTime = ctx.currentTime + 0.1;
+    el.startBtn.disabled = true;
+    el.startBtn.textContent = "Running";
+    el.jamBtn.disabled = false;
+    setMidiStatus("detecting\u2026", "warn");
+  });
+
+  el.jamBtn.addEventListener("click", function () {
+    if (!state.started) return;
+    state.jamming = !state.jamming;
+    if (state.jamming) {
+      state.nextStepTime = ctx.currentTime + 0.1;
+      state.intensity = 0;
+      state.intervals = [];
+      el.jamBtn.textContent = "Accompaniment: ON";
+    } else {
+      el.jamBtn.textContent = "Accompaniment: OFF";
+    }
+  });
+
+  el.styleSel.addEventListener("change", function () {
+    state.style = el.styleSel.value;
+  });
+  el.midiSel.addEventListener("change", function () {
+    bindInput(el.midiSel.value);
+  });
+  el.vol.addEventListener("input", function () {
+    if (master) master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
+  });
+  el.drumsOn.addEventListener("change", function () {
+    state.drumsOn = el.drumsOn.checked;
+  });
+  el.bassOn.addEventListener("change", function () {
+    state.bassOn = el.bassOn.checked;
+  });
+  el.react.addEventListener("input", function () {
+    state.react = parseInt(el.react.value, 10) / 100;
+  });
+
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keyup", onKeyUp);
+
+  for (var i = 0; i < 16; i++) {
+    var s = document.createElement("span");
+    if (i % 4 === 0) s.className = "beat";
+    el.stepLights.appendChild(s);
+    lights.push(s);
+  }
+
+  setInterval(scheduler, 25);
+  setInterval(decayLoop, 60);
+  setInterval(updateViews, 300);
+})();
+</script>
+</body>
+</html>
