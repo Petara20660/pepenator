@@ -57,6 +57,10 @@
     text-shadow: 1px 1px 0 #b8321f;
   }
   .logo svg { width: 74px; height: 5px; margin-left: 1px; }
+  #infotip { position: fixed; display: none; z-index: 200; max-width: 290px; padding: 8px 10px; border-radius: 6px; background: #14110af2; border: 1px solid #ffc400; color: #ffe9a8; font: 12px/1.4 "Segoe UI", sans-serif; box-shadow: 0 6px 18px #000a; pointer-events: none; }
+  #infotip b { display: block; color: #ffc400; margin-bottom: 2px; letter-spacing: 1px; text-transform: uppercase; font-size: 11px; }
+  .info-hl { outline: 2px dashed #ffc400 !important; outline-offset: 2px; }
+  #info.on { background: #ffc400; color: #2a1608; }
   .inmeter { width: 130px; height: 9px; background: #111318; border: 1px solid #2a2d34; border-radius: 4px; overflow: hidden; }
   .inmeter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4ce04a, #ffc400 70%, #d8281c); transition: width 60ms linear; }
   .led-pwr {
@@ -268,6 +272,7 @@
         </span>
       </label>
       <button id="midiLearn" class="hw sec">MIDI Learn</button>
+      <button id="info" class="hw sec">Info</button>
     </div>
 
     <fieldset class="hwpanel">
@@ -629,6 +634,7 @@
     inGain: document.getElementById("inGain"),
     inMeter: document.getElementById("inMeter"),
     inName: document.getElementById("inName"),
+    info: document.getElementById("info"),
     styleSel: document.getElementById("styleSel"),
     kitSel: document.getElementById("kitSel"),
     soundSel: document.getElementById("soundSel"),
@@ -2400,6 +2406,102 @@
   el.inGain.addEventListener("input", function () {
     if (inGainNode) inGainNode.gain.value = parseInt(el.inGain.value, 10) / 100 * 1.6;
   });
+
+  // ---------- Info mode (hover help) ----------
+  var IB = {
+    startBtn: ["Audio", "Starts the audio engine. Browsers only allow sound after a click, so press this first if you hear nothing."],
+    jamBtn: ["Accompaniment", "Turns the band on or off. With Count-in on, the band waits one bar of clicks before it starts following you."],
+    volKnob: ["Volume", "Overall volume of everything you hear: your instrument, the band and any backing track."],
+    reactKnob: ["Reactiveness", "How quickly the band follows your dynamics. Low is calm and steady, high reacts to every hit."],
+    monitorOn: ["Play my notes", "Lets you hear your own playing through the selected instrument sound. Untick it if your keyboard or instrument already makes its own sound."],
+    drumsOn: ["Drums", "Turns the drum accompaniment on or off."],
+    bassOn: ["Bass", "Turns the bass accompaniment on or off."],
+    styleSel: ["Genre", "The style the band plays: each genre has its own drum pattern, bass feel and swing."],
+    kitSel: ["Drum kit", "The synthesized drum set: Acoustic, Rock, Jazz brushes, 808, 909, Techno or Lo-Fi."],
+    soundSel: ["Sound", "The instrument you hear yourself through: piano, e-pianos, guitars, strings, brass, mallets, organs, synths and more."],
+    keyRootSel: ["Key", "Manual key for the band. Auto (empty) follows your playing or the backing track. Pick a root and major/minor to lock the bass into the song's tonality."],
+    keyModeSel: ["Key mode", "Major or minor tonality for the manual key."],
+    backFile: ["Backing track", "Load an mp3 or wav from your device. The Jam-Buddy detects its tempo, locks to its bars and plays on top of it."],
+    backPlay: ["Backing play", "Plays the loaded backing track from the start, in sync with the band."],
+    backStop: ["Backing stop", "Stops the backing track."],
+    backLoop: ["Backing loop", "Loops the backing track when it ends."],
+    backName: ["Backing display", "Shows the loaded backing track file and its detected tempo."],
+    recBtn: ["Record (REC)", "Records the whole jam - your instrument, the band and the backing track - and downloads it as a WAV file when you press STOP."],
+    metroOn: ["Metronome", "A click on every beat so you can hear where you are. Not recorded into the WAV."],
+    countInOn: ["Count-in", "When starting the accompaniment without a backing track, one bar of clicks counts you in first."],
+    secA: ["Section A", "Song section A. Switching takes effect on the next bar line while the band plays."],
+    secB: ["Section B", "Song section B: its own genre, plus extra drum fills. Switching takes effect on the next bar line."],
+    midiLearn: ["MIDI Learn", "Click this, click the Volume or Reactiveness knob on the screen, then turn a knob or fader on your MIDI controller to link them. The link is remembered."],
+    midiSel: ["MIDI input", "Which MIDI device the Jam-Buddy listens to."],
+    midiStatus: ["MIDI status", "Shows whether a MIDI keyboard is connected and recognized."],
+    fYou: ["You fader", "Volume of your own instrument: the synth sound, the keyboard monitor or the plugged-in audio input."],
+    fDrums: ["Drums fader", "Volume of the drum accompaniment."],
+    fBass: ["Bass fader", "Volume of the bass accompaniment."],
+    fBack: ["Backing fader", "Volume of the backing track and any loop tracks."],
+    mYou: ["You mute", "Silences your own channel."],
+    mDrums: ["Drums mute", "Silences the drums."],
+    mBass: ["Bass mute", "Silences the bass."],
+    mBack: ["Backing mute", "Silences the backing track and loop tracks."],
+    inBtn: ["Plug in", "Connects your audio input. Plug a guitar, bass or any instrument into your audio interface and route it to the computer's input. Use headphones to avoid feedback."],
+    inGain: ["In level", "Volume of the plugged-in instrument."],
+    inMeter: ["Input meter", "Shows the level of the plugged-in instrument. Aim for a strong signal without the red end lighting constantly."],
+    inName: ["Input status", "Shows whether an instrument is plugged in and heard."],
+    kb: ["Keyboard", "Three octaves playable with mouse or touch - drag across the keys to glissando. You can also use a USB MIDI keyboard or the computer keyboard."],
+    loopLenSel: ["Loop length", "How many bars each loop recording captures."],
+    loopSrcSel: ["Loop source", "What a loop records: your instrument, the drums, the bass, the backing track, or everything at once."],
+    loopOd: ["Overdub", "Layers each new recording on top of what is already in the loop track, instead of replacing it."],
+    loopTracks: ["Loop tracks", "Eight loop tracks. Click an empty one to commit the last loop-length bars as a loop that starts on the next bar line. Click a filled one to mute it, double-click to re-record it."],
+    loopClear: ["Clear loops", "Stops and empties all loop tracks."],
+    presetName: ["Preset name", "Type a name for your setup here, then press Save."],
+    presetSave: ["Save preset", "Saves the whole setup - sound, genre, kit, key, mixer, sections and options - under the name in the box. Stored in this browser."],
+    presetSel: ["Saved presets", "Your saved setups. Choose one and press Load."],
+    presetLoad: ["Load preset", "Loads the chosen setup."],
+    presetDel: ["Delete preset", "Removes the chosen saved setup from this browser."],
+    presetExp: ["Export preset", "Downloads the chosen setup as a portable .jambuddy file you can keep or send to someone."],
+    presetImp: ["Import preset", "Loads a setup from a .jambuddy file, adds it to your saved presets and applies it."],
+    bpmView: ["Tempo display", "The tempo the band is locked to. It follows your playing or the backing track; the box next to it sets a fixed tempo."],
+    bpmMan: ["Fixed tempo", "Type a tempo here to lock the band to it instead of following your playing."],
+    intView: ["Energy display", "How much energy the band hears in your playing - it sets how busy the drums and bass play."],
+    keyView: ["Key display", "The tonality the band is playing in, detected from your playing or the backing track."],
+    stepLights: ["Step lights", "Show where the band is in the bar."],
+    pwrLed: ["Power LED", "Lights up when the audio engine is running."]
+  };
+  (() => {
+    var tip = document.createElement("div");
+    tip.id = "infotip";
+    document.body.appendChild(tip);
+    var on = 0, hl = null;
+    var btn = el.info;
+    btn.onclick = function () {
+      on = on ? 0 : 1;
+      btn.classList.toggle("on", !!on);
+      if (!on) { tip.style.display = "none"; if (hl) { hl.classList.remove("info-hl"); hl = null; } }
+    };
+    document.addEventListener("mousemove", function (e) {
+      if (!on) return;
+      var t = e.target, hit = null;
+      for (var a = t; a && a !== document.body; a = a.parentElement) {
+        if (a.id && IB[a.id]) { hit = [a, IB[a.id]]; break; }
+      }
+      if (hl && (!hit || hit[0] !== hl)) { hl.classList.remove("info-hl"); hl = null; }
+      if (!hit) { tip.style.display = "none"; return; }
+      if (hit[0] !== hl) {
+        hl = hit[0];
+        hl.classList.add("info-hl");
+        tip.innerHTML = "<b></b><span></span>";
+        tip.firstChild.textContent = hit[1][0];
+        tip.lastChild.textContent = hit[1][1];
+      }
+      tip.style.display = "block";
+      var w = tip.offsetWidth, h = tip.offsetHeight;
+      var x = e.clientX + 16, y = e.clientY + 18;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 12;
+      if (y + h > innerHeight - 8) y = e.clientY - h - 12;
+      tip.style.left = Math.max(4, x) + "px";
+      tip.style.top = Math.max(4, y) + "px";
+    });
+    document.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  })();
 
   setInterval(scheduler, 25);
   setInterval(decayLoop, 60);
