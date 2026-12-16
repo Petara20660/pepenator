@@ -214,9 +214,6 @@
     border: 1px solid #000; border-radius: 0 0 3px 3px; cursor: pointer;
   }
   .kb .bk.down { background: linear-gradient(180deg, #6a6a72, #33333a); }
-  .trk { width: 36px; padding: 8px 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .trk.has { color: var(--accent2); border-color: #4d7a3a; box-shadow: inset 0 0 0 2px rgba(143,206,110,.35), 0 3px 0 #141417; }
-  .trk.muted { opacity: .4; }
   fieldset.hwpanel {
     border: 1px solid #0a0a0c; border-radius: 12px; margin: 18px 0 0; padding: 10px 16px 14px;
     background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.05));
@@ -364,20 +361,6 @@
     </fieldset>
 
     <fieldset class="hwpanel">
-      <legend>Loop recorder</legend>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <label class="ctl">Loop
-          <select id="loopLenSel"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option></select>
-        </label>
-        <label class="ctl">Source
-          <select id="loopSrcSel"><option value="you" selected>You</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="back">Backing</option><option value="all">All (no loops)</option></select>
-        </label>
-        <label class="ctl"><span class="sw"><input id="loopOd" type="checkbox"><i></i></span>Overdub</label>
-        <span id="loopTracks" style="display:flex;gap:6px"></span>
-        <button id="loopClear" class="hw sec">Clear all</button>
-      </div>
-      <p class="hint">Play, then click a track number: the last loop-length bars of the selected source are captured and loop in sync from the next bar line. With <b>Overdub</b> the new pass layers onto the same track. Click a filled track to mute it, double-click to re-record it.</p>
-    </fieldset>
 
     <fieldset class="hwpanel">
       <legend>Presets</legend>
@@ -627,9 +610,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     sections: { A: { style: "rock" }, B: { style: "funk" } },
     silentUntil: 0,
     midiMap: {},
-    loopLen: 2,
-    loopSrc: "you",
-    loopOverdub: false
   };
 
   var backing = { buf: null, name: "", src: null, playing: false, t0: 0, bpm: 0, loop: false };
@@ -704,11 +684,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     mBass: document.getElementById("mBass"),
     mBack: document.getElementById("mBack"),
     kb: document.getElementById("kb"),
-    loopLenSel: document.getElementById("loopLenSel"),
-    loopSrcSel: document.getElementById("loopSrcSel"),
-    loopOd: document.getElementById("loopOd"),
-    loopTracks: document.getElementById("loopTracks"),
-    loopClear: document.getElementById("loopClear"),
     presetName: document.getElementById("presetName"),
     presetSave: document.getElementById("presetSave"),
     presetSel: document.getElementById("presetSel"),
@@ -793,7 +768,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
         recChunks.push(new Float32Array(e.inputBuffer.getChannelData(1)));
       };
     }
-    initLoopEngine();
     convolver = ctx.createConvolver();
     convolver.buffer = makeIR(2.2);
     var revOut = ctx.createGain();
@@ -2377,154 +2351,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     }
   });
 
-  // ---------- Loop recorder ----------
-  var loopEng = { writeL: null, writeR: null, wIdx: 0, wT0: 0, srcGain: null,
-                  tracks: new Array(8).fill(null), srcs: new Array(8).fill(null),
-                  gains: [], muted: new Array(8).fill(false) };
-  function loopSrcBuses() {
-    var s = state.loopSrc;
-    if (s === "you") return [busYou];
-    if (s === "drums") return [busDrums];
-    if (s === "bass") return [busBass];
-    if (s === "back") return [busBack];
-    return [busYou, busDrums, busBass, busBack];
-  }
-  function setLoopSource() {
-    if (!loopEng.srcGain) return;
-    loopEng.srcGain.disconnect();
-    loopSrcBuses().forEach(function (b) { b.connect(loopEng.srcGain); });
-  }
-  function initLoopEngine() {
-    var sr = ctx.sampleRate;
-    loopEng.writeL = new Float32Array(sr * 30);
-    loopEng.writeR = new Float32Array(sr * 30);
-    loopEng.srcGain = ctx.createGain();
-    var tap = ctx.createScriptProcessor ? ctx.createScriptProcessor(4096, 2, 2) : null;
-    if (tap) {
-      loopEng.srcGain.connect(tap);
-      var sink = ctx.createGain();
-      sink.gain.value = 0;
-      tap.connect(sink);
-      sink.connect(ctx.destination);
-      tap.onaudioprocess = function (e) {
-        var l = e.inputBuffer.getChannelData(0);
-        var r = e.inputBuffer.getChannelData(1);
-        var n = l.length, cap = loopEng.writeL.length;
-        for (var q = 0; q < n; q++) {
-          loopEng.writeL[loopEng.wIdx] = l[q];
-          loopEng.writeR[loopEng.wIdx] = r[q];
-          loopEng.wIdx = (loopEng.wIdx + 1) % cap;
-        }
-        loopEng.wT0 = ctx.currentTime - loopEng.wIdx / sr;
-      };
-    }
-    for (var gi = 0; gi < 8; gi++) {
-      var tg = ctx.createGain();
-      tg.gain.value = 0.9;
-      tg.connect(master);
-      loopEng.gains.push(tg);
-    }
-    setLoopSource();
-  }
-  function nextBarStart() {
-    var len = STYLES[state.style].len || 16;
-    var stepDur = 60 / currentBpm() / 4;
-    var k = state.step;
-    if (k % len !== 0) k += len - (k % len);
-    return state.nextStepTime + (k - state.step) * stepDur;
-  }
-  function startTrack(i, when) {
-    if (loopEng.srcs[i]) { try { loopEng.srcs[i].stop(); } catch (e) {} loopEng.srcs[i] = null; }
-    var buf = loopEng.tracks[i];
-    if (!buf) return;
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    src.connect(loopEng.gains[i]);
-    src.start(Math.max(when, ctx.currentTime + 0.02));
-    loopEng.srcs[i] = src;
-  }
-  function commitTrack(i) {
-    var sr = ctx.sampleRate;
-    var len = STYLES[state.style].len || 16;
-    var loopSamples = Math.round(state.loopLen * len * (60 / currentBpm() / 4) * sr);
-    var nb = nextBarStart();
-    var startOff = Math.round((nb - loopEng.wT0) * sr) - loopSamples;
-    if (startOff < 0) {
-      startOff = 0;
-      loopSamples = Math.max(0, Math.round((nb - loopEng.wT0) * sr));
-    }
-    if (loopSamples < 1000) return;
-    var old = loopEng.tracks[i];
-    var od = state.loopOverdub && old && old.length === loopSamples;
-    var buf = ctx.createBuffer(2, loopSamples, sr);
-    var L = buf.getChannelData(0), R = buf.getChannelData(1);
-    if (od) {
-      L.set(old.getChannelData(0));
-      R.set(old.getChannelData(1));
-    }
-    for (var s = 0; s < loopSamples; s++) {
-      var ri = (startOff + s) % loopEng.writeL.length;
-      L[s] += loopEng.writeL[ri];
-      R[s] += loopEng.writeR[ri];
-    }
-    loopEng.tracks[i] = buf;
-    startTrack(i, nb);
-    updateLoopButtons();
-  }
-  function updateLoopButtons() {
-    var kids = el.loopTracks.children;
-    for (var i = 0; i < kids.length; i++) {
-      kids[i].className = "hw sec trk" +
-        (loopEng.tracks[i] ? " has" : "") +
-        (loopEng.muted[i] ? " muted" : "");
-    }
-  }
-  function buildLoopTracks() {
-    for (var i = 0; i < 8; i++) {
-      (function (i3) {
-        var b = document.createElement("button");
-        b.className = "hw sec trk";
-        b.textContent = i3 + 1;
-        b.addEventListener("click", function () {
-          if (!state.started) return;
-          if (!loopEng.tracks[i3]) { commitTrack(i3); return; }
-          loopEng.muted[i3] = !loopEng.muted[i3];
-          loopEng.gains[i3].gain.value = loopEng.muted[i3] ? 0 : 0.9;
-          updateLoopButtons();
-        });
-        b.addEventListener("dblclick", function () {
-          if (!state.started) return;
-          loopEng.tracks[i3] = null;
-          if (loopEng.srcs[i3]) { try { loopEng.srcs[i3].stop(); } catch (e) {} loopEng.srcs[i3] = null; }
-          loopEng.muted[i3] = false;
-          loopEng.gains[i3].gain.value = 0.9;
-          commitTrack(i3);
-        });
-        el.loopTracks.appendChild(b);
-      })(i);
-    }
-  }
-  el.loopLenSel.addEventListener("change", function () {
-    state.loopLen = parseInt(el.loopLenSel.value, 10);
-  });
-  el.loopSrcSel.addEventListener("change", function () {
-    state.loopSrc = el.loopSrcSel.value;
-    setLoopSource();
-  });
-  el.loopOd.addEventListener("change", function () {
-    state.loopOverdub = el.loopOd.checked;
-  });
-  el.loopClear.addEventListener("click", function () {
-    for (var i = 0; i < 8; i++) {
-      loopEng.tracks[i] = null;
-      loopEng.muted[i] = false;
-      if (loopEng.srcs[i]) { try { loopEng.srcs[i].stop(); } catch (e) {} loopEng.srcs[i] = null; }
-      if (loopEng.gains[i]) loopEng.gains[i].gain.value = 0.9;
-    }
-    updateLoopButtons();
-  });
-
   // ---------- Presets ----------
   function presetStore() {
     try { return JSON.parse(localStorage.getItem("pepenator.jambuddy.presets") || "{}"); } catch (e) { return {}; }
@@ -2540,7 +2366,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
       style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, sound: el.soundSel.value,
-      mix: state.mix, loopLen: state.loopLen,
+      mix: state.mix,
       sections: state.sections, section: state.section,
       keyRoot: el.keyRootSel.value, keyMode: el.keyModeSel.value
     };
@@ -2576,7 +2402,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       if (sndIdx >= 0 && sndIdx < SOUNDS.length) el.soundSel.value = SOUNDS[sndIdx].n;
     }
     if (p.mix) { state.mix = p.mix; syncMixer(); }
-    if (p.loopLen) { state.loopLen = p.loopLen; el.loopLenSel.value = String(p.loopLen); }
     if (p.keyRoot !== undefined && p.keyRoot !== "") {
       el.keyRootSel.value = p.keyRoot;
       el.keyModeSel.value = p.keyMode || "";
@@ -2643,7 +2468,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
   // ---------- init ----------
   buildKb();
-  buildLoopTracks();
   refreshPresetSel();
   loadMidiMap();
   syncMixer();
@@ -2790,11 +2614,6 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     inMeter: ["Input meter", "Shows the level of the plugged-in instrument. Aim for a strong signal without the red end lighting constantly."],
     inName: ["Input status", "Shows whether an instrument is plugged in and heard."],
     kb: ["Keyboard", "Three octaves playable with mouse or touch - drag across the keys to glissando. You can also use a USB MIDI keyboard or the computer keyboard."],
-    loopLenSel: ["Loop length", "How many bars each loop recording captures."],
-    loopSrcSel: ["Loop source", "What a loop records: your instrument, the drums, the bass, the backing track, or everything at once."],
-    loopOd: ["Overdub", "Layers each new recording on top of what is already in the loop track, instead of replacing it."],
-    loopTracks: ["Loop tracks", "Eight loop tracks. Click an empty one to commit the last loop-length bars as a loop that starts on the next bar line. Click a filled one to mute it, double-click to re-record it."],
-    loopClear: ["Clear loops", "Stops and empties all loop tracks."],
     presetName: ["Preset name", "Type a name for your setup here, then press Save."],
     presetSave: ["Save preset", "Saves the whole setup - sound, genre, kit, key, mixer, sections and options - under the name in the box. Stored in this browser."],
     presetSel: ["Saved presets", "Your saved setups. Choose one and press Load."],
