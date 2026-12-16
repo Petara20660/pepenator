@@ -317,6 +317,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <button id="inBtn" class="hw sec">PLUG IN</button>
         <div class="mch"><label>In level</label><input id="inGain" class="fader" type="range" min="0" max="100" value="70"></div>
+        <div class="mch"><label>In latency</label><input id="inLatency" class="fader" type="range" min="0" max="120" step="5" value="40"><span id="inLatVal" style="color:#8a8f98;font-size:11px;min-width:44px">40 ms</span></div>
         <div class="inmeter"><i id="inMeter"></i></div>
         <span id="inName" style="color:#8a8f98;font-size:11px">not connected</span>
       </div>
@@ -632,6 +633,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     step: 0,
     nextStepTime: 0,
     lastOnset: 0,
+    inLatency: 40,
     intervals: [],
     pcHist: new Array(12).fill(0),
     activeNotes: {},
@@ -670,6 +672,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     jamBtn: document.getElementById("jamBtn"),
     inBtn: document.getElementById("inBtn"),
     inGain: document.getElementById("inGain"),
+    inLatency: document.getElementById("inLatency"),
+    inLatVal: document.getElementById("inLatVal"),
     inMeter: document.getElementById("inMeter"),
     inName: document.getElementById("inName"),
     info: document.getElementById("info"),
@@ -2550,6 +2554,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   function snapshot() {
     return {
       vol: el.volVal.textContent, react: el.reactVal.textContent,
+      inlat: state.inLatency,
       fill: el.fillVal.textContent, groove: el.grooveVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
@@ -2563,6 +2568,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     if (p.vol !== undefined && volCtl) volCtl.set(parseFloat(p.vol) || 75);
     if (p.react !== undefined && reactCtl) reactCtl.set(parseFloat(p.react) || 60);
     if (p.fill !== undefined && fillCtl) fillCtl.set(parseFloat(p.fill));
+    if (p.inlat !== undefined) {
+      state.inLatency = clamp(parseInt(p.inlat, 10) || 0, 0, 120);
+      el.inLatency.value = state.inLatency;
+      el.inLatVal.textContent = state.inLatency + " ms";
+    }
     if (p.groove !== undefined && grooveCtl) grooveCtl.set(parseFloat(p.groove));
     el.monitorOn.checked = !!p.monitor; state.monitor = !!p.monitor;
     el.drumsOn.checked = !!p.drums; state.drumsOn = !!p.drums;
@@ -2689,7 +2699,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     el.inMeter.style.width = Math.min(100, rms * 320) + "%";
     var envPrev = inEnv;
     inEnv = Math.max(rms, inEnv * 0.9985);
-    var now = ctx.currentTime;
+    var now = ctx.currentTime - state.inLatency / 1000 - (b.length / sr) * 0.5;
     if (rms > 0.012 && rms > envPrev * 1.4 && now - inLastOn > 0.13) {
       inLastOn = now;
       var f = inDetectPitch(b, sr);
@@ -2744,6 +2754,10 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   el.inGain.addEventListener("input", function () {
     if (inGainNode) inGainNode.gain.value = parseInt(el.inGain.value, 10) / 100 * 1.6;
   });
+  el.inLatency.addEventListener("input", function () {
+    state.inLatency = parseInt(el.inLatency.value, 10) || 0;
+    el.inLatVal.textContent = state.inLatency + " ms";
+  });
 
   // ---------- Info mode (hover help) ----------
   var IB = {
@@ -2786,6 +2800,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     mBack: ["Backing mute", "Silences the backing track and loop tracks."],
     inBtn: ["Plug in", "Connects your audio input. Plug a guitar, bass or any instrument into your audio interface and route it to the computer's input. Use headphones to avoid feedback."],
     inGain: ["In level", "Volume of the plugged-in instrument."],
+    inLatency: ["In latency", "Compensates the delay of your audio interface's input chain (typically 20-80 ms): the band's tempo and beat grid are aligned to when you actually played, not when the computer heard it. If the band consistently drags behind your playing, raise this; if it rushes ahead, lower it."],
     inMeter: ["Input meter", "Shows the level of the plugged-in instrument. Aim for a strong signal without the red end lighting constantly."],
     inName: ["Input status", "Shows whether an instrument is plugged in and heard."],
     kb: ["Keyboard", "Three octaves playable with mouse or touch - drag across the keys to glissando. You can also use a USB MIDI keyboard or the computer keyboard."],
