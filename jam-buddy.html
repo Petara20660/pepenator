@@ -412,10 +412,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   var MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
   var MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 
-  function P(k, s, h, o, b, bd, extra) {
-    var pat = { kick: k, snare: s, hat: h, hatOpen: o || [], bass: b, bassDeg: bd };
-    if (extra) for (var key in extra) pat[key] = extra[key];
-    return pat;
+  function P(k, s, h, o) {
+    return { kick: k, snare: s, hat: h, hatOpen: o || [] };
   }
 
   var STYLES = {
@@ -423,114 +421,82 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
-      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,4,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]) },
     funk: { g: "Rock & Funk", n: "Funk", sw: 0, p: P(
       [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
       [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
-      [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
-      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
-      [0,0,0,0, 0,0,7,0, 0,0,0,7, 0,0,5,0]) },
+      [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0]) },
     pop: { g: "Pop & Dance", n: "Pop", sw: 0, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,1, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
-      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
-      [0,0,0,0, 0,0,4,0, 0,0,0,0, 0,0,4,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]) },
     disco: { g: "Pop & Dance", n: "Disco", sw: 0, p: P(
       [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,7,0,7, 0,7,0,7, 0,7,0,7, 0,7,0,7]) },
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]) },
     dance: { g: "Pop & Dance", n: "Dance / EDM", sw: 0, p: P(
       [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [0,1,1,1, 0,1,1,1, 0,1,1,1, 0,1,1,1],
-      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
+      [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]) },
     hiphop: { g: "Hip-Hop & Groove", n: "Hip-Hop", sw: 0.16, p: P(
       [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0],
       [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     reggae: { g: "Hip-Hop & Groove", n: "Reggae", sw: 0, p: P(
       [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
-      [0,0,0,7, 0,0,0,0, 0,0,0,7, 0,0,0,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     jazz: { g: "Jazz & Swing", n: "Jazz Swing", sw: 0.33, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0],
       [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-      [0,5,0,0, 7,0,0,0, 10,0,0,0, 7,0,0,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     blues: { g: "Jazz & Swing", n: "Blues 12/8", sw: 0.33, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
-      [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     shuffle: { g: "Jazz & Swing", n: "Shuffle", sw: 0.33, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-      [0,0,0,0, 0,0,4,0, 0,0,7,0, 0,0,4,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     country: { g: "Roots", n: "Country", sw: 0, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-      [0,0,0,0, 7,0,0,0, 0,0,0,0, 7,0,0,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     ballad: { g: "Roots", n: "Ballad", sw: 0, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
-      [0,0,0,0, 0,0,0,0, 4,0,0,0, 0,0,0,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     latin: { g: "Latin", n: "Latin", sw: 0, p: P(
       [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
       [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,1],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,1, 0,0,0,1, 1,0,0,0, 0,1,0,0],
-      [0,0,0,7, 0,0,0,0, 0,0,0,0, 5,0,0,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     bossa: { g: "Latin", n: "Bossa nova", sw: 0, p: P(
       [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,1,0],
-      [0,0,0,0, 0,0,7,0, 0,0,0,0, 0,0,7,0]) },
+      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     metal: { g: "Metal", n: "Metal", sw: 0, p: P(
       [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
       [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
       [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,0],
       [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]) },
     waltz: { g: "Latin", n: "Waltz (3/4)", sw: 0, len: 12, p: P(
       [1,0,0,0, 0,0,0,0, 1,0,0,0],
       [0,0,0,0, 1,0,0,0, 0,1,0,0],
       [0,0,0,0, 1,0,0,0, 1,0,0,0],
-      [0,0,0,0, 0,0,0,0, 0,0,0,0],
-      [1,0,0,0, 1,0,0,0, 1,0,0,0],
-      [0,0,0,0, 7,0,0,0, 7,0,0,0]) }
+      [0,0,0,0, 0,0,0,0, 0,0,0,0]) },
   };
 
   var KITS = {
@@ -554,17 +520,14 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     { g: "Pianos & Keys", n: "Wurli", t: "fm", p: { r: 1, i: 0.8, id: 0.6, br: 4, bd: 0.12, dur: 5, wet: 0.15 } },
     { g: "Pianos & Keys", n: "Harpsichord", t: "ks", p: { damp: 0.9965, tone: 4500, dur: 2.5, wet: 0.15 } },
     { g: "Pianos & Keys", n: "Clavinet", t: "ks", p: { damp: 0.9935, tone: 6000, dur: 1.2, wet: 0.1 } },
-    { g: "Pianos & Keys", n: "Celesta", t: "fm", p: { r: 3, i: 0.7, id: 0.2, br: 6, bd: 0.06, dur: 3, wet: 0.25, g: 0.6 } },
 
     { g: "Organs", n: "Drawbar Organ", t: "org", p: { h: [1, 0.7, 0.4, 0.25, 0.12, 0.06] } },
     { g: "Organs", n: "Rock Organ", t: "org", p: { h: [1, 0.8, 0.3, 0.15, 0, 0.25], click: 0.3, trem: 5 } },
     { g: "Organs", n: "Church Organ", t: "org", p: { h: [1, 0.5, 0.6, 0.35, 0.25, 0.15], a: 0.1, wet: 0.55 } },
-    { g: "Organs", n: "Reed Organ", t: "sub", p: { w: "sawtooth", cut: 1400, a: 0.07, d: 0.2, s: 0.8, r: 0.15, wet: 0.2 } },
     { g: "Organs", n: "Accordion", t: "sub", p: { w: "sawtooth", det: 12, cut: 2600, a: 0.05, d: 0.15, s: 0.85, trem: 5.5, r: 0.12 } },
 
     { g: "Guitars & Plucked", n: "Nylon Guitar", t: "ks", smp: "nylon", p: { damp: 0.9945, tone: 2600, dur: 3, wet: 0.18 } },
     { g: "Guitars & Plucked", n: "Steel Guitar", t: "ks", p: { damp: 0.996, tone: 4200, dur: 3.5, wet: 0.18 } },
-    { g: "Guitars & Plucked", n: "12-String Guitar", t: "ks", p: { damp: 0.9958, tone: 4000, dur: 3, duo: 1, wet: 0.18 } },
     { g: "Guitars & Plucked", n: "Clean Electric", t: "ks", p: { damp: 0.995, tone: 3000, dur: 3, wet: 0.15 } },
     { g: "Guitars & Plucked", n: "Jazz Guitar", t: "ks", p: { damp: 0.9962, tone: 1700, dur: 3, wet: 0.12 } },
     { g: "Guitars & Plucked", n: "Overdrive Guitar", t: "sub", p: { w: "sawtooth", cut: 2400, q: 3, cutE: 1.4, a: 0.01, d: 0.3, s: 0.7, r: 0.15, drive: 1, g: 0.8 } },
@@ -583,40 +546,25 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     { g: "Strings", n: "Violin", t: "sub", smp: "violin", p: { w: "sawtooth", cut: 3200, a: 0.09, d: 0.2, s: 0.85, vib: 0.011, r: 0.18, wet: 0.35 } },
     { g: "Strings", n: "Cello", t: "sub", smp: "cello", p: { w: "sawtooth", cut: 1500, a: 0.12, d: 0.25, s: 0.85, vib: 0.008, r: 0.2, wet: 0.35 } },
     { g: "Strings", n: "String Ensemble", t: "sub", p: { w: "sawtooth", det: 16, cut: 2800, a: 0.16, d: 0.3, s: 0.8, vib: 0.004, r: 0.3, wet: 0.5 } },
-    { g: "Strings", n: "Synth Strings", t: "sub", p: { w: "sawtooth", det: 24, cut: 2100, a: 0.45, d: 0.4, s: 0.85, r: 0.5, wet: 0.6 } },
     { g: "Strings", n: "Pizzicato Strings", t: "ks", p: { damp: 0.99, tone: 2400, dur: 0.8, wet: 0.25 } },
-    { g: "Strings", n: "Tremolo Strings", t: "sub", p: { w: "sawtooth", det: 10, cut: 2400, a: 0.12, d: 0.3, s: 0.8, trem: 6.5, r: 0.3, wet: 0.4 } },
 
     { g: "Brass", n: "Trumpet", t: "sub", smp: "trumpet", p: { w: "sawtooth", cut: 2600, q: 1.5, cutE: 2.2, a: 0.04, d: 0.15, s: 0.75, vib: 0.005, r: 0.12 } },
     { g: "Brass", n: "Trombone", t: "sub", p: { w: "sawtooth", cut: 1700, cutE: 1.8, a: 0.05, d: 0.2, s: 0.75, r: 0.15, wet: 0.25 } },
     { g: "Brass", n: "French Horn", t: "sub", p: { w: "sawtooth", cut: 1300, a: 0.09, d: 0.3, s: 0.8, r: 0.2, wet: 0.45 } },
     { g: "Brass", n: "Brass Section", t: "sub", p: { w: "sawtooth", det: 12, cut: 2300, q: 1, cutE: 2, a: 0.05, d: 0.2, s: 0.75, r: 0.15, wet: 0.3 } },
-    { g: "Brass", n: "Muted Trumpet", t: "sub", p: { w: "sawtooth", cut: 1500, q: 8, cutE: 2.6, a: 0.03, d: 0.15, s: 0.7, r: 0.1 } },
 
     { g: "Winds", n: "Flute", t: "sub", smp: "flute", p: { w: "sine", n: 0.3, cut: 4200, a: 0.07, d: 0.2, s: 0.9, vib: 0.006, r: 0.12, wet: 0.3 } },
     { g: "Winds", n: "Saxophone", t: "sub", smp: "sax", p: { w: "sawtooth", cut: 2100, q: 2.5, cutE: 2.4, a: 0.03, d: 0.18, s: 0.8, vib: 0.007, r: 0.14, wet: 0.25 } },
-    { g: "Winds", n: "Piccolo", t: "sub", p: { w: "sine", n: 0.25, cut: 6000, a: 0.05, d: 0.2, s: 0.9, vib: 0.005, r: 0.12, wet: 0.3, g: 0.7 } },
     { g: "Winds", n: "Clarinet", t: "sub", p: { w: "square", cut: 2100, a: 0.05, d: 0.2, s: 0.85, r: 0.12 } },
-    { g: "Winds", n: "Oboe", t: "sub", p: { w: "sawtooth", cut: 2800, q: 2, a: 0.06, d: 0.2, s: 0.8, r: 0.12 } },
-    { g: "Winds", n: "Pan Flute", t: "sub", p: { w: "sine", n: 0.4, cut: 3800, a: 0.045, d: 0.2, s: 0.85, r: 0.12, wet: 0.35 } },
 
     { g: "Voice", n: "Choir Aahs", t: "sub", p: { w: "sawtooth", det: 18, cut: 1700, a: 0.3, d: 0.4, s: 0.9, r: 0.4, wet: 0.6 } },
-    { g: "Voice", n: "Voice Oohs", t: "sub", p: { w: "sine", det: 10, cut: 1200, a: 0.2, d: 0.3, s: 0.9, r: 0.35, wet: 0.5 } },
 
     { g: "Mallets & Bells", n: "Vibraphone", t: "fm", smp: "vibes", p: { r: 4, i: 0.45, id: 0.35, br: 10, bd: 0.02, trem: 5, dur: 5, wet: 0.3 } },
     { g: "Mallets & Bells", n: "Marimba", t: "fm", p: { r: 3, i: 0.8, id: 0.12, dur: 2, wet: 0.2 } },
-    { g: "Mallets & Bells", n: "Xylophone", t: "fm", p: { r: 5, i: 0.6, id: 0.1, dur: 1.5, wet: 0.2 } },
-    { g: "Mallets & Bells", n: "Glockenspiel", t: "fm", p: { r: 6, i: 0.35, id: 0.12, dur: 2.5, wet: 0.3, g: 0.6 } },
-    { g: "Mallets & Bells", n: "Music Box", t: "fm", p: { r: 4, i: 0.5, id: 0.15, dur: 2.5, wet: 0.4, g: 0.6 } },
     { g: "Mallets & Bells", n: "Tubular Bells", t: "fm", p: { r: 1.4, i: 1.1, id: 0.6, br: 3.9, bd: 0.3, dur: 6, wet: 0.5, g: 0.6 } },
-    { g: "Mallets & Bells", n: "Steel Drum", t: "fm", p: { r: 2, i: 0.7, id: 0.15, dur: 2, wet: 0.25 } },
-    { g: "Mallets & Bells", n: "Kalimba", t: "fm", p: { r: 2.2, i: 0.4, id: 0.1, dur: 1.5, wet: 0.2, g: 0.7 } },
 
-    { g: "Synth", n: "Square Lead", t: "sub", p: { w: "square", cut: 3800, q: 2, a: 0.01, d: 0.2, s: 0.7, r: 0.1 } },
     { g: "Synth", n: "Saw Lead", t: "sub", p: { w: "sawtooth", cut: 4800, q: 1.2, a: 0.008, d: 0.2, s: 0.7, r: 0.1 } },
     { g: "Synth", n: "Analog Pad", t: "sub", p: { w: "sawtooth", det: 18, cut: 1400, a: 0.6, d: 0.5, s: 0.85, r: 1.1, wet: 0.55 } },
-    { g: "Synth", n: "Fat Bass", t: "sub", p: { w: "square", sub: 0.9, cut: 700, q: 5, a: 0.005, d: 0.3, s: 0.6, r: 0.12 } },
-    { g: "Synth", n: "Fantasy Bell", t: "fm", p: { r: 3.5, i: 1.3, id: 0.5, dur: 4, wet: 0.4, g: 0.6 } }
   ];
 
   var state = {
@@ -1438,7 +1386,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
   function startMonitorVoice(pitch, vel) {
     if (!ctx || !state.monitor) return;
-    var snd = SOUNDS[parseInt(el.soundSel.value, 10)] || SOUNDS[0];
+    var snd = SOUNDS.filter(function (s) { return s.n === el.soundSel.value; })[0] || SOUNDS[0];
     var f = midiToFreq(pitch);
     releaseMonitorVoice(pitch);
     var v = null;
@@ -2017,7 +1965,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   }
 
   function fillSoundSel() {
-    var entries = SOUNDS.map(function (s, i) { return { group: s.g, value: i, label: s.n }; });
+    var entries = SOUNDS.map(function (s) { return { group: s.g, value: s.n, label: s.n }; });
     fillSelect(el.soundSel, entries, false);
   }
 
@@ -2597,7 +2545,12 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     if (KITS[p.kit]) { state.kit = p.kit; el.kitSel.value = p.kit; }
     if (p.cym === "ride" || p.cym === "hat") { state.cym = p.cym; el.cymSel.value = p.cym; }
     if (BASSES[p.bass]) { state.bassSound = p.bass; el.bassSel.value = p.bass; }
-    if (SOUNDS[p.sound]) { el.soundSel.value = p.sound; }
+    if (p.sound !== undefined) {
+      var sndIdx = -1;
+      for (var si = 0; si < SOUNDS.length; si++) if (SOUNDS[si].n === p.sound) { sndIdx = si; break; }
+      if (sndIdx < 0 && /^\d+$/.test(String(p.sound))) sndIdx = parseInt(p.sound, 10);
+      if (sndIdx >= 0 && sndIdx < SOUNDS.length) el.soundSel.value = SOUNDS[sndIdx].n;
+    }
     if (p.mix) { state.mix = p.mix; syncMixer(); }
     if (p.loopLen) { state.loopLen = p.loopLen; el.loopLenSel.value = String(p.loopLen); }
     if (p.keyRoot !== undefined && p.keyRoot !== "") {
