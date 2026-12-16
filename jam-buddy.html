@@ -237,6 +237,17 @@
       <label class="ctl">Drum kit
         <select id="kitSel"></select>
       </label>
+      <label class="ctl">Bass
+        <select id="bassSel">
+          <option value="finger" selected>Finger Electric</option>
+          <option value="pick">Pick Electric</option>
+          <option value="slap">Slap</option>
+          <option value="upright">Upright</option>
+          <option value="sub">Sub Bass</option>
+          <option value="synth">Synth Bass</option>
+          <option value="eight">808 Bass</option>
+        </select>
+      </label>
       <label class="ctl">Sound
         <select id="soundSel"></select>
       </label>
@@ -589,6 +600,7 @@
     react: 0.6,
     style: "rock",
     kit: "acoustic",
+    bassSound: "finger",
     drumsOn: true,
     bassOn: true,
     step: 0,
@@ -637,6 +649,7 @@
     info: document.getElementById("info"),
     styleSel: document.getElementById("styleSel"),
     kitSel: document.getElementById("kitSel"),
+    bassSel: document.getElementById("bassSel"),
     soundSel: document.getElementById("soundSel"),
     midiSel: document.getElementById("midiSel"),
     midiStatus: document.getElementById("midiStatus"),
@@ -933,26 +946,51 @@
     o.stop(t + 0.06);
   }
 
+  var BASSES = {
+    finger: { w1: "triangle", w2: "sawtooth", m2: 0.5, cut: 4.5, q: 1.5, cutEnd: 1.6, a: 0.006, g: 0.5 },
+    pick: { w1: "sawtooth", w2: "triangle", m2: 0.35, cut: 7, q: 3.5, cutEnd: 2.2, a: 0.002, g: 0.45 },
+    slap: { w1: "sawtooth", w2: "square", m2: 0.25, cut: 9, q: 5, cutEnd: 2.8, a: 0.001, d: 0.55, harm: 0.5, g: 0.42 },
+    upright: { w1: "sine", w2: "triangle", m2: 0.45, cut: 3, q: 0.8, cutEnd: 1.2, a: 0.008, d: 0.7, g: 0.62 },
+    sub: { w1: "sine", w2: "triangle", m2: 0.3, cut: 2.2, q: 0.7, cutEnd: 1, a: 0.01, g: 0.7 },
+    synth: { w1: "sawtooth", w2: "sine", m2: 0.7, cut: 5, q: 3, cutEnd: 1.4, a: 0.004, g: 0.5 },
+    eight: { w1: "sine", w2: "sine", m2: 0, cut: 2, q: 0.7, cutEnd: 1, a: 0.002, d: 1.6, drop: 2.2, g: 0.66 }
+  };
   function playBass(t, midi, vel, dur) {
+    var B = BASSES[state.bassSound] || BASSES.finger;
     var f = midiToFreq(midi);
     var osc = ctx.createOscillator();
     var sub = ctx.createOscillator();
     var lp = ctx.createBiquadFilter();
     var g = ctx.createGain();
-    osc.type = "sawtooth";
-    sub.type = "sine";
-    osc.frequency.value = f;
+    var dec = dur * (B.d || 1);
+    osc.type = B.w1;
+    sub.type = B.w2;
+    if (B.drop) {
+      osc.frequency.setValueAtTime(f * B.drop, t);
+      osc.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    } else {
+      osc.frequency.value = f;
+    }
     sub.frequency.value = f / 2;
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(f * 5, t);
-    lp.frequency.exponentialRampToValueAtTime(f * 1.4, t + dur);
-    lp.Q.value = 3;
-    env(g, t, 0.5 * vel, 0.004, dur);
+    lp.frequency.setValueAtTime(f * B.cut, t);
+    lp.frequency.exponentialRampToValueAtTime(f * B.cutEnd, t + dec);
+    lp.Q.value = B.q;
+    env(g, t, B.g * vel, B.a, dec);
     osc.connect(lp);
-    sub.connect(lp);
+    if (B.m2) sub.connect(lp);
+    if (B.harm) {
+      var h = ctx.createOscillator();
+      h.type = "square";
+      h.frequency.value = f * 2;
+      var hg = ctx.createGain();
+      hg.gain.value = B.harm;
+      h.connect(hg).connect(lp);
+      h.start(t); h.stop(t + dec + 0.1);
+    }
     lp.connect(g).connect(busBass);
     osc.start(t); sub.start(t);
-    osc.stop(t + dur + 0.1); sub.stop(t + dur + 0.1);
+    osc.stop(t + dec + 0.1); sub.stop(t + dec + 0.1);
   }
 
   function pianoVoice(p, f, vel, t) {
@@ -1779,6 +1817,9 @@
   el.kitSel.addEventListener("change", function () {
     state.kit = el.kitSel.value;
   });
+  el.bassSel.addEventListener("change", function () {
+    state.bassSound = el.bassSel.value;
+  });
   el.midiSel.addEventListener("change", function () {
     bindInput(el.midiSel.value);
   });
@@ -2219,7 +2260,7 @@
       vol: el.volVal.textContent, react: el.reactVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
-      style: state.style, kit: state.kit, sound: el.soundSel.value,
+      style: state.style, kit: state.kit, bass: state.bassSound, sound: el.soundSel.value,
       mix: state.mix, loopLen: state.loopLen,
       sections: state.sections, section: state.section,
       keyRoot: el.keyRootSel.value, keyMode: el.keyModeSel.value
@@ -2240,6 +2281,7 @@
       el.styleSel.value = state.style;
     }
     if (KITS[p.kit]) { state.kit = p.kit; el.kitSel.value = p.kit; }
+    if (BASSES[p.bass]) { state.bassSound = p.bass; el.bassSel.value = p.bass; }
     if (SOUNDS[p.sound]) { el.soundSel.value = p.sound; }
     if (p.mix) { state.mix = p.mix; syncMixer(); }
     if (p.loopLen) { state.loopLen = p.loopLen; el.loopLenSel.value = String(p.loopLen); }
@@ -2418,6 +2460,7 @@
     bassOn: ["Bass", "Turns the bass accompaniment on or off."],
     styleSel: ["Genre", "The style the band plays: each genre has its own drum pattern, bass feel and swing."],
     kitSel: ["Drum kit", "The synthesized drum set: Acoustic, Rock, Jazz brushes, 808, 909, Techno or Lo-Fi."],
+    bassSel: ["Bass sound", "The sound of the backing bass: warm finger-style electric, bright pick, popping slap, woody upright, deep sub, analog synth or a booming 808 with a pitch drop."],
     soundSel: ["Sound", "The instrument you hear yourself through: piano, e-pianos, guitars, strings, brass, mallets, organs, synths and more."],
     keyRootSel: ["Key", "Manual key for the band. Auto (empty) follows your playing or the backing track. Pick a root and major/minor to lock the bass into the song's tonality."],
     keyModeSel: ["Key mode", "Major or minor tonality for the manual key."],
