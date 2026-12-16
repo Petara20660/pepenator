@@ -237,6 +237,12 @@
       <label class="ctl">Drum kit
         <select id="kitSel"></select>
       </label>
+      <label class="ctl">Cymbal
+        <select id="cymSel">
+          <option value="hat" selected>Hi-hat</option>
+          <option value="ride">Ride</option>
+        </select>
+      </label>
       <label class="ctl">Bass
         <select id="bassSel">
           <option value="finger" selected>Finger Electric</option>
@@ -515,7 +521,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     k909: { n: "909", kick: { f0: 160, f1: 50, drop: 0.1, dec: 0.25, g: 0.95, click: 0.3 }, snare: { f: 240, n: 2200, dec: 0.16, ng: 0.6 }, hat: { f: 8500, dec: 0.035, odec: 0.3 } },
     techno: { n: "Techno", kick: { f0: 130, f1: 38, drop: 0.12, dec: 0.3, g: 1.05, click: 0.35 }, snare: { f: 200, n: 1600, dec: 0.14, ng: 0.65, clap: true }, hat: { f: 9000, dec: 0.03, odec: 0.25 } },
     lofi: { n: "Lo-Fi", kick: { f0: 100, f1: 42, drop: 0.13, dec: 0.3, g: 0.8, click: 0 }, snare: { f: 160, n: 1200, dec: 0.2, ng: 0.45 }, hat: { f: 5500, dec: 0.05, odec: 0.3 } },
-    studio: { n: "Studio (real kit)", smp: true, hat: { ride: "smp" } }
+    studio: { n: "Studio (real kit)", smp: true }
   };
 
   var SOUNDS = [
@@ -607,6 +613,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     react: 0.6,
     style: "rock",
     kit: "acoustic",
+    cym: "hat",
     bassSound: "finger",
     drumsOn: true,
     bassOn: true,
@@ -656,6 +663,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     info: document.getElementById("info"),
     styleSel: document.getElementById("styleSel"),
     kitSel: document.getElementById("kitSel"),
+    cymSel: document.getElementById("cymSel"),
     bassSel: document.getElementById("bassSel"),
     soundSel: document.getElementById("soundSel"),
     midiSel: document.getElementById("midiSel"),
@@ -981,8 +989,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   function playHat(t, vel, open) {
     var h = kit().hat;
     if (kit().smp) {
-      var piece = open ? "hatOpen" : (h && h.ride === "smp" && !open ? "ride" : "hat");
-      playKitPiece(piece, t, vel, open ? 1.1 : 0.95);
+      var piece = open ? "hatOpen" : (state.cym === "ride" ? "ride" : "hat");
+      playKitPiece(piece, t, vel, open ? 0.9 : (state.cym === "ride" ? 0.55 : 0.75));
       return;
     }
     if (!h || !h.f) return;
@@ -1954,6 +1962,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   el.kitSel.addEventListener("change", function () {
     state.kit = el.kitSel.value;
   });
+  el.cymSel.addEventListener("change", function () {
+    state.cym = el.cymSel.value;
+  });
   el.bassSel.addEventListener("change", function () {
     state.bassSound = el.bassSel.value;
   });
@@ -2397,7 +2408,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       vol: el.volVal.textContent, react: el.reactVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
-      style: state.style, kit: state.kit, bass: state.bassSound, sound: el.soundSel.value,
+      style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, sound: el.soundSel.value,
       mix: state.mix, loopLen: state.loopLen,
       sections: state.sections, section: state.section,
       keyRoot: el.keyRootSel.value, keyMode: el.keyModeSel.value
@@ -2418,6 +2429,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       el.styleSel.value = state.style;
     }
     if (KITS[p.kit]) { state.kit = p.kit; el.kitSel.value = p.kit; }
+    if (p.cym === "ride" || p.cym === "hat") { state.cym = p.cym; el.cymSel.value = p.cym; }
     if (BASSES[p.bass]) { state.bassSound = p.bass; el.bassSel.value = p.bass; }
     if (SOUNDS[p.sound]) { el.soundSel.value = p.sound; }
     if (p.mix) { state.mix = p.mix; syncMixer(); }
@@ -2597,6 +2609,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     bassOn: ["Bass", "Turns the bass accompaniment on or off."],
     styleSel: ["Genre", "The style the band plays: each genre has its own drum pattern, bass feel and swing."],
     kitSel: ["Drum kit", "The drum set behind you: Studio plays real recorded drum samples (MuldjordKit by Lars Muldjord, CC BY 4.0, via DrumGizmo.org/FreePats); Acoustic, Rock, Jazz brushes, 808, 909, Techno and Lo-Fi are synthesized."],
+    cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the louder, longer ride cymbal. Does not change the synthesized kits."],
     bassSel: ["Bass sound", "The sound of the backing bass: finger-style electric, pick and slap play real recorded bass samples; upright, sub, analog synth and 808 are synthesized."],
     soundSel: ["Sound", "The instrument you hear yourself through. Concert Piano, Electric Piano, Nylon Guitar, Acoustic Bass, Violin, Cello, Trumpet, Saxophone, Flute and Vibraphone use real recorded instrument samples (FluidR3_GM soundfont, (c) Frank Wen, MIT licence); the rest are synthesized."],
     keyRootSel: ["Key", "Manual key for the band. Auto (empty) follows your playing or the backing track. Pick a root and major/minor to lock the bass into the song's tonality."],
