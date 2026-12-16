@@ -7,95 +7,205 @@
 <style>
   :root {
     --bg: #14100a;
-    --panel: #1e1710;
-    --line: #3a2f22;
-    --text: #efe6d8;
-    --dim: #a89a88;
+    --chassis1: #3d3d42;
+    --chassis2: #1f1f23;
+    --text: #e8e8ea;
+    --dim: #9a9aa2;
     --accent: #f0b429;
     --accent2: #8fce6e;
+    --lcd-bg: #16210f;
+    --lcd-fg: #a8f070;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: radial-gradient(1200px 500px at 50% -100px, #2a2018 0%, var(--bg) 60%);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.45;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 1.5rem; margin: 0 0 4px; }
-  .sub { color: var(--dim); margin: 0 0 18px; font-size: .95rem; }
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 14px;
+  .wrap { max-width: 900px; margin: 0 auto; padding: 26px 16px 48px; }
+  .device {
+    position: relative;
+    background: linear-gradient(180deg, var(--chassis1) 0%, var(--chassis2) 55%, #17171a 100%);
+    border: 1px solid #0a0a0c;
+    border-radius: 18px;
+    padding: 20px 22px 24px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 6px rgba(0,0,0,.5), 0 22px 50px rgba(0,0,0,.65);
   }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  button {
-    background: var(--accent);
+  .scr {
+    position: absolute; width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #777 0%, #3c3c40 55%, #17171a 100%);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.8), 0 1px 1px rgba(255,255,255,.08);
+  }
+  .scr::after {
+    content: ""; position: absolute; left: 2px; right: 2px; top: 6px; height: 2px;
+    background: #0c0c0e; border-radius: 1px; transform: rotate(40deg);
+  }
+  .scr.tl { top: 10px; left: 10px; } .scr.tr { top: 10px; right: 10px; }
+  .scr.bl { bottom: 10px; left: 10px; } .scr.br { bottom: 10px; right: 10px; }
+  .plate { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; }
+  .logo { filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .brand {
+    font-weight: 800; letter-spacing: .24em; font-size: .95rem; color: #cfcfd4;
+    text-shadow: 0 1px 0 #000, 0 -1px 0 rgba(255,255,255,.15);
+  }
+  .sep { color: var(--accent); font-weight: 700; }
+  .model {
+    font-weight: 700; letter-spacing: .18em; font-size: .8rem; color: var(--accent);
+    text-shadow: 0 1px 0 #000;
+  }
+  .led-pwr {
+    margin-left: auto; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6a6a72, #2c2c31 70%);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.5);
+  }
+  .lcdrow { display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap; }
+  .lcd {
+    flex: 1 1 340px;
+    background: linear-gradient(180deg, #101c0a, var(--lcd-bg));
+    border: 2px solid #0a0a0c;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.1);
+    padding: 10px 14px;
+    display: flex; gap: 18px; flex-wrap: wrap;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  .lcd-it { display: flex; flex-direction: column; min-width: 70px; }
+  .lk { font-size: .62rem; letter-spacing: .18em; color: #6f9a4a; text-transform: uppercase; }
+  .lv { font-size: 1.2rem; font-weight: 700; color: var(--lcd-fg); text-shadow: 0 0 8px rgba(140,240,90,.55); white-space: nowrap; }
+  .lv.warn { color: #f0d060; text-shadow: 0 0 8px rgba(240,210,70,.5); }
+  .lv.err { color: #f07060; text-shadow: 0 0 8px rgba(240,100,70,.5); }
+  .ledrow { display: flex; gap: 5px; align-items: flex-end; padding: 6px 4px; }
+  .ledrow span {
+    width: 12px; height: 8px; border-radius: 2px;
+    background: #101012; border: 1px solid #000;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.9);
+  }
+  .ledrow span.beat { height: 13px; }
+  .ledrow span.lit { background: var(--accent); box-shadow: 0 0 8px rgba(240,180,41,.8); border-color: #8a6a14; }
+  .ledrow span.lit.beat { background: var(--accent2); box-shadow: 0 0 8px rgba(143,206,110,.8); border-color: #4d7a3a; }
+  .selrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 16px 0 4px; }
+  .krow { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0 2px; }
+  button.hw {
+    background: linear-gradient(180deg, #f6c95a, #d99e14);
     color: #241a05;
-    border: 0;
+    border: 1px solid #7a5c08;
     border-radius: 8px;
     padding: 10px 18px;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: .95rem; font-weight: 700; letter-spacing: .04em;
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 3px 0 #8a6a14, 0 5px 8px rgba(0,0,0,.45);
+    text-shadow: 0 1px 0 rgba(255,255,255,.3);
   }
-  button.secondary { background: #2a2118; color: var(--text); border: 1px solid var(--line); }
-  button:disabled { opacity: .5; cursor: default; }
-  select, input[type="range"] { accent-color: var(--accent); }
+  button.hw:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 1px 0 #8a6a14; }
+  button.hw.sec {
+    background: linear-gradient(180deg, #4a4a50, #2c2c31);
+    color: var(--text); border: 1px solid #101013;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 3px 0 #141417, 0 5px 8px rgba(0,0,0,.45);
+    text-shadow: none;
+  }
+  button.hw:disabled { opacity: .45; cursor: default; }
   select, input[type="number"] {
-    background: #2a2118; color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .95rem;
+    background: linear-gradient(180deg, #232327, #191a1d);
+    color: var(--text);
+    border: 1px solid #0a0a0c; border-radius: 7px; padding: 8px 10px; font-size: .92rem;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08);
   }
-  input[type="number"] { width: 76px; }
-  label.ctl { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--dim); }
-  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-  .stat {
-    flex: 1 1 120px;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 10px 12px;
-    min-width: 110px;
+  input[type="number"] { width: 76px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  select:focus, input:focus { outline: 1px solid var(--accent); }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: .78rem; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+  .selrow .ctl { display: flex; flex-direction: column; gap: 5px; font-size: .66rem; }
+  .kwrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .kwrap label { font-size: .66rem; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .knob {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #5c5c64 0%, #2c2c31 55%, #151518 100%);
+    border: 1px solid #0a0a0c;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 4px 8px rgba(0,0,0,.55);
+    position: relative; cursor: ns-resize; touch-action: none; user-select: none;
   }
-  .stat .k { font-size: .75rem; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
-  .stat .v { font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
-  .stat .v.on { color: var(--accent2); }
-  #stepLights { display: flex; gap: 4px; margin-top: 14px; }
-  #stepLights span {
-    width: 16px; height: 10px; border-radius: 3px;
-    background: #2a2118; border: 1px solid var(--line);
+  .knob .knd {
+    position: absolute; inset: 4px; border-radius: 50%;
+    background: conic-gradient(from -20deg, #3a3a40, #26262b 30%, #3d3d44 60%, #26262b);
   }
-  #stepLights span.beat { height: 14px; }
-  #stepLights span.lit { background: var(--accent); border-color: var(--accent); }
-  #stepLights span.lit.beat { background: var(--accent2); border-color: var(--accent2); }
-  .hint { color: var(--dim); font-size: .88rem; margin: 10px 0 0; }
-  .status-ok { color: var(--accent2); }
-  .status-warn { color: #e2b34c; }
-  .status-err { color: #e4736a; }
+  .knob .knd::before {
+    content: ""; position: absolute; left: 50%; top: 3px; width: 3px; height: 14px;
+    margin-left: -1.5px; border-radius: 2px;
+    background: var(--accent); box-shadow: 0 0 6px rgba(240,180,41,.7);
+  }
+  .kwrap .kval { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem; color: var(--lcd-fg); }
+  .sw { position: relative; display: inline-block; width: 34px; height: 18px; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw i {
+    position: absolute; inset: 0; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(180deg, #101013, #1e1e22);
+    border: 1px solid #050506;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.8);
+    transition: .15s;
+  }
+  .sw i::after {
+    content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 12px;
+    border-radius: 6px; background: linear-gradient(180deg, #6a6a72, #3c3c42);
+    box-shadow: 0 1px 2px rgba(0,0,0,.7); transition: .15s;
+  }
+  .sw input:checked + i { background: linear-gradient(180deg, #3a4a20, #26330f); border-color: #1c2a0c; }
+  .sw input:checked + i::after { left: 18px; background: linear-gradient(180deg, #b6e88a, #7ab84e); box-shadow: 0 0 8px rgba(143,206,110,.6); }
+  fieldset.hwpanel {
+    border: 1px solid #0a0a0c; border-radius: 12px; margin: 18px 0 0; padding: 10px 16px 14px;
+    background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.05));
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.45);
+  }
+  fieldset.hwpanel legend { color: var(--dim); font-size: .68rem; text-transform: uppercase; letter-spacing: .2em; padding: 0 8px; }
+  #backName {
+    color: var(--lcd-fg); font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .82rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .hint { color: var(--dim); font-size: .85rem; margin: 14px 2px 0; }
   kbd {
-    background: #2a2118; border: 1px solid var(--line); border-bottom-width: 2px;
-    border-radius: 4px; padding: 1px 5px; font-size: .82rem;
+    background: #26262b; border: 1px solid #0a0a0c; border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 5px; font-size: .8rem; color: var(--text);
   }
-  #backName { color: var(--text); font-size: .88rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  fieldset {
-    border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; padding: 12px 16px 14px;
-  }
-  legend { color: var(--dim); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; padding: 0 6px; }
+  @media (max-width: 640px) { .lcd { flex-direction: column; gap: 6px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Pepenator Jam-Buddy</h1>
-  <p class="sub">Play your MIDI keyboard &mdash; hear yourself through 62 built-in instruments, load a backing track to jam over, and the Jam-Buddy answers with drums and bass locked to your tempo and key, in real time.</p>
+  <div class="device">
+    <div class="scr tl"></div><div class="scr tr"></div><div class="scr bl"></div><div class="scr br"></div>
 
-  <div class="panel">
-    <div class="row">
-      <button id="startBtn">Start</button>
-      <button id="jamBtn" class="secondary" disabled>Accompaniment: OFF</button>
+    <div class="plate">
+      <svg class="logo" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6c95a"/><stop offset="1" stop-color="#d98c14"/>
+        </linearGradient></defs>
+        <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#lg1)"/>
+        <g fill="#14100a">
+          <rect x="5" y="10" width="2.6" height="6" rx="1.3"/>
+          <rect x="9" y="6" width="2.6" height="12" rx="1.3"/>
+          <rect x="13" y="8.5" width="2.6" height="8" rx="1.3"/>
+          <rect x="17" y="4.5" width="2.6" height="14" rx="1.3"/>
+        </g>
+      </svg>
+      <span class="brand">PEPENATOR</span>
+      <span class="sep">/</span>
+      <span class="model">JAM-BUDDY</span>
+      <span class="led-pwr" id="pwrLed"></span>
+    </div>
+
+    <div class="lcdrow">
+      <div class="lcd">
+        <div class="lcd-it"><span class="lk">MIDI</span><span class="lv" id="midiStatus">&ndash;</span></div>
+        <div class="lcd-it"><span class="lk">Tempo</span><span class="lv" id="bpmView">&ndash;</span></div>
+        <div class="lcd-it"><span class="lk">Key</span><span class="lv" id="keyView">&ndash;</span></div>
+        <div class="lcd-it"><span class="lk">Energy</span><span class="lv" id="intView">&ndash;</span></div>
+      </div>
+      <div class="ledrow" id="stepLights"></div>
+    </div>
+
+    <div class="selrow">
+      <button id="startBtn" class="hw">Start</button>
+      <button id="jamBtn" class="hw sec" disabled>ACCOMP: OFF</button>
       <label class="ctl">Style
         <select id="styleSel"></select>
       </label>
@@ -105,51 +215,55 @@
       <label class="ctl">Sound
         <select id="soundSel"></select>
       </label>
-      <label class="ctl">MIDI input
+      <label class="ctl">MIDI in
         <select id="midiSel"><option value="">&ndash; none &ndash;</option></select>
       </label>
     </div>
-    <div class="row" style="margin-top:12px">
-      <label class="ctl">Volume <input id="vol" type="range" min="0" max="100" value="75" style="width:120px"></label>
-      <label class="ctl">Play my notes <input id="monitorOn" type="checkbox" checked></label>
-      <label class="ctl">Drums <input id="drumsOn" type="checkbox" checked></label>
-      <label class="ctl">Bass <input id="bassOn" type="checkbox" checked></label>
-      <label class="ctl">Reactiveness <input id="react" type="range" min="0" max="100" value="60" style="width:110px"></label>
+
+    <div class="krow">
+      <div class="kwrap">
+        <div class="knob" id="volKnob"><div class="knd"></div></div>
+        <span class="kval" id="volVal">75</span>
+        <label>Volume</label>
+      </div>
+      <div class="kwrap">
+        <div class="knob" id="reactKnob"><div class="knd"></div></div>
+        <span class="kval" id="reactVal">60</span>
+        <label>Reactiveness</label>
+      </div>
+      <label class="ctl"><span class="sw"><input id="monitorOn" type="checkbox" checked><i></i></span>Play my notes</label>
+      <label class="ctl"><span class="sw"><input id="drumsOn" type="checkbox" checked><i></i></span>Drums</label>
+      <label class="ctl"><span class="sw"><input id="bassOn" type="checkbox" checked><i></i></span>Bass</label>
     </div>
-    <div class="stats">
-      <div class="stat"><div class="k">MIDI</div><div class="v" id="midiStatus">&ndash;</div></div>
-      <div class="stat"><div class="k">Tempo</div><div class="v" id="bpmView">&ndash;</div></div>
-      <div class="stat"><div class="k">Key</div><div class="v" id="keyView">&ndash;</div></div>
-      <div class="stat"><div class="k">Intensity</div><div class="v" id="intView">&ndash;</div></div>
-    </div>
-    <div id="stepLights"></div>
+
+    <fieldset class="hwpanel">
+      <legend>Backing track</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <label class="ctl"><input id="backFile" type="file" accept="audio/*" style="max-width:220px;color:var(--dim)"></label>
+        <span id="backName">no file loaded</span>
+        <button id="backPlay" class="hw sec" disabled>Play</button>
+        <button id="backStop" class="hw sec" disabled>Stop</button>
+        <label class="ctl"><span class="sw"><input id="backLoop" type="checkbox"><i></i></span>Loop</label>
+        <label class="ctl">BPM <input id="bpmMan" type="number" min="40" max="240" step="1" placeholder="auto"></label>
+        <label class="ctl">Key
+          <select id="keyRootSel"><option value="">Auto</option></select>
+          <select id="keyModeSel">
+            <option value="">Auto</option>
+            <option value="maj">major</option>
+            <option value="min">minor</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Load an audio file (mp3/wav/m4a&hellip;) and press <b>Play</b>: the tempo is detected from the file, the accompaniment locks to the backing track and follows its bars. If the detected BPM is off, type the right one &mdash; the band re-syncs instantly. Set <b>Key</b> manually so the bass follows the song; leave it on Auto to let the band follow your playing instead.</p>
+    </fieldset>
+
     <p class="hint">
       Pick a <b>Sound</b> to hear yourself through it &mdash; turn <b>Play my notes</b> off if your keyboard already makes its own sound.
       Just play: the band locks to your tempo and key. Play quietly and it lays back; play harder and busier and it wakes up.
       No MIDI device? The computer keyboard works: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> play notes and <kbd>Space</kbd> lands a beat.
     </p>
   </div>
-
-  <fieldset>
-    <legend>Backing track</legend>
-    <div class="row">
-      <label class="ctl"><input id="backFile" type="file" accept="audio/*" style="max-width:220px"></label>
-      <span id="backName">no file loaded</span>
-      <button id="backPlay" class="secondary" disabled>Play</button>
-      <button id="backStop" class="secondary" disabled>Stop</button>
-      <label class="ctl">Loop <input id="backLoop" type="checkbox"></label>
-      <label class="ctl">BPM <input id="bpmMan" type="number" min="40" max="240" step="1" placeholder="auto"></label>
-      <label class="ctl">Key
-        <select id="keyRootSel"><option value="">Auto</option></select>
-        <select id="keyModeSel">
-          <option value="">Auto</option>
-          <option value="maj">major</option>
-          <option value="min">minor</option>
-        </select>
-      </label>
-    </div>
-    <p class="hint">Load an audio file (mp3/wav/m4a&hellip;) and press <b>Play</b>: the tempo is detected from the file, the accompaniment locks to the backing track and follows its bars. If the detected BPM is off, type the right one &mdash; the band re-syncs instantly. Set <b>Key</b> manually so the bass follows the song; leave it on Auto to let the band follow your playing instead.</p>
-  </fieldset>
+</div>
 </div>
 
 <script>
@@ -414,11 +528,14 @@
     bpmView: document.getElementById("bpmView"),
     keyView: document.getElementById("keyView"),
     intView: document.getElementById("intView"),
-    vol: document.getElementById("vol"),
+    volKnob: document.getElementById("volKnob"),
+    volVal: document.getElementById("volVal"),
     monitorOn: document.getElementById("monitorOn"),
     drumsOn: document.getElementById("drumsOn"),
     bassOn: document.getElementById("bassOn"),
-    react: document.getElementById("react"),
+    reactKnob: document.getElementById("reactKnob"),
+    reactVal: document.getElementById("reactVal"),
+    pwrLed: document.getElementById("pwrLed"),
     stepLights: document.getElementById("stepLights"),
     backFile: document.getElementById("backFile"),
     backName: document.getElementById("backName"),
@@ -440,6 +557,31 @@
     return { root: parseInt(el.keyRootSel.value, 10), minor: el.keyModeSel.value === "min" };
   }
 
+  function makeKnob(knob, valEl, min, max, value, onChange) {
+    var val = value;
+    var dragging = false, startY = 0, startVal = 0;
+    function render() {
+      var ang = -135 + (val - min) / (max - min) * 270;
+      knob.firstElementChild.style.transform = "rotate(" + ang + "deg)";
+      valEl.textContent = Math.round(val);
+    }
+    knob.addEventListener("pointerdown", function (e) {
+      dragging = true; startY = e.clientY; startVal = val;
+      if (knob.setPointerCapture) { try { knob.setPointerCapture(e.pointerId); } catch (err) {} }
+      e.preventDefault();
+    });
+    knob.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      val = clamp(startVal + (startY - e.clientY) / 140 * (max - min), min, max);
+      render();
+      onChange(val);
+    });
+    function up() { dragging = false; }
+    knob.addEventListener("pointerup", up);
+    knob.addEventListener("pointercancel", up);
+    render();
+  }
+
   function makeIR(sec) {
     var len = Math.floor(ctx.sampleRate * sec);
     var buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -456,7 +598,7 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
+    master.gain.value = (parseInt(el.volVal.textContent, 10) / 100) * 0.9;
     master.connect(ctx.destination);
     convolver = ctx.createConvolver();
     convolver.buffer = makeIR(2.2);
@@ -1212,7 +1354,7 @@
 
   function setMidiStatus(text, cls) {
     el.midiStatus.textContent = text;
-    el.midiStatus.className = "v " + (cls ? "status-" + cls : "");
+    el.midiStatus.className = "lv " + (cls ? cls : "");
   }
 
   function initMidi() {
@@ -1271,7 +1413,7 @@
     state.nextStepTime = t0;
     state.jamming = true;
     state.intensity = Math.max(state.intensity, 0.5);
-    el.jamBtn.textContent = "Accompaniment: ON";
+    el.jamBtn.textContent = "ACCOMP: ON";
     el.backPlay.textContent = "Restart";
   }
 
@@ -1355,13 +1497,11 @@
   function updateViews() {
     var showBpm = backing.playing ? backing.bpm : (state.bpmStable ? state.bpm : 0);
     el.bpmView.textContent = showBpm ? Math.round(showBpm) : "\u2013";
-    el.bpmView.className = "v" + (showBpm ? " on" : "");
     var mk = manualKey();
     el.keyView.textContent = mk
       ? NOTE_NAMES[mk.root] + (mk.minor ? " minor" : " major")
       : NOTE_NAMES[state.keyRoot] + (state.keyMinor ? " minor" : " major");
     el.intView.textContent = Math.round(state.intensity * 100) + "%";
-    el.intView.className = "v" + (state.intensity > 0.25 ? " on" : "");
   }
 
   el.startBtn.addEventListener("click", function () {
@@ -1373,6 +1513,8 @@
     el.startBtn.disabled = true;
     el.startBtn.textContent = "Running";
     el.jamBtn.disabled = false;
+    el.pwrLed.style.boxShadow = "0 0 8px #4ce04a, 0 0 16px #4ce04a";
+    el.pwrLed.style.background = "radial-gradient(circle at 35% 30%, #b6ffb0, #2c7a26 70%)";
     setMidiStatus("detecting\u2026", "warn");
   });
 
@@ -1385,9 +1527,9 @@
         state.intensity = 0;
         state.intervals = [];
       }
-      el.jamBtn.textContent = "Accompaniment: ON";
+      el.jamBtn.textContent = "ACCOMP: ON";
     } else {
-      el.jamBtn.textContent = "Accompaniment: OFF";
+      el.jamBtn.textContent = "ACCOMP: OFF";
     }
   });
 
@@ -1403,8 +1545,8 @@
   el.midiSel.addEventListener("change", function () {
     bindInput(el.midiSel.value);
   });
-  el.vol.addEventListener("input", function () {
-    if (master) master.gain.value = (parseInt(el.vol.value, 10) / 100) * 0.9;
+  makeKnob(el.volKnob, el.volVal, 0, 100, 75, function (v) {
+    if (master) master.gain.value = (v / 100) * 0.9;
   });
   el.monitorOn.addEventListener("change", function () {
     state.monitor = el.monitorOn.checked;
@@ -1415,8 +1557,8 @@
   el.bassOn.addEventListener("change", function () {
     state.bassOn = el.bassOn.checked;
   });
-  el.react.addEventListener("input", function () {
-    state.react = parseInt(el.react.value, 10) / 100;
+  makeKnob(el.reactKnob, el.reactVal, 0, 100, 60, function (v) {
+    state.react = v / 100;
   });
 
   el.backFile.addEventListener("change", function () {
