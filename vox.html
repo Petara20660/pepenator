@@ -25,6 +25,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .sec h3{margin:0 0 10px;font:700 11px var(--lbl);letter-spacing:2.5px;color:var(--y);border-bottom:1px solid #ffc40033;padding-bottom:5px}
 #presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px}
 #presets button{padding:9px 4px;font-size:12px}
+.pcell{display:flex;flex-direction:column;gap:4px}
+.pinfo{display:none;font-size:10px;line-height:1.35;color:#cfc7a8}
+#presets.showinfo .pinfo{display:block}
+.ibtn{float:right;font:700 9px var(--lbl);letter-spacing:1.5px;color:var(--y);background:#1b1c17;border:1px solid #ffc40055;border-radius:4px;padding:3px 8px;cursor:pointer}
+.ibtn.on{background:var(--y);color:#151510}
 .knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 8px}
 .kwrap{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center}
 .kwrap label{font:700 9px var(--lbl);letter-spacing:1.2px;color:#cfc7a8;min-height:22px;display:flex;align-items:flex-end}
@@ -74,7 +79,7 @@ a{color:var(--y)}
   <label>HIGH<input type="range" id="vhigh" min="-12" max="12" step="0.5" value="0"><b id="vhighv">0 dB</b></label>
   <label>DE-ESS<input type="range" id="vdess" min="0" max="100" step="1" value="0"><b id="vdessv">0%</b></label>
  </div><div class="wavrow"><span class="note" style="margin:0">Takes: <b>stereo</b></span><select id="kwd"><option>16-bit</option><option>24-bit</option></select><span class="note" style="margin:0">WAV</span></div><p class="note">Top: live output + CLIP warning. Middle: EQ curve. LOW &asymp; 250 Hz &middot; MID &asymp; 1.2 kHz &middot; HIGH &asymp; 6 kHz. De-Esser softens harsh s/t sounds automatically.</p></div>
- <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
+ <div class="sec"><h3>VOCAL EFFECTS <button id="pinfo" class="ibtn" title="Show what each preset does">&#9432; INFO</button></h3><div id="presets"></div></div>
   <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
   <div class="kwrap" data-id="kin" data-v="1"><label>INPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="kp" data-v="0"><label>PITCH (ST)</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -370,9 +375,38 @@ function drawEq(){
  for(let i=0;i<n;i++){const db=20*Math.log10(tot[i]+1e-9),y=h/2-db*(h/2/15),x=i/(n-1)*w;i?g.lineTo(x,y):g.moveTo(x,y)}
  g.stroke();
 }
+const PINFO={
+ 'Clean':'Dry, unprocessed voice \u2014 add your own effects.',
+ 'Studio Plate':'Bright studio plate reverb with a light chorus.',
+ 'Cathedral':'Huge cathedral hall with a long decay.',
+ 'Tape Echo':'Dark, warm tape-style echoes.',
+ 'Telephone':'Narrow band-pass phone voice.',
+ 'AM Radio':'Vintage AM radio broadcast tone.',
+ 'Robot':'Ring-modulated sci-fi robot voice.',
+ 'Radio DJ':'Retro announcer with warm compression.',
+ 'Deep Voice':'Voice pitched 6 semitones down.',
+ 'Octaver':'Blends your voice one octave down.',
+ 'Choir':'Multi-voice choir blend behind your lead.',
+ 'Alien':'Warped, otherworldly alien voice.',
+ 'Underwater':'Muffled, wobbly underwater voice.',
+ 'Stadium':'Big, bright stadium hall with a slap echo.',
+ 'Forest Echo':'Dark forest-hall echoes that thin out naturally, with wind-like movement.',
+ 'Dream Waves':'Floating dream-pop: slow wave-like chorus, soft tape echo, huge hall.',
+ 'Rock On':'Forward rock vocal: presence boost, warm drive, slapback.',
+ 'Nevermind':'Grunge: doubled voice, heavy compression, dry slapback.',
+ '1979':'Sharp 90s alt-rock lead with subtle doubling and a short dry room.',
+ 'Bullet':'Ripped band-pass verse voice with heavy drive.',
+ '1950':'Fifties rock\'n\'roll: punchy 100 ms slapback, warm tube tone.',
+ 'Vocoder':'Your voice drives a 6-band synthesized carrier.',
+ 'Harmonizer':'Adds harmony voices a third + fifth above your melody.',
+ 'Auto-Tune':'Snaps your pitch to the nearest semitone.'};
 Object.keys(PRESETS).forEach(nm=>{
- const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
+ const c=document.createElement('div');c.className='pcell';
+ const b=document.createElement('button');b.textContent=nm;b.title=PINFO[nm]||nm;b.onclick=()=>loadPreset(nm);
+ const d=document.createElement('div');d.className='pinfo';d.textContent=PINFO[nm]||'';
+ c.append(b,d);$('#presets').append(c);
 });
+$('#pinfo').onclick=()=>{$('#pinfo').classList.toggle('on',$('#presets').classList.toggle('showinfo'))};
 const V={},DEF={},CFG={kin:[0,2,.01],kp:[-12,12,1],kpm:[0,1,.01],kf:[200,8000,10],kd:[0,1,.01],kcmp:[0,1,.01],kr:[0,1,.01],krf:[20,400,1],kc:[0,1,.01],kt:[.05,1,.01],ke:[0,1,.01],kv:[0,1,.01],krs:[0,1,.01],kbv:[0,1.5,.01],ksy:[0,.25,.005],kh:[0,1,.01],kat:[0,1,.01],kvc:[0,1,.01],ko:[0,1.5,.01]},FMT={kin:v=>v.toFixed(2),kp:v=>(v>0?'+':'')+v+' st',kpm:v=>Math.round(v*100)+'%',kf:v=>Math.round(v)+' Hz',kd:v=>Math.round(v*100)+'%',kcmp:v=>Math.round(v*100)+'%',kr:v=>Math.round(v*100)+'%',krf:v=>Math.round(v)+' Hz',kc:v=>Math.round(v*100)+'%',kt:v=>v.toFixed(2)+' s',ke:v=>Math.round(v*100)+'%',kv:v=>Math.round(v*100)+'%',krs:v=>Math.round(v*100)+'%',kbv:v=>v.toFixed(2),ksy:v=>Math.round(v*1000)+' ms',kh:v=>Math.round(v*100)+'%',kat:v=>Math.round(v*100)+'%',kvc:v=>Math.round(v*100)+'%',ko:v=>v.toFixed(2)};
 document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  const id=w.dataset.id,[a,b,st]=CFG[id],kn=w.querySelector('.knob'),vv=w.querySelector('.vv');
