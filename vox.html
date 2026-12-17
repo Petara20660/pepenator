@@ -203,10 +203,9 @@ function wavTap(source,slot){
 function buildGraph(){
  ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
- pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=0;
+ pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=1;
  sp=shifter(1);pitchIn.connect(sp);sp.connect(pitchOut);
- const dryP=ctx.createGain();pitchIn.connect(dryP);
- const pmix=ctx.createGain();pitchOut.connect(pmix);dryP.connect(pmix);
+ const pmix=ctx.createGain();pitchOut.connect(pmix);
  atIn=ctx.createGain();atSp=shifter(1);atOut=ctx.createGain();atOut.gain.value=0;
  atIn.connect(atSp);atSp.connect(atOut);atOut.connect(pmix);
  const atBase=atSp.onaudioprocess;
@@ -270,7 +269,7 @@ function applyAll(){
  atSp._on=+P.kat.value;atOut.gain.value=+P.kat.value;
  const hm={'Maj 3rd + 5th':[4,7],'Min 3rd + 5th':[3,7],'4th + 5th':[5,7]}[P.khs.value]||[4,7];
  h1.ratio=Math.pow(2,hm[0]/12);h2.ratio=Math.pow(2,hm[1]/12);hMix.gain.value=+P.kh.value*.5;
- vocAmt=+P.kvc.value;
+ vocAmt=+P.kvc.value;vocOut.gain.value=vocAmt<.005?0:1;
  if(P.kft.value==='Off'){filt.type='lowpass';filt.frequency.value=20000;filt.Q.value=.5}
  else{filt.type=P.kft.value.toLowerCase();filt.frequency.value=+P.kf.value;filt.Q.value=P.kft.value==='Bandpass'?1.2:.8}
  setCurve(+P.kd.value);
