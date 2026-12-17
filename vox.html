@@ -30,6 +30,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kwrap label{font:700 9px var(--lbl);letter-spacing:1.2px;color:#cfc7a8;min-height:22px;display:flex;align-items:flex-end}
 .kwrap .vv{font:700 10px 'Courier New',monospace;color:var(--y);min-height:12px}
 .kwrap select{width:100%;padding:6px 4px;background:#151512;color:var(--cream);border:2px solid #000;border-radius:5px;font:700 11px var(--lbl);letter-spacing:.5px}
+.mixrow{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px}
+.mixrow label{display:flex;flex-direction:column;gap:4px;font:700 9px var(--lbl);letter-spacing:1.2px;color:#cfc7a8}
+.mixrow input[type=range]{width:110px;accent-color:var(--y)}
+.mixrow b{font:700 10px 'Courier New',monospace;color:var(--y);min-height:12px}
 .knob{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515 70%);border:2px solid #000;box-shadow:0 3px 5px #000b,inset 0 0 0 2px #ffffff14;cursor:ns-resize;touch-action:none;position:relative;transform:rotate(var(--a,-135deg))}
 .knob::after{content:'';position:absolute;left:50%;top:3px;width:3px;height:13px;margin-left:-1.5px;background:#fff;border-radius:2px}
 .knob:focus-visible{outline:2px solid #ffc400}
@@ -87,6 +91,13 @@ a{color:var(--y)}
   <div class="kwrap" data-id="kbv" data-v="1"><label>BACKING VOL</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="ko" data-v="1"><label>OUTPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
  </div></div>
+ <div class="sec"><h3>VOCAL MIXER</h3><div class="mixrow">
+  <label>VOL<input type="range" id="vmix" min="0" max="1.5" step="0.01" value="1"><b id="vmixv">1.00</b></label>
+  <label>LOW<input type="range" id="vlow" min="-12" max="12" step="0.5" value="0"><b id="vlowv">0 dB</b></label>
+  <label>MID<input type="range" id="vmid" min="-12" max="12" step="0.5" value="0"><b id="vmidv">0 dB</b></label>
+  <label>HIGH<input type="range" id="vhigh" min="-12" max="12" step="0.5" value="0"><b id="vhighv">0 dB</b></label>
+  <label>DE-ESS<input type="range" id="vdess" min="0" max="100" step="1" value="0"><b id="vdessv">0%</b></label>
+ </div><p class="note">LOW &asymp; 250 Hz &middot; MID &asymp; 1.2 kHz &middot; HIGH &asymp; 6 kHz. De-Esser softens harsh s/t sounds automatically.</p></div>
  <p class="note">Part of the <a href="index.html">Pepenator</a> family — read the <a href="vox-manual.html">user guide</a> for setup, every knob and DAW tips. Everything runs locally; your voice never leaves the browser.</p>
 </div>
 <script>
@@ -96,7 +107,7 @@ const RA={on:false,bufs:[]},RB={on:false,bufs:[]};
 const P={kft:$('#kft'),khs:$('#khs')};
 const ids=['kin','kp','kpm','kft','kf','kd','kcmp','kr','krf','kc','kt','ke','kv','krs','kbv','ksy','kh','khs','kat','kvc','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,rd,ringO,dlyW,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,rd,ringO,dlyW,vIn,eqLo,eqMd,eqHi,dsSplit,dsAbs,dsLp,dsDepth,vGain,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
 let vocAmt=0;
 const N=()=>ctx.sampleRate;
 const mkDet=()=>{const b=new Float32Array(1024);return i=>{const n=Math.min(i.length,1024);b.copyWithin(0,n);b.set(i.subarray(i.length-n),1024-n);return b}};
@@ -249,10 +260,22 @@ function buildGraph(){
  postC.connect(conv);conv.connect(revG);
  const sum=ctx.createChannelMerger(2);gL.connect(sum,0,0);gR.connect(sum,0,1);dly.connect(dlyW);dlyW.connect(sum,0,0);dlyW.connect(sum,0,1);revG.connect(sum,0,0);revG.connect(sum,0,1);vocOut.connect(sum,0,0);vocOut.connect(sum,0,1);
  const dry=ctx.createGain();dry.gain.value=1;ring.connect(dry);dry.connect(sum,0,0);dry.connect(sum,0,1);
- sum.connect(comp);comp.connect(master);comp.connect(voxMon);
+ sum.connect(comp);
+ vIn=ctx.createGain();
+ eqLo=ctx.createBiquadFilter();eqLo.type='lowshelf';eqLo.frequency.value=250;
+ eqMd=ctx.createBiquadFilter();eqMd.type='peaking';eqMd.frequency.value=1200;eqMd.Q.value=.8;
+ eqHi=ctx.createBiquadFilter();eqHi.type='highshelf';eqHi.frequency.value=6000;
+ dsSplit=ctx.createBiquadFilter();dsSplit.type='bandpass';dsSplit.frequency.value=6500;dsSplit.Q.value=1;
+ dsAbs=ctx.createWaveShaper();const dn=512,dc=new Float32Array(dn);for(let i=0;i<dn;i++){const x=i/(dn-1)*2-1;dc[i]=Math.abs(x)}dsAbs.curve=dc;
+ dsLp=ctx.createBiquadFilter();dsLp.type='lowpass';dsLp.frequency.value=80;
+ dsDepth=ctx.createGain();dsDepth.gain.value=0;
+ vGain=ctx.createGain();
+ comp.connect(vIn);vIn.connect(eqLo);eqLo.connect(eqMd);eqMd.connect(eqHi);eqHi.connect(vGain);
+ eqMd.connect(dsSplit);dsSplit.connect(dsAbs);dsAbs.connect(dsLp);dsLp.connect(dsDepth);dsDepth.connect(eqHi.gain);
+ vGain.connect(master);vGain.connect(voxMon);
  bkVol.connect(bkDly);bkDly.connect(master);bkVol.connect(bkMon);
  master.connect(analyser);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
- wavTap(master,RA);wavTap(comp,RB);
+ wavTap(master,RA);wavTap(vGain,RB);
  window._vox={dry,pmix,postC,gL,gR};
  applyAll();
  meterLoop();
@@ -283,6 +306,7 @@ function applyAll(){
  const rs=+P.krs.value,sec=.4+rs*3.4;
  if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
  const cv=+P.kcmp.value;comp.threshold.value=-24*cv;comp.ratio.value=1+6*cv;comp.knee.value=cv>0?18:0;
+ if(vGain){vGain.gain.value=+$('#vmix').value;eqLo.gain.value=+$('#vlow').value;eqMd.gain.value=+$('#vmid').value;eqHi.gain.value=+$('#vhigh').value;dsDepth.gain.value=-(+$('#vdess').value/100)*12}
  master.gain.value=panic?0:+P.ko.value;
  if(bkVol)bkVol.gain.value=+P.kbv.value;
  if(bkDly)bkDly.delayTime.value=+P.ksy.value;
@@ -335,6 +359,7 @@ document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
 $('#kft').addEventListener('change',applyAll);
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 $('#mon').onchange=()=>{applyAll();lcd($('#mon').checked?'MONITOR ON':'MONITOR OFF - BACKING STILL PLAYS')};
+['vmix','vlow','vmid','vhigh','vdess'].forEach(id=>{const el=$('#'+id),lab=$('#'+id+'v');el.oninput=()=>{const v=+el.value;lab.textContent=id==='vmix'?v.toFixed(2):(id==='vdess'?Math.round(v)+'%':(v>0?'+':'')+(v%1?v.toFixed(1):v)+' dB');applyAll()};});
 $('#bload').onclick=()=>$('#bfile').click();
 $('#bfile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
