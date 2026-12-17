@@ -314,6 +314,9 @@
           <option value="organ">Organ</option>
           <option value="strings">Strings</option>
           <option value="brass">Brass</option>
+          <option value="clav">Clavinet</option>
+          <option value="wurli">Wurli</option>
+          <option value="vibes">Vibraphone</option>
         </select>
       </label>
       <div class="kwrap">
@@ -1808,14 +1811,17 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     nylon: { smp: "nylon", sndName: "Nylon Guitar" },
     organ: { sndName: "Drawbar Organ" },
     strings: { sndName: "String Ensemble" },
-    brass: { sndName: "Brass Section" }
+    brass: { sndName: "Brass Section" },
+    clav: { sndName: "Clavinet" },
+    wurli: { sndName: "Wurli" },
+    vibes: { smp: "vibes", sndName: "Vibraphone" }
   };
   var COMP_AUTO = {
     jazz: "piano", blues: "piano", shuffle: "piano", waltz: "piano",
-    funk: "epiano", disco: "epiano", pop: "epiano", hiphop: "epiano",
+    funk: "clav", disco: "epiano", pop: "piano", hiphop: "wurli",
     rock: "organ", reggae: "organ",
     latin: "nylon", bossa: "nylon", country: "nylon",
-    ballad: "strings", dance: "strings", metal: "strings"
+    ballad: "vibes", dance: "strings", metal: "strings"
   };
   var COMPPROG = {
     jazz: [2, 5, 1, 1], blues: [1, 4, 1, 1], shuffle: [1, 1, 4, 4], waltz: [1, 4, 1, 5],
@@ -1891,11 +1897,15 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       playCompVoice(inst, notes[i], clamp(vel * (i === 0 ? 1 : 0.88), 0.05, 1),
                     t0 + i * 0.006, durSec);
     }
-    if ((state.style === "funk" || state.style === "disco") &&
-        pos === 12 && barRand(bars, 21) < 0.55) {
-      for (var b2 = 0; b2 < 3; b2++) {
-        playCompVoice("brass", notes[b2] + 12, clamp(vel * 0.75, 0.05, 1),
-                      tt + humanize() + b2 * 0.004, stepDur * 1.1);
+    if (state.style === "funk" || state.style === "disco") {
+      var stabs = state.style === "disco" ? [[12, 0.8, 21], [4, 0.35, 22]] : [[12, 0.55, 21]];
+      for (var st = 0; st < stabs.length; st++) {
+        if (pos === stabs[st][0] && barRand(bars, stabs[st][2]) < stabs[st][1]) {
+          for (var b2 = 0; b2 < 3; b2++) {
+            playCompVoice("brass", notes[b2] + 12, clamp(vel * 0.75, 0.05, 1),
+                          tt + humanize() + b2 * 0.004, stepDur * 1.1);
+          }
+        }
       }
     }
   }
@@ -2799,7 +2809,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     kitSel: ["Drum kit", "The drum set behind you: Studio plays real recorded drum samples (MuldjordKit by Lars Muldjord, CC BY 4.0, via DrumGizmo.org/FreePats); Acoustic, Rock, Jazz brushes, 808, 909, Techno and Lo-Fi are synthesized."],
     cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the louder, longer ride cymbal. Does not change the synthesized kits."],
     bassSel: ["Bass sound", "The sound of the backing bass: finger-style electric, pick and slap play real recorded bass samples; upright, sub, analog synth and 808 are synthesized."],
-    compSel: ["Comp", "The chord instrument behind you. Auto picks the right comping instrument for the genre (piano for jazz, E-piano for funk, nylon guitar for Latin, organ for rock, strings for ballads), or lock one yourself. Off silences the chord channel."],
+    compSel: ["Comp", "The chord instrument behind you. Auto picks the genre's own comping instrument (piano for jazz and pop, Clavinet for funk, E-Piano with brass stabs for disco, Wurli for hip-hop, nylon guitar for Latin styles, organ for rock, vibraphone for ballads, strings for dance), or lock one yourself. Off silences the chord channel."],
     soundSel: ["Sound", "The instrument you hear yourself through. Concert Piano, Electric Piano, Nylon Guitar, Acoustic Bass, Violin, Cello, Trumpet, Saxophone, Flute and Vibraphone use real recorded instrument samples (FluidR3_GM soundfont, (c) Frank Wen, MIT licence); the rest are synthesized."],
     keyRootSel: ["Key", "Manual key for the band. Auto (empty) follows your playing or the backing track. Pick a root and major/minor to lock the bass into the song's tonality."],
     keyModeSel: ["Key mode", "Major or minor tonality for the manual key."],
