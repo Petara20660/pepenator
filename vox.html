@@ -107,8 +107,8 @@ const RA={on:false,bufs:[]},RB={on:false,bufs:[]};
 const P={kft:$('#kft'),khs:$('#khs')};
 const ids=['kin','kp','kpm','kft','kf','kd','kcmp','kr','krf','kc','kt','ke','kv','krs','kbv','ksy','kh','khs','kat','kvc','ko'];
 
-let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,rd,ringO,dlyW,vIn,eqLo,eqMd,eqHi,dsSplit,dsAbs,dsLp,dsDepth,vGain,fbHP,preD,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
-let vocAmt=0;
+let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,rd,ringO,dlyW,vIn,mdF,eqLo,eqMd,eqHi,dsSplit,dsAbs,dsLp,dsDepth,vGain,fbHP,preD,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
+let vocAmt=0,mdAmt=0,crOv=0,hpF=75;
 const N=()=>ctx.sampleRate;
 const mkDet=()=>{const b=new Float32Array(1024);return i=>{const n=Math.min(i.length,1024);b.copyWithin(0,n);b.set(i.subarray(i.length-n),1024-n);return b}};
 function shifter(r0){
@@ -213,7 +213,7 @@ function wavTap(source,slot){
 }
 function buildGraph(){
  ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
- inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
+ inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=hpF;
  pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=1;
  sp=shifter(1);pitchIn.connect(sp);sp.connect(pitchOut);
  const pmix=ctx.createGain();pitchOut.connect(pmix);
@@ -270,7 +270,8 @@ function buildGraph(){
  dsLp=ctx.createBiquadFilter();dsLp.type='lowpass';dsLp.frequency.value=80;
  dsDepth=ctx.createGain();dsDepth.gain.value=0;
  vGain=ctx.createGain();
- comp.connect(vIn);vIn.connect(eqLo);eqLo.connect(eqMd);eqMd.connect(eqHi);eqHi.connect(vGain);
+ comp.connect(vIn);mdF=ctx.createBiquadFilter();mdF.type='peaking';mdF.frequency.value=3000;mdF.Q.value=1;mdF.gain.value=mdAmt;
+ vIn.connect(mdF);mdF.connect(eqLo);eqLo.connect(eqMd);eqMd.connect(eqHi);eqHi.connect(vGain);
  eqMd.connect(dsSplit);dsSplit.connect(dsAbs);dsAbs.connect(dsLp);dsLp.connect(dsDepth);dsDepth.connect(eqHi.gain);
  vGain.connect(master);vGain.connect(voxMon);
  bkVol.connect(bkDly);bkDly.connect(master);bkVol.connect(bkMon);
@@ -300,12 +301,13 @@ function applyAll(){
  const v=window._vox,rb=+P.kr.value;
  ring.gain.value=1-rb;rd.gain.value=rb;
  v.gL.gain.value=+P.kc.value*.5;v.gR.gain.value=+P.kc.value*.5;
- cLfo1.frequency.value=.6+ +P.kc.value*1.2;
+ cLfo1.frequency.value=crOv||.6+ +P.kc.value*1.2;cLfo2.frequency.value=crOv?crOv*1.3:.8+ +P.kc.value*1.2;
+ if(mdF)mdF.gain.value=mdAmt;
  dly.delayTime.value=+P.kt.value;fb.gain.value=+P.ke.value*.85;dlyW.gain.value=+P.ke.value;
  revG.gain.value=+P.kv.value*.9;
  const rs=+P.krs.value,sec=.4+rs*3.4;
  if(Math.abs(sec-(conv._sec||0))>.05){conv.buffer=makeIR(sec);conv._sec=sec}
- const cv=+P.kcmp.value;comp.threshold.value=-24*cv;comp.ratio.value=1+6*cv;comp.knee.value=cv>0?18:0;
+ const cv=+P.kcmp.value;comp.threshold.value=-24*cv;comp.ratio.value=1+6*cv;comp.knee.value=cv>0?18:0;comp.attack.value=.008;comp.release.value=.09+.11*cv;
  if(vGain){vGain.gain.value=+$('#vmix').value;eqLo.gain.value=+$('#vlow').value;eqMd.gain.value=+$('#vmid').value;eqHi.gain.value=+$('#vhigh').value;dsDepth.gain.value=-(+$('#vdess').value/100)*12}
  master.gain.value=panic?0:+P.ko.value;
  if(bkVol)bkVol.gain.value=+P.kbv.value;
@@ -329,6 +331,7 @@ const PRESETS={
  'Alien':{kin:1,kp:3,kpm:.8,kft:'Off',kf:8000,kd:.2,kr:.45,krf:120,kc:.2,kt:.42,ke:.3,kv:.25,krs:.5,ko:.9},
  'Underwater':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:600,kd:0,kr:0,kc:.55,kt:.5,ke:.2,kv:.3,krs:.6,ko:1},
  'Forest Echo':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:0,kcmp:.2,kr:0,kc:.12,kt:.42,ke:.38,kv:.5,krs:.9,ko:1},
+ 'Dream Waves':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:9000,kd:0,kcmp:.5,kr:0,kc:.45,kt:.4,ke:.28,kv:.45,krs:1,ko:1,hpF:110,md:-3,cr:.35},
  'Stadium':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.12,kt:.28,ke:.18,kv:.65,krs:1,ko:1},
  'Vocoder':{kin:1.3,kp:0,kpm:0,kft:'Off',kf:8000,kd:.1,kr:0,kvc:.85,kh:0,kat:0,kc:.05,kt:.3,ke:.05,kv:.1,krs:.3,ko:.95},
  'Harmonizer':{kin:1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kvc:0,kh:.65,kat:0,kc:.2,kt:.3,ke:0,kv:.25,krs:.45,ko:1},
@@ -338,6 +341,7 @@ function loadPreset(nm){
  const p=PRESETS[nm];if(!p)return;
  ids.forEach(id=>{if(id==='kft'||id==='khs'||id==='ksy'||id==='kbv')return;P[id].value=p[id]!==undefined?p[id]:DEF[id]});
  P.kft.value=p.kft||'Off';P.khs.value=p.khs||'Maj 3rd + 5th';
+ hpF=p.hpF||75;if(hp)hp.frequency.value=hpF;mdAmt=p.md||0;if(mdF)mdF.gain.value=mdAmt;crOv=p.cr||0;
  curPreset=nm;applyAll();
  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===nm));
  lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
@@ -355,7 +359,7 @@ function drawEq(){
  g.fillText('+12',2,10);g.fillText('-12',2,h-12);
  const n=80,fq=new Float32Array(n),mg=new Float32Array(n),ph=new Float32Array(n),tot=new Float32Array(n).fill(1);
  for(let i=0;i<n;i++)fq[i]=20*Math.pow(1000,i/(n-1));
- for(const node of[eqLo,eqMd,eqHi]){node.getFrequencyResponse(fq,mg,ph);for(let i=0;i<n;i++)tot[i]*=mg[i]}
+ for(const node of[mdF,eqLo,eqMd,eqHi]){node.getFrequencyResponse(fq,mg,ph);for(let i=0;i<n;i++)tot[i]*=mg[i]}
  g.strokeStyle='#ffd24a';g.lineWidth=2;g.beginPath();
  for(let i=0;i<n;i++){const db=20*Math.log10(tot[i]+1e-9),y=h/2-db*(h/2/15),x=i/(n-1)*w;i?g.lineTo(x,y):g.moveTo(x,y)}
  g.stroke();
