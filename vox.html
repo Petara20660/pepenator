@@ -34,6 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mixrow label{display:flex;flex-direction:column;gap:4px;font:700 9px var(--lbl);letter-spacing:1.2px;color:#cfc7a8}
 .mixrow input[type=range]{width:110px;accent-color:var(--y)}
 .mixrow b{font:700 10px 'Courier New',monospace;color:var(--y);min-height:12px}
+#eqc{display:block;width:100%;max-width:340px;background:#101408;border:2px solid #000;border-radius:6px;margin:8px 0 2px}
 .knob{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515 70%);border:2px solid #000;box-shadow:0 3px 5px #000b,inset 0 0 0 2px #ffffff14;cursor:ns-resize;touch-action:none;position:relative;transform:rotate(var(--a,-135deg))}
 .knob::after{content:'';position:absolute;left:50%;top:3px;width:3px;height:13px;margin-left:-1.5px;background:#fff;border-radius:2px}
 .knob:focus-visible{outline:2px solid #ffc400}
@@ -67,6 +68,13 @@ a{color:var(--y)}
  <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
 
  <div class="sec"><h3>LEVEL &amp; WAVEFORM</h3><canvas id="wave"></canvas><div class="wavrow"><span class="note" style="margin:0">Takes: <b>stereo</b></span><select id="kwd"><option>16-bit</option><option>24-bit</option></select><span class="note" style="margin:0">WAV</span></div></div>
+ <div class="sec"><h3>VOCAL MIXER</h3><canvas id="eqc" width="320" height="90"></canvas><div class="mixrow">
+  <label>VOL<input type="range" id="vmix" min="0" max="1.5" step="0.01" value="1"><b id="vmixv">1.00</b></label>
+  <label>LOW<input type="range" id="vlow" min="-12" max="12" step="0.5" value="0"><b id="vlowv">0 dB</b></label>
+  <label>MID<input type="range" id="vmid" min="-12" max="12" step="0.5" value="0"><b id="vmidv">0 dB</b></label>
+  <label>HIGH<input type="range" id="vhigh" min="-12" max="12" step="0.5" value="0"><b id="vhighv">0 dB</b></label>
+  <label>DE-ESS<input type="range" id="vdess" min="0" max="100" step="1" value="0"><b id="vdessv">0%</b></label>
+ </div><p class="note">LOW &asymp; 250 Hz &middot; MID &asymp; 1.2 kHz &middot; HIGH &asymp; 6 kHz. De-Esser softens harsh s/t sounds automatically.</p></div>
  <div class="sec"><h3>VOCAL EFFECTS</h3><div id="presets"></div></div>
   <div class="sec"><h3>EFFECT CONTROLS</h3><div class="knobs">
   <div class="kwrap" data-id="kin" data-v="1"><label>INPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
@@ -91,13 +99,6 @@ a{color:var(--y)}
   <div class="kwrap" data-id="kbv" data-v="1"><label>BACKING VOL</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
   <div class="kwrap" data-id="ko" data-v="1"><label>OUTPUT</label><div class="knob" tabindex="0"></div><span class="vv"></span></div>
  </div></div>
- <div class="sec"><h3>VOCAL MIXER</h3><div class="mixrow">
-  <label>VOL<input type="range" id="vmix" min="0" max="1.5" step="0.01" value="1"><b id="vmixv">1.00</b></label>
-  <label>LOW<input type="range" id="vlow" min="-12" max="12" step="0.5" value="0"><b id="vlowv">0 dB</b></label>
-  <label>MID<input type="range" id="vmid" min="-12" max="12" step="0.5" value="0"><b id="vmidv">0 dB</b></label>
-  <label>HIGH<input type="range" id="vhigh" min="-12" max="12" step="0.5" value="0"><b id="vhighv">0 dB</b></label>
-  <label>DE-ESS<input type="range" id="vdess" min="0" max="100" step="1" value="0"><b id="vdessv">0%</b></label>
- </div><p class="note">LOW &asymp; 250 Hz &middot; MID &asymp; 1.2 kHz &middot; HIGH &asymp; 6 kHz. De-Esser softens harsh s/t sounds automatically.</p></div>
  <p class="note">Part of the <a href="index.html">Pepenator</a> family — read the <a href="vox-manual.html">user guide</a> for setup, every knob and DAW tips. Everything runs locally; your voice never leaves the browser.</p>
 </div>
 <script>
@@ -277,7 +278,7 @@ function buildGraph(){
  master.connect(analyser);voxMon.connect(ctx.destination);bkMon.connect(ctx.destination);
  wavTap(master,RA);wavTap(vGain,RB);
  window._vox={dry,pmix,postC,gL,gR};
- applyAll();
+ applyAll();drawEq();
  meterLoop();
 }
 function setCurve(a){
@@ -343,6 +344,23 @@ function loadPreset(nm){
  lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
 }
 function lcd(t){$('#lcd').textContent=t}
+function drawEq(){
+ const c=$('#eqc');if(!eqLo||!c)return;
+ const g=c.getContext('2d'),w=c.width,h=c.height;
+ g.clearRect(0,0,w,h);
+ g.strokeStyle='#2e3a1c';g.lineWidth=1;
+ for(const f of[100,1000,10000]){const x=Math.log10(f/20)/3*w;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+ g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+ g.fillStyle='#6b7a4a';g.font='8px monospace';
+ g.fillText('100',Math.log10(100/20)/3*w+3,h-3);g.fillText('1k',Math.log10(1000/20)/3*w+3,h-3);g.fillText('10k',Math.log10(10000/20)/3*w+3,h-3);
+ g.fillText('+12',2,10);g.fillText('-12',2,h-12);
+ const n=80,fq=new Float32Array(n),mg=new Float32Array(n),ph=new Float32Array(n),tot=new Float32Array(n).fill(1);
+ for(let i=0;i<n;i++)fq[i]=20*Math.pow(1000,i/(n-1));
+ for(const node of[eqLo,eqMd,eqHi]){node.getFrequencyResponse(fq,mg,ph);for(let i=0;i<n;i++)tot[i]*=mg[i]}
+ g.strokeStyle='#ffd24a';g.lineWidth=2;g.beginPath();
+ for(let i=0;i<n;i++){const db=20*Math.log10(tot[i]+1e-9),y=h/2-db*(h/2/15),x=i/(n-1)*w;i?g.lineTo(x,y):g.moveTo(x,y)}
+ g.stroke();
+}
 Object.keys(PRESETS).forEach(nm=>{
  const b=document.createElement('button');b.textContent=nm;b.onclick=()=>loadPreset(nm);$('#presets').append(b);
 });
@@ -360,7 +378,7 @@ document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
 $('#kft').addEventListener('change',applyAll);
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
 $('#mon').onchange=()=>{applyAll();lcd($('#mon').checked?'MONITOR ON':'MONITOR OFF - BACKING STILL PLAYS')};
-['vmix','vlow','vmid','vhigh','vdess'].forEach(id=>{const el=$('#'+id),lab=$('#'+id+'v');el.oninput=()=>{const v=+el.value;lab.textContent=id==='vmix'?v.toFixed(2):(id==='vdess'?Math.round(v)+'%':(v>0?'+':'')+(v%1?v.toFixed(1):v)+' dB');applyAll()};});
+['vmix','vlow','vmid','vhigh','vdess'].forEach(id=>{const el=$('#'+id),lab=$('#'+id+'v');el.oninput=()=>{const v=+el.value;lab.textContent=id==='vmix'?v.toFixed(2):(id==='vdess'?Math.round(v)+'%':(v>0?'+':'')+(v%1?v.toFixed(1):v)+' dB');applyAll();drawEq()};});
 $('#bload').onclick=()=>$('#bfile').click();
 $('#bfile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
