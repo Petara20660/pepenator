@@ -829,6 +829,95 @@ try{Object.assign(KITS,{
  '909':{k:[158,42,.10,.75,.42],s:[218,.14,.72,.48,2100],h:[9600,.03,.32],t:[112,.26],c:[1380,.22],cr:[6800,1],metal:1},
  house:{k:[148,54,.06,.34,.60],s:[235,.12,.52,.40,2500],h:[9900,.028,.40],t:[138,.20],c:[1480,.18],cr:[7400,.85],real:1}})}catch(e){}
 render();
+/* ---------- real-sample engine: MIDI.js soundfonts + Tone.js drum samples ----------
+   Compose instruments and the basic/rock/disco kits play recorded multisamples.
+   If a download fails (offline), the original synth voices are used as fallback. */
+const SAMP={
+ 'Grand Piano':{f:'acoustic_grand_piano',atk:.003,rel:.35,loop:0,g:.9},
+ 'Rhodes Electric':{f:'electric_piano_1',atk:.004,rel:.45,loop:0,g:.9},
+ 'Hammond Organ':{f:'drawbar_organ',atk:.01,rel:.12,loop:1,g:.75},
+ 'Strings Section':{f:'string_ensemble_1',atk:.5,rel:1.4,loop:1,g:.8},
+ 'Orchestral Brass':{f:'brass_section',atk:.09,rel:.5,loop:1,g:.8}};
+const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh/MusyngKite/';
+const DURL='https://tonejs.github.io/audio/drum-samples/';
+const SNAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const nName=m=>SNAMES[m%12]+(Math.floor(m/12)-1);
+const mVal=n=>{const m=/^([A-G]#?)(-?\d+)$/.exec(n);return m?SNAMES.indexOf(m[1])+12*(+m[2]+1):60};
+const hint=t=>{$('#hint').textContent=t};
+const fonts={};
+const CORE=[];for(let m=36;m<=96;m+=2)CORE.push(nName(m));
+function font(nm,cb){let f=fonts[nm];
+ if(f&&f.ready){cb&&cb(true);return}
+ if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null,cbs:cb?[cb]:[]};
+  const sc=document.createElement('script');sc.src=SFN+nm+'-mp3.js';
+  sc.onload=()=>{f.js=MIDI.Soundfont[nm];hint('Decoding samples: '+nm.replace(/_/g,' ')+' ...');
+   const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
+   const dec=async(list,fin)=>{for(const k of list){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}
+    if(fin){f.ready=1;hint('Samples ready: '+nm.replace(/_/g,' '));f.cbs.forEach(c=>c(true));f.cbs=[]}else dec(rest,1)};
+   dec(pri,0).catch(()=>{});};
+  sc.onerror=()=>{f.err=1;hint('Sample download failed - synth voice used');f.cbs.forEach(c=>c(false));f.cbs=[]};
+  document.head.append(sc);}
+ else if(cb)f.cbs.push(cb);}
+function sbuf(f,nm,cb){if(f.bufs[nm])return cb(f.bufs[nm]);if(!f.js||!f.js[nm])return cb(null);
+ fetch(f.js[nm]).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[nm]=b;cb(b)}).catch(()=>cb(null))}
+/* ---- melodic sample voices (override mk/rel while a sampled preset is active) ---- */
+const oMk=mk,oRel=rel,oDrum=drum,oPick=pick;let myVoices=[];
+function sMk(inst,note,vel,t,acc){
+ const f=fonts[inst.f];let best=null,bd=1e9;
+ if(f&&f.bufs)for(const k in f.bufs){const d=Math.abs(mVal(k)-note);if(d<bd){bd=d;best=f.bufs[k]}}
+ if(!best){if(f&&f.js)sbuf(f,nName(note),()=>{});return oMk(note,vel,t,acc)}
+ if(S.mode=='Mono')myVoices.slice().forEach(v=>{if(!v.rel)sRel(v,t,.04)});
+ const act=myVoices.filter(v=>!v.rel);if(act.length>=16)sRel(act[0],t,.04);
+ const src=ctx.createBufferSource();src.buffer=best;src.loop=!!inst.loop;
+ const rate=Math.pow(2,bd/12);src.playbackRate.value=rate;
+ const g=ctx.createGain(),pk=(.25+.75*vel)*inst.g*(acc?1.4:1);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+Math.max(inst.atk,.002));
+ src.connect(g);g.connect(bus);src.start(t);
+ if(!inst.loop)src.stop(t+best.duration/rate+.1);
+ const v={smp:1,src,g,rel:0,t0:t,pk,relT:inst.rel};myVoices.push(v);
+ src.onended=()=>{myVoices=myVoices.filter(x=>x!=v);try{g.disconnect()}catch(e){}};
+ return v}
+function sRel(v,t,rt){if(v.rel)return;v.rel=1;t=Math.max(t,ctx.currentTime);const r=rt??v.relT;
+ v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.pk,t);v.g.gain.setTargetAtTime(0,t,r/3+.004);
+ v.src.stop(t+r*1.5+.15)}
+/* ---- drum sample kits: basic/rock -> acoustic-kit, disco -> LINN ---- */
+const DKIT={basic:'acoustic-kit',rock:'acoustic-kit',disco:'LINN'};
+const dFonts={};
+function dkit(nm,cb){let f=dFonts[nm];
+ if(f){if(f.ready)cb&&cb(true);else if(cb)f.cbs.push(cb);return}
+ f=dFonts[nm]={ready:0,bufs:{},cbs:cb?[cb]:[]};
+ const files=['kick','snare','hihat','tom1','tom2','tom3'];let n=0,done=false;
+ const fin=ok=>{if(done)return;done=true;if(ok){f.ready=1}f.cbs.forEach(c=>c(ok));f.cbs=[]};
+ files.forEach(fn=>{fetch(DURL+nm+'/'+fn+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+  .then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[fn]=b;if(++n==files.length)fin(1)}).catch(()=>{if(++n==files.length)fin(0)})});}
+function dMk(kit,note,vel,t){
+ const f=dFonts[kit];if(!f||!f.ready)return oDrum(note,vel,t);
+ const sl=((note-36)%24+24)%24,[ty,vr]=DM[sl],v=Math.max(.2,vel)*.8;
+ let buf=null,rate=1,g=1,dec=0;
+ if(ty=='kick'){buf=f.bufs.kick;rate=kit=='rock'?.92:1;g=.95}
+ else if(ty=='snare'){buf=f.bufs.snare;g=vr==1?.5:(vr==2?.35:.85);rate=1+(vr||0)*.02}
+ else if(ty=='hat'){buf=f.bufs.hihat;const open=vr==1||vr==5;g=open?.5:.3;rate=vr==4?1.06:1;dec=open?.5:.07}
+ else if(ty=='tom'){buf=f.bufs[['tom1','tom2','tom3'][Math.min(2,vr||0)]];g=.7}
+ else return oDrum(note,vel,t);
+ if(!buf)return oDrum(note,vel,t);
+ const src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=rate*(kit=='disco'?1.03:1);
+ const gg=ctx.createGain();gg.gain.value=g*v;
+ src.connect(gg);gg.connect(bus);src.start(t);
+ if(dec){gg.gain.setTargetAtTime(0,t+dec*.4,dec/3);src.stop(t+dec*1.8+.1)}
+ else src.stop(t+buf.duration/rate+.05);
+ return {smp:1,src,g:gg,rel:1,pk:g*v,relT:.05,t0:t}}
+/* ---- hooks ---- */
+mk=function(note,vel,t,acc){const inst=SAMP[cur.slice(1)];
+ if(inst&&ctx)return sMk(inst,note,vel,t,acc);return oMk(note,vel,t,acc)};
+rel=function(v,t,rt){if(v&&v.smp)return sRel(v,t,rt);return oRel(v,t,rt)};
+drum=function(note,vel,t){const kit=DKIT[S.kit];
+ if(kit&&ctx){if(!dFonts[kit])dkit(kit);return dMk(kit,note,vel,t)}return oDrum(note,vel,t)};
+pick=function(v){myVoices.forEach(x=>{if(ctx&&!x.rel)sRel(x,ctx.currentTime,.06)});
+ const r=oPick(v);
+ if(ctx){const inst=SAMP[cur.slice(1)];if(inst)font(inst.f);
+  if(DKIT[S.kit]&&!dFonts[DKIT[S.kit]])dkit(DKIT[S.kit])}
+ return r};
+/* ---------- end sampler ---------- */
 /* ---------- master insert: filter + sidechain pumper ---------- */
 let mF=null,pump=null,ready=false,depth=0,pOn=true,rateM=1,pumpNext=0;
 const hookIv=setInterval(function hook(){
