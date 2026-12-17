@@ -326,6 +326,11 @@
         <span class="kval" id="grooveVal">50</span>
         <label>Groove</label>
       </div>
+      <div class="kwrap">
+        <div class="knob" id="swingKnob"><div class="knd"></div></div>
+        <span class="kval" id="swingVal">50</span>
+        <label>Swing</label>
+      </div>
       <label class="ctl"><span class="sw"><input id="drumsOn" type="checkbox" checked><i></i></span>Drums</label>
       <label class="ctl"><span class="sw"><input id="bassOn" type="checkbox" checked><i></i></span>Bass</label>
     </div>
@@ -601,6 +606,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     react: 0.6,
     fillAmt: 0.7,
     grooveAmt: 0.5,
+    swing: 50,
     style: "rock",
     kit: "studio",
     cym: "hat",
@@ -640,7 +646,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   var monList = [];
   var busYou = null, busDrums = null, busBass = null, busBack = null;
   var recTap = null, recChunks = [];
-  var volCtl = null, reactCtl = null, fillCtl = null, grooveCtl = null;
+  var volCtl = null, reactCtl = null, fillCtl = null, grooveCtl = null, swingCtl = null;
 
   var el = {
     startBtn: document.getElementById("startBtn"),
@@ -671,9 +677,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     reactKnob: document.getElementById("reactKnob"),
     fillKnob: document.getElementById("fillKnob"),
     grooveKnob: document.getElementById("grooveKnob"),
+    swingKnob: document.getElementById("swingKnob"),
     reactVal: document.getElementById("reactVal"),
     fillVal: document.getElementById("fillVal"),
     grooveVal: document.getElementById("grooveVal"),
+    swingVal: document.getElementById("swingVal"),
     pwrLed: document.getElementById("pwrLed"),
     stepLights: document.getElementById("stepLights"),
     backFile: document.getElementById("backFile"),
@@ -1902,7 +1910,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var tier = energyTier(level);
     var velMul = ENER_VEL[tier];
     var humanize = function () { return (Math.random() - 0.5) * 0.012; };
-    var swing = st.sw ? stepDur * st.sw : 0;
+    var baseSw = st.sw || 0;
+    if (state.swing < 50) baseSw *= state.swing / 50;
+    else if (baseSw) baseSw *= state.swing / 50;
+    else baseSw = 0.33 * (state.swing - 50) / 50;
+    var swing = baseSw ? stepDur * Math.min(baseSw, 0.45) : 0;
     var tt = t + ((pos % 4 === 2) ? swing : 0);
 
     if (state.metro && pos % 4 === 0) playClick(t, pos === 0);
@@ -2280,6 +2292,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   grooveCtl = makeKnob(el.grooveKnob, el.grooveVal, 0, 100, 50, function (v) {
     state.grooveAmt = v / 100;
   }, function () { return knobDown("groove"); });
+  swingCtl = makeKnob(el.swingKnob, el.swingVal, 0, 100, 50, function (v) {
+    state.swing = v;
+  }, function () { return knobDown("swing"); });
 
   el.backFile.addEventListener("change", function () {
     var file = el.backFile.files && el.backFile.files[0];
@@ -2463,6 +2478,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
         else if (key === "react" && reactCtl) reactCtl.set(v);
         else if (key === "fill" && fillCtl) fillCtl.set(v);
         else if (key === "groove" && grooveCtl) grooveCtl.set(v);
+        else if (key === "swing" && swingCtl) swingCtl.set(v);
       }
     });
   }
@@ -2555,7 +2571,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return {
       vol: el.volVal.textContent, react: el.reactVal.textContent,
       inlat: state.inLatency,
-      fill: el.fillVal.textContent, groove: el.grooveVal.textContent,
+      fill: el.fillVal.textContent, groove: el.grooveVal.textContent, swing: el.swingVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
       style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, comp: state.compInstrument, sound: el.soundSel.value,
@@ -2574,6 +2590,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       el.inLatVal.textContent = state.inLatency + " ms";
     }
     if (p.groove !== undefined && grooveCtl) grooveCtl.set(parseFloat(p.groove));
+    if (p.swing !== undefined && swingCtl) swingCtl.set(parseFloat(p.swing));
     el.monitorOn.checked = !!p.monitor; state.monitor = !!p.monitor;
     el.drumsOn.checked = !!p.drums; state.drumsOn = !!p.drums;
     el.bassOn.checked = !!p.bass; state.bassOn = !!p.bass;
@@ -2772,6 +2789,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     jamBtn: ["Accompaniment", "Turns the band on or off. With Count-in on, the band waits one bar of clicks before it starts following you."],
     volKnob: ["Volume", "Overall volume of everything you hear: your instrument, the band and any backing track."],
     reactKnob: ["Reactiveness", "How quickly the band follows your dynamics. Low is calm and steady, high reacts to every hit."],
+    swingKnob: ["Swing", "How much the band swings its 16th notes. 50 is the genre's own feel (jazz and shuffle swing by default, rock plays straight); turn down toward 0 to straighten the groove or up toward 100 to push it toward a hard triplet swing. Affects the drums, bass and chords together."],
     fillKnob: ["Fills", "How often the drummer throws in fills at the end of a 4-bar phrase: 0 = straight ahead with no fills, 100 = a fill on almost every phrase ending."],
     grooveKnob: ["Groove", "How much the bass improvises: low keeps a steady, repeating root groove; high adds more groove changes, ghost notes, octave pops and chromatic approach notes that react to your playing."],
     monitorOn: ["Play my notes", "Lets you hear your own playing through the selected instrument sound. Untick it if your keyboard or instrument already makes its own sound."],
