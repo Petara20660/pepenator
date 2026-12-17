@@ -304,6 +304,18 @@
           <option value="eight">808 Bass</option>
         </select>
       </label>
+      <label class="ctl">Comp
+        <select id="compSel">
+          <option value="auto" selected>Auto</option>
+          <option value="off">Off</option>
+          <option value="epiano">E-Piano</option>
+          <option value="piano">Piano</option>
+          <option value="nylon">Nylon Guitar</option>
+          <option value="organ">Organ</option>
+          <option value="strings">Strings</option>
+          <option value="brass">Brass</option>
+        </select>
+      </label>
       <div class="kwrap">
         <div class="knob" id="fillKnob"><div class="knd"></div></div>
         <span class="kval" id="fillVal">70</span>
@@ -593,6 +605,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     kit: "studio",
     cym: "hat",
     bassSound: "finger",
+    compInstrument: "auto",
     drumsOn: true,
     bassOn: true,
     step: 0,
@@ -643,6 +656,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     kitSel: document.getElementById("kitSel"),
     cymSel: document.getElementById("cymSel"),
     bassSel: document.getElementById("bassSel"),
+    compSel: document.getElementById("compSel"),
     soundSel: document.getElementById("soundSel"),
     midiSel: document.getElementById("midiSel"),
     midiStatus: document.getElementById("midiStatus"),
@@ -814,7 +828,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     }
   }
 
-  function sampleVoice(skey, pitch, vel, t) {
+  function sampleVoice(skey, pitch, vel, t, dest) {
     var layers = SAMPBUF[skey];
     if (!layers) return null;
     var layer = null;
@@ -837,7 +851,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(0.65 * vel, t + 0.004);
     src.connect(g);
-    wireOut(g, 0.15);
+    wireOut(g, 0.15, dest);
     src.start(t);
     return {
       release: function (rt) {
@@ -1112,10 +1126,10 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return true;
   }
 
-  function pianoVoice(p, f, vel, t) {
+  function pianoVoice(p, f, vel, t, dest) {
     var out = ctx.createGain();
     out.gain.value = 0.8 * (p.g || 1);
-    wireOut(out, p.wet || 0.12);
+    wireOut(out, p.wet || 0.12, dest);
     var lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
     lp.frequency.value = clamp(f * 8 + vel * 5000 + p.b * 3000, 500, 12000);
@@ -1148,13 +1162,13 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return { release: function (rt) { out.gain.setTargetAtTime(0.0001, rt, 0.09); } };
   }
 
-  function fmVoice(p, f, vel, t) {
+  function fmVoice(p, f, vel, t, dest) {
     var out = ctx.createGain();
     var peak = 0.55 * (p.g || 1);
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(peak, t + 0.004);
     out.gain.setTargetAtTime(peak * 0.3, t + 0.01, p.dur ? p.dur / 3 : 1.2);
-    wireOut(out, p.wet || 0.2);
+    wireOut(out, p.wet || 0.2, dest);
 
     var car = ctx.createOscillator();
     car.type = "sine";
@@ -1196,11 +1210,11 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return { release: function (rt) { out.gain.cancelScheduledValues(rt); out.gain.setTargetAtTime(0.0001, rt, 0.07); } };
   }
 
-  function ksVoice(p, f, vel, t) {
+  function ksVoice(p, f, vel, t, dest) {
     var freqs = p.duo ? [f, f * 1.004] : [f];
     var out = ctx.createGain();
     out.gain.value = 0.6 * (p.g || 1) * (p.duo ? 0.6 : 1);
-    wireOut(out, p.wet || 0.15);
+    wireOut(out, p.wet || 0.15, dest);
     var last = null;
     for (var k = 0; k < freqs.length; k++) {
       var ff = freqs[k];
@@ -1235,13 +1249,13 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return { release: function (rt) { out.gain.setTargetAtTime(0.0001, rt, 0.04); if (last) { try { last.stop(rt + 0.2); } catch (e) {} } } };
   }
 
-  function subVoice(p, f, vel, t) {
+  function subVoice(p, f, vel, t, dest) {
     var out = ctx.createGain();
     var peak = 0.4 * vel * (p.g || 1);
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(peak, t + (p.a || 0.01));
     out.gain.setTargetAtTime(peak * (p.s !== undefined ? p.s : 0.7), t + (p.a || 0.01) + 0.02, p.d || 0.25);
-    wireOut(out, p.wet || 0.15);
+    wireOut(out, p.wet || 0.15, dest);
 
     var cut = clamp(p.cut * (0.5 + f / 440), 200, 11000);
     var lp = ctx.createBiquadFilter();
@@ -1311,7 +1325,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       ws.curve = driveCurve(p.drive);
       out.disconnect();
       out.connect(ws);
-      wireOut(ws, p.wet || 0.15);
+      wireOut(ws, p.wet || 0.15, dest);
     }
     return {
       release: function (rt) {
@@ -1324,12 +1338,12 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     };
   }
 
-  function organVoice(p, f, vel, t) {
+  function organVoice(p, f, vel, t, dest) {
     var out = ctx.createGain();
     var peak = 0.35 * (p.g || 1);
     out.gain.setValueAtTime(0.0001, t);
     out.gain.linearRampToValueAtTime(peak, t + (p.a || 0.006));
-    wireOut(out, p.wet || 0.15);
+    wireOut(out, p.wet || 0.15, dest);
     var harms = [1, 2, 3, 4, 6, 8];
     var stops = [];
     for (var i = 0; i < harms.length; i++) {
@@ -1375,12 +1389,12 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     };
   }
 
-  function makeVoice(snd, f, vel, t) {
-    if (snd.t === "pi") return pianoVoice(snd.p, f, vel, t);
-    if (snd.t === "fm") return fmVoice(snd.p, f, vel, t);
-    if (snd.t === "ks") return ksVoice(snd.p, f, vel, t);
-    if (snd.t === "org") return organVoice(snd.p, f, vel, t);
-    return subVoice(snd.p, f, vel, t);
+  function makeVoice(snd, f, vel, t, dest) {
+    if (snd.t === "pi") return pianoVoice(snd.p, f, vel, t, dest);
+    if (snd.t === "fm") return fmVoice(snd.p, f, vel, t, dest);
+    if (snd.t === "ks") return ksVoice(snd.p, f, vel, t, dest);
+    if (snd.t === "org") return organVoice(snd.p, f, vel, t, dest);
+    return subVoice(snd.p, f, vel, t, dest);
   }
 
   function startMonitorVoice(pitch, vel) {
@@ -1779,6 +1793,105 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     playBass(tt + humanize(), note, clamp(vel, 0.05, 1), stepDur * ev[2] * (ghost ? 0.5 : 1));
   }
 
+  // ---------- Chord comping (Back channel) ----------
+  var COMP_SOUNDS = {
+    epiano: { smp: "epiano", sndName: "Electric Piano" },
+    piano: { smp: "piano", sndName: "Concert Piano" },
+    nylon: { smp: "nylon", sndName: "Nylon Guitar" },
+    organ: { sndName: "Drawbar Organ" },
+    strings: { sndName: "String Ensemble" },
+    brass: { sndName: "Brass Section" }
+  };
+  var COMP_AUTO = {
+    jazz: "piano", blues: "piano", shuffle: "piano", waltz: "piano",
+    funk: "epiano", disco: "epiano", pop: "epiano", hiphop: "epiano",
+    rock: "organ", reggae: "organ",
+    latin: "nylon", bossa: "nylon", country: "nylon",
+    ballad: "strings", dance: "strings", metal: "strings"
+  };
+  var COMPPROG = {
+    jazz: [2, 5, 1, 1], blues: [1, 4, 1, 1], shuffle: [1, 1, 4, 4], waltz: [1, 4, 1, 5],
+    funk: [1, 1, 1, 4], disco: [1, 4, 5, 4], pop: [1, 5, 6, 4], hiphop: [1, 1, 4, 5],
+    rock: [1, 5, 6, 4], reggae: [1, 1, 4, 4],
+    latin: [1, 4, 1, 4], bossa: [1, 2, 5, 1], country: [1, 4, 1, 5],
+    ballad: [1, 5, 6, 4], dance: [6, 4, 1, 5], metal: [1, 1, 1, 1]
+  };
+  function CH(d, v) { return [d, v]; }
+  var COMPPAT = {
+    rock:    [CH(8, 1), 0, 0, 0,  0, 0, 0, 0,  CH(8, 0.9), 0, 0, 0,  0, 0, 0, 0],
+    funk:    [CH(1, 1), 0, 0, 0,  0, 0, 0, CH(0.5, 0.85),  CH(1, 0.9), 0, 0, CH(1.5, 0.8),  0, 0, 0, 0],
+    pop:     [CH(4, 1), 0, 0, 0,  0, 0, 0, 0,  CH(4, 0.9), 0, 0, 0,  0, 0, CH(2, 0.7), 0],
+    disco:   [CH(2, 1), 0, 0, 0,  CH(2, 0.85), 0, 0, 0,  CH(2, 0.9), 0, 0, 0,  CH(2, 0.85), 0, 0, 0],
+    dance:   [CH(16, 0.8), 0, 0, 0,  0, 0, 0, 0,  0, 0, 0, 0,  0, 0, 0, 0],
+    hiphop:  [CH(6, 0.9), 0, 0, 0,  0, 0, 0, 0,  0, 0, CH(5, 0.7), 0,  0, 0, 0, 0],
+    reggae:  [0, 0, 0, 0,  CH(1, 1), 0, 0, 0,  0, 0, 0, 0,  CH(1, 0.95), 0, 0, 0],
+    jazz:    [CH(3, 0.9), 0, 0, 0,  0, 0, CH(2, 0.8), 0,  0, 0, CH(3, 0.85), 0,  0, 0, 0, 0],
+    blues:   [CH(2, 0.95), 0, 0, 0,  CH(2, 0.85), 0, 0, 0,  CH(2, 0.9), 0, 0, 0,  CH(2, 0.85), 0, 0, 0],
+    shuffle: [CH(1.5, 0.95), 0, 0, 0,  CH(1.5, 0.85), 0, 0, 0,  CH(1.5, 0.9), 0, 0, 0,  CH(1.5, 0.85), 0, 0, 0],
+    country: [CH(3, 0.9), 0, 0, 0,  0, 0, 0, 0,  CH(3, 0.85), 0, 0, 0,  0, 0, 0, 0],
+    latin:   [CH(2, 0.95), 0, 0, 0,  0, 0, CH(1.5, 0.8), 0,  0, 0, CH(2, 0.9), 0,  0, 0, CH(1.5, 0.8), 0],
+    bossa:   [CH(2, 0.9), 0, 0, CH(2, 0.8),  CH(2, 0.9), 0, 0, CH(2, 0.8),  CH(2, 0.9), 0, 0, CH(2, 0.8),  CH(2, 0.9), 0, CH(2, 0.75), 0],
+    ballad:  [CH(8, 0.85), 0, 0, 0,  0, 0, 0, 0,  CH(8, 0.85), 0, 0, 0,  0, 0, 0, 0],
+    metal:   [CH(16, 0.45), 0, 0, 0,  0, 0, 0, 0,  0, 0, 0, 0,  0, 0, 0, 0],
+    waltz:   [CH(3, 0.9), 0, 0, 0,  CH(3, 0.85), 0, 0, 0,  CH(3, 0.85), 0, 0, 0]
+  };
+
+  function compVoicing(rootPc, degree, minor, jazzy, style) {
+    var scale = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+    var d = (degree - 1) % 7;
+    function iv(st) { return (scale[(d + st) % 7] - scale[d] + 12) % 12; }
+    var r = 52 + ((rootPc + scale[d]) % 12);
+    if (r > 61) r -= 12;
+    if (style === "metal") return [r, r + 7, r + 12];
+    if (jazzy) return [r + iv(1), r + iv(3), r + iv(5), r + 14];
+    return [r, r + iv(1), r + iv(3), r + iv(5)];
+  }
+
+  function playCompVoice(key, midi, vel, t, dur) {
+    var def = COMP_SOUNDS[key];
+    if (!def) return;
+    var v = def.smp ? sampleVoice(def.smp, midi, clamp(vel, 0.05, 1), t, busBack) : null;
+    if (!v) {
+      var snd = null;
+      for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].n === def.sndName) { snd = SOUNDS[i]; break; }
+      if (!snd) return;
+      v = makeVoice(snd, midiToFreq(midi), clamp(vel, 0.05, 1), t, busBack);
+    }
+    if (v && v.release) v.release(t + Math.max(0.08, dur));
+  }
+
+  function scheduleComp(pos, step, t, tt, stepDur, len, level, humanize, velMul, bars) {
+    var inst = state.compInstrument === "auto" ? COMP_AUTO[state.style] : state.compInstrument;
+    if (!inst) return;
+    var pat = COMPPAT[state.style];
+    var prog = COMPPROG[state.style];
+    if (!pat || !prog) return;
+    var hit = pat[pos % pat.length];
+    if (!hit) {
+      if (state.style === "jazz" && pos === 14 && barRand(bars, 9) < 0.45) hit = CH(2, 0.7);
+      else return;
+    }
+    var jazzy = state.style === "jazz" || state.style === "blues" ||
+                state.style === "shuffle" || state.style === "bossa";
+    var rootPc = currentBassRoot();
+    var degree = prog[Math.floor(step / len) % prog.length];
+    var notes = compVoicing(rootPc, degree, state.keyMinor, jazzy, state.style);
+    var vel = clamp((0.3 + level * 0.35) * hit[1] * velMul, 0.08, 0.85);
+    var durSec = hit[0] * stepDur * 0.92;
+    var t0 = tt + humanize();
+    for (var i = 0; i < notes.length; i++) {
+      playCompVoice(inst, notes[i], clamp(vel * (i === 0 ? 1 : 0.88), 0.05, 1),
+                    t0 + i * 0.006, durSec);
+    }
+    if ((state.style === "funk" || state.style === "disco") &&
+        pos === 12 && barRand(bars, 21) < 0.55) {
+      for (var b2 = 0; b2 < 3; b2++) {
+        playCompVoice("brass", notes[b2] + 12, clamp(vel * 0.75, 0.05, 1),
+                      tt + humanize() + b2 * 0.004, stepDur * 1.1);
+      }
+    }
+  }
+
   function scheduleStep(step, t, stepDur) {
     var st = STYLES[state.style];
     var pat = st.p;
@@ -1835,6 +1948,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
     if (state.bassOn && !fillZone && level > 0.25) {
       scheduleBass(pos, step, t, tt, stepDur, len, level, humanize);
+    }
+    if (state.compInstrument !== "off" && !fillZone && level > 0.2 && !dyn.quietMode) {
+      scheduleComp(pos, step, t, tt, stepDur, len, level, humanize, velMul, bars);
     }
   }
 
@@ -2136,6 +2252,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   });
   el.bassSel.addEventListener("change", function () {
     state.bassSound = el.bassSel.value;
+  });
+  el.compSel.addEventListener("change", function () {
+    state.compInstrument = el.compSel.value;
   });
   el.midiSel.addEventListener("change", function () {
     bindInput(el.midiSel.value);
@@ -2439,7 +2558,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       fill: el.fillVal.textContent, groove: el.grooveVal.textContent,
       monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
-      style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, sound: el.soundSel.value,
+      style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, comp: state.compInstrument, sound: el.soundSel.value,
       mix: state.mix,
       sections: state.sections, section: state.section,
       keyRoot: el.keyRootSel.value, keyMode: el.keyModeSel.value
@@ -2469,6 +2588,10 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     if (KITS[p.kit]) { state.kit = p.kit; el.kitSel.value = p.kit; }
     if (p.cym === "ride" || p.cym === "hat") { state.cym = p.cym; el.cymSel.value = p.cym; }
     if (BASSES[p.bass]) { state.bassSound = p.bass; el.bassSel.value = p.bass; }
+    if (p.comp !== undefined && (p.comp === "auto" || p.comp === "off" || COMP_SOUNDS[p.comp])) {
+      state.compInstrument = p.comp;
+      el.compSel.value = p.comp;
+    }
     if (p.sound !== undefined) {
       var sndIdx = -1;
       for (var si = 0; si < SOUNDS.length; si++) if (SOUNDS[si].n === p.sound) { sndIdx = si; break; }
@@ -2658,6 +2781,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     kitSel: ["Drum kit", "The drum set behind you: Studio plays real recorded drum samples (MuldjordKit by Lars Muldjord, CC BY 4.0, via DrumGizmo.org/FreePats); Acoustic, Rock, Jazz brushes, 808, 909, Techno and Lo-Fi are synthesized."],
     cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the louder, longer ride cymbal. Does not change the synthesized kits."],
     bassSel: ["Bass sound", "The sound of the backing bass: finger-style electric, pick and slap play real recorded bass samples; upright, sub, analog synth and 808 are synthesized."],
+    compSel: ["Comp", "The chord instrument behind you. Auto picks the right comping instrument for the genre (piano for jazz, E-piano for funk, nylon guitar for Latin, organ for rock, strings for ballads), or lock one yourself. Off silences the chord channel."],
     soundSel: ["Sound", "The instrument you hear yourself through. Concert Piano, Electric Piano, Nylon Guitar, Acoustic Bass, Violin, Cello, Trumpet, Saxophone, Flute and Vibraphone use real recorded instrument samples (FluidR3_GM soundfont, (c) Frank Wen, MIT licence); the rest are synthesized."],
     keyRootSel: ["Key", "Manual key for the band. Auto (empty) follows your playing or the backing track. Pick a root and major/minor to lock the bass into the song's tonality."],
     keyModeSel: ["Key mode", "Major or minor tonality for the manual key."],
