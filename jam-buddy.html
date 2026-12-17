@@ -902,7 +902,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   }
 
   var KITBUF = {};
-  function playKitPiece(name, t, vel, gain) {
+  function playKitPiece(name, t, vel, gain, fx) {
     if (!kit().smp) return false;
     var pieces = KITBUF[name];
     if (!pieces || !pieces.length) return false;
@@ -912,7 +912,15 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     src.buffer = layer.buf;
     var g = ctx.createGain();
     g.gain.value = (gain || 1) * (0.45 + 0.55 * vel);
-    src.connect(g).connect(busDrums);
+    var head = src;
+    if (fx && fx.hp) {
+      var hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = fx.hp;
+      src.connect(hp);
+      head = hp;
+    }
+    head.connect(g).connect(busDrums);
     src.start(t);
     return true;
   }
@@ -993,7 +1001,8 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var h = kit().hat;
     if (kit().smp) {
       var piece = open ? "hatOpen" : (state.cym === "ride" ? "ride" : "hat");
-      playKitPiece(piece, t, vel, open ? 0.9 : (state.cym === "ride" ? 0.55 : 0.75));
+      playKitPiece(piece, t, vel, open ? 0.9 : (state.cym === "ride" ? 0.38 : 0.75),
+                   state.cym === "ride" && !open ? { hp: 3500 } : null);
       return;
     }
     if (!h || !h.f) return;
@@ -2809,7 +2818,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     bassOn: ["Bass", "Turns the bass accompaniment on or off."],
     styleSel: ["Genre", "The style the band plays: each genre has its own drum pattern, bass feel and swing."],
     kitSel: ["Drum kit", "The drum set behind you: Studio plays real recorded drum samples (MuldjordKit by Lars Muldjord, CC BY 4.0, via DrumGizmo.org/FreePats); Acoustic, Rock, Jazz brushes, 808, 909, Techno and Lo-Fi are synthesized."],
-    cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the louder, longer ride cymbal. Does not change the synthesized kits."],
+    cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the thinner, lighter ride cymbal. Does not change the synthesized kits."],
     bassSel: ["Bass sound", "The sound of the backing bass: finger-style electric, pick and slap play real recorded bass samples; upright, sub, analog synth and 808 are synthesized."],
     compSel: ["Comp", "The chord instrument behind you. Auto picks the genre's own comping instrument (piano for jazz and pop, Clavinet for funk, E-Piano with brass stabs for disco, Wurli for hip-hop, nylon guitar for Latin styles, organ for rock, vibraphone for ballads, strings for dance), or lock one yourself. Off silences the chord channel."],
     soundSel: ["Sound", "The instrument you hear yourself through. Concert Piano, Electric Piano, Nylon Guitar, Acoustic Bass, Violin, Cello, Trumpet, Saxophone, Flute and Vibraphone use real recorded instrument samples (FluidR3_GM soundfont, (c) Frank Wen, MIT licence); the rest are synthesized."],
