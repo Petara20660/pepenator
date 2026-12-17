@@ -840,31 +840,42 @@ const SAMP={
  'Orchestral Brass':{f:'brass_section',atk:.09,rel:.5,loop:1,g:.8}};
 const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh/MusyngKite/';
 const DURL='https://tonejs.github.io/audio/drum-samples/';
-const SNAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const nName=m=>SNAMES[m%12]+(Math.floor(m/12)-1);
-const mVal=n=>{const m=/^([A-G]#?)(-?\d+)$/.exec(n);return m?SNAMES.indexOf(m[1])+12*(+m[2]+1):60};
+const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLATM={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
+const SVAL={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const nName=m=>SHARP[m%12]+(Math.floor(m/12)-1);
+const nFlat=m=>{const sp=SHARP[m%12];return (FLATM[sp]||sp)+(Math.floor(m/12)-1)};
+const mVal=n=>{const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=null?SVAL[m[1]]+12*(+m[2]+1):null};
 const hint=t=>{$('#hint').textContent=t};
 const fonts={};
-const CORE=[];for(let m=36;m<=96;m+=2)CORE.push(nName(m));
+const CORE=[];for(let m=36;m<=96;m+=2){CORE.push(nName(m));CORE.push(nFlat(m))}
 function font(nm,cb){let f=fonts[nm];
  if(f&&f.ready){cb&&cb(true);return}
- if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null,cbs:cb?[cb]:[]};
+ if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null,try:0,cbs:cb?[cb]:[]};
   const sc=document.createElement('script');sc.src=SFN+nm+'-mp3.js';
-  sc.onload=()=>{f.js=MIDI.Soundfont[nm];hint('Decoding samples: '+nm.replace(/_/g,' ')+' ...');
-   const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
-   const dec=async(list,fin)=>{for(const k of list){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}
-    if(fin){f.ready=1;hint('Samples ready: '+nm.replace(/_/g,' '));f.cbs.forEach(c=>c(true));f.cbs=[]}else dec(rest,1)};
-   dec(pri,0).catch(()=>{});};
+  sc.onload=()=>{f.js=MIDI.Soundfont[nm];decFont(nm)};
   sc.onerror=()=>{f.err=1;hint('Sample download failed - synth voice used');f.cbs.forEach(c=>c(false));f.cbs=[]};
   document.head.append(sc);}
- else if(cb)f.cbs.push(cb);}
-function sbuf(f,nm,cb){if(f.bufs[nm])return cb(f.bufs[nm]);if(!f.js||!f.js[nm])return cb(null);
+ else if(cb)f.cbs.push(cb);
+ decFont(nm)}
+function decFont(nm){const f=fonts[nm];
+ if(!f||!f.js||f.ready||f.try||f.err||!window.ctx||!ctx)return;
+ f.try=1;hint('Decoding samples: '+nm.replace(/_/g,' ')+' ...');
+ const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
+ const dec=async(list,fin)=>{for(const k of list){if(!f.bufs[k]){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}}
+  if(fin){f.ready=1;f.try=0;hint('Samples ready: '+nm.replace(/_/g,' '));f.cbs.forEach(c=>c(true));f.cbs=[]}else dec(rest,1)};
+ dec(pri,0).catch(()=>{f.try=0});}
+/* decode sample fonts that were queued before the audio context existed */
+const waitIv=setInterval(function(){if(!window.ctx||!ctx)return;clearInterval(waitIv);
+ for(const nm in fonts)decFont(nm);for(const nm in dFonts)dkit(nm)},400);
+function sbuf(f,nm,cb){if(f.bufs[nm])return cb(f.bufs[nm]);if(!f.js)return cb(null);
+ if(!f.js[nm]){const fl=nm.length>2&&nm[1]=='#'?FLATM[nm.slice(0,2)]:null;if(!(fl&&f.js[fl+nm.slice(2)]))return cb(null);nm=fl+nm.slice(2)}
  fetch(f.js[nm]).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[nm]=b;cb(b)}).catch(()=>cb(null))}
 /* ---- melodic sample voices (override mk/rel while a sampled preset is active) ---- */
 const oMk=mk,oRel=rel,oDrum=drum,oPick=pick;let myVoices=[];
 function sMk(inst,note,vel,t,acc){
  const f=fonts[inst.f];let best=null,bd=1e9;
- if(f&&f.bufs)for(const k in f.bufs){const d=Math.abs(mVal(k)-note);if(d<bd){bd=d;best=f.bufs[k]}}
+ if(f&&f.bufs)for(const k in f.bufs){const mv=mVal(k);if(mv==null)continue;const d=Math.abs(mv-note);if(d<bd){bd=d;best=f.bufs[k]}}
  if(!best){if(f&&f.js)sbuf(f,nName(note),()=>{});return oMk(note,vel,t,acc)}
  if(S.mode=='Mono')myVoices.slice().forEach(v=>{if(!v.rel)sRel(v,t,.04)});
  const act=myVoices.filter(v=>!v.rel);if(act.length>=16)sRel(act[0],t,.04);
@@ -884,10 +895,12 @@ function sRel(v,t,rt){if(v.rel)return;v.rel=1;t=Math.max(t,ctx.currentTime);cons
 const DKIT={basic:'acoustic-kit',rock:'acoustic-kit',disco:'LINN'};
 const dFonts={};
 function dkit(nm,cb){let f=dFonts[nm];
- if(f){if(f.ready)cb&&cb(true);else if(cb)f.cbs.push(cb);return}
- f=dFonts[nm]={ready:0,bufs:{},cbs:cb?[cb]:[]};
+ if(f){if(f.ready)cb&&cb(true);else if(cb)f.cbs.push(cb);if(f.try||f.err||!ctx)return}
+ else{f=dFonts[nm]={ready:0,err:0,bufs:{},cbs:cb?[cb]:[],try:0}}
+ if(!ctx)return;
+ f.try=1;
  const files=['kick','snare','hihat','tom1','tom2','tom3'];let n=0,done=false;
- const fin=ok=>{if(done)return;done=true;if(ok){f.ready=1}f.cbs.forEach(c=>c(ok));f.cbs=[]};
+ const fin=ok=>{if(done)return;done=true;f.try=0;if(ok){f.ready=1}else{f.err=1;hint('Sample download failed - synth voice used')}f.cbs.forEach(c=>c(ok));f.cbs=[]};
  files.forEach(fn=>{fetch(DURL+nm+'/'+fn+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
   .then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[fn]=b;if(++n==files.length)fin(1)}).catch(()=>{if(++n==files.length)fin(0)})});}
 function dMk(kit,note,vel,t){
@@ -908,10 +921,12 @@ function dMk(kit,note,vel,t){
  return {smp:1,src,g:gg,rel:1,pk:g*v,relT:.05,t0:t}}
 /* ---- hooks ---- */
 mk=function(note,vel,t,acc){const inst=SAMP[cur.slice(1)];
- if(inst&&ctx)return sMk(inst,note,vel,t,acc);return oMk(note,vel,t,acc)};
+ if(inst){const f=fonts[inst.f];if((!f||(!f.js&&!f.err))&&window.ctx&&ctx)font(inst.f);
+  if(ctx)return sMk(inst,note,vel,t,acc);return oMk(note,vel,t,acc)}
+ return oMk(note,vel,t,acc)};
 rel=function(v,t,rt){if(v&&v.smp)return sRel(v,t,rt);return oRel(v,t,rt)};
 drum=function(note,vel,t){const kit=DKIT[S.kit];
- if(kit&&ctx){if(!dFonts[kit])dkit(kit);return dMk(kit,note,vel,t)}return oDrum(note,vel,t)};
+ if(kit){if(ctx)dkit(kit);if(ctx)return dMk(kit,note,vel,t)}return oDrum(note,vel,t)};
 pick=function(v){myVoices.forEach(x=>{if(ctx&&!x.rel)sRel(x,ctx.currentTime,.06)});
  const r=oPick(v);
  if(ctx){const inst=SAMP[cur.slice(1)];if(inst)font(inst.f);
