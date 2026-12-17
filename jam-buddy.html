@@ -1462,6 +1462,38 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     return foldBpm(60 / (bestLag * hop / sr));
   }
 
+  // ---------- Player dynamics (RMS contour, accents, rests, register) ----------
+  var dyn = {
+    env: 0,          // smoothed player level 0..1 (attack instant, release ~300 ms)
+    acc: new Array(16).fill(0),  // accent map per 16th of the bar, decaying
+    regAvg: 0,       // EMA of onset pitch (MIDI), 0 = unknown
+    quietMode: false,
+    duck: 1          // band energy multiplier, eases to 0 while the player rests
+  };
+  var ENER_VEL  = [0.25, 0.5, 1.0, 1.25, 1.45];
+  var ENER_FILL = [0, 0.5, 1.0, 1.5, 2.0];
+  function energyTier(e) {
+    if (e < 0.15) return 0;
+    if (e < 0.35) return 1;
+    if (e < 0.6) return 2;
+    if (e < 0.8) return 3;
+    return 4;
+  }
+  function barRand(b, salt) {
+    var h = Math.sin(b * 12.9898 + salt * 78.233) * 43758.5453;
+    return h - Math.floor(h);
+  }
+  function drumBarVars(bars) {
+    var b = Math.floor(bars);
+    var g1 = barRand(b, 1), g2 = barRand(b, 2), kx = barRand(b, 3), oh = barRand(b, 4);
+    return {
+      g1: g1 < 0.4 ? 7 : (g1 < 0.7 ? 11 : -1),
+      g2: g2 < 0.3 ? 15 : -1,
+      kx: kx < 0.3 ? 10 : -1,
+      oh: oh < 0.35 ? 14 : -1
+    };
+  }
+
   function noteOn(pitch, velocity, noVoice) {
     var now = ctx ? ctx.currentTime : 0;
     var v = velocity / 127;
@@ -1496,6 +1528,12 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     detectKey();
 
     state.intensity = clamp(state.intensity + v * 0.28, 0, 1);
+    dyn.env = Math.max(dyn.env, v);
+    var stepDur = 60 / currentBpm() / 4;
+    var approx = Math.round(state.step + (now - state.nextStepTime) / stepDur);
+    var pos16 = ((approx % 16) + 16) % 16;
+    if (pos16 >= 0 && pos16 < 16) dyn.acc[pos16] = Math.max(dyn.acc[pos16], v);
+    dyn.regAvg = dyn.regAvg ? dyn.regAvg * 0.85 + pitch * 0.15 : pitch;
     state.lastEvt = now;
   }
 
@@ -1692,6 +1730,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
   function bassEvents(style, bar, len, level) {
     var ga = state.grooveAmt;
+    if (dyn.quietMode && !backing.playing) return [[0, 0, 12]];
     if ((style === "jazz" || style === "blues") && level >= 0.35) {
       var c = WCONTOURS[bar % 4].slice();
       if (bar % 4 === 3 && level > 0.55 && Math.random() < 0.4 + 0.6 * ga) c[3] = Math.random() < 0.6 ? -1 : 13;
@@ -1729,6 +1768,14 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var vel = clamp(0.5 + level * 0.4, 0, 1) * (pos === 0 ? 1.1 : 1);
     if (ghost) { vel *= 0.35; }
     var note = bassNoteFor(ev[1], rootPc);
+    if (!ghost && !dyn.quietMode) {
+      var acc = dyn.acc[pos] || 0;
+      if (acc > 0.6) vel = clamp(vel * 1.18, 0, 1);
+      if (acc > 0.72 && level > 0.5 && note < 48 && Math.random() < 0.25 * state.grooveAmt) note += 12;
+      if (dyn.regAvg > 74 && note > 50) note -= 12;
+      else if (dyn.regAvg > 0 && dyn.regAvg < 55 && ev[1] === 0 && pos % 4 !== 0 &&
+               Math.random() < 0.2 + 0.3 * state.grooveAmt) note = bassNoteFor(7, rootPc);
+    }
     playBass(tt + humanize(), note, clamp(vel, 0.05, 1), stepDur * ev[2] * (ghost ? 0.5 : 1));
   }
 
@@ -1737,7 +1784,10 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var pat = st.p;
     var len = st.len || 16;
     var pos = step % len;
-    var level = backing.playing ? Math.max(state.intensity, 0.55) : state.intensity;
+    var baseLvl = backing.playing ? Math.max(state.intensity, 0.55) : Math.max(state.intensity, dyn.env * 1.25);
+    var level = clamp(baseLvl * (0.35 + 0.65 * dyn.duck), 0, 1);
+    var tier = energyTier(level);
+    var velMul = ENER_VEL[tier];
     var humanize = function () { return (Math.random() - 0.5) * 0.012; };
     var swing = st.sw ? stepDur * st.sw : 0;
     var tt = t + ((pos % 4 === 2) ? swing : 0);
@@ -1749,9 +1799,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var bars = step / len;
     var phraseId = Math.floor(step / (len * 4));
     var fh = Math.sin(phraseId * 12.9898) * 43758.5453; fh -= Math.floor(fh);
-    var fillZone = (step % (len * 4)) >= len * 4 - 4 && level > 0.45 && fh < state.fillAmt;
+    var fillZone = (step % (len * 4)) >= len * 4 - 4 && level > 0.45 && fh < state.fillAmt * ENER_FILL[tier];
     if (backing.playing) fillZone = false;
-    if (!backing.playing && state.section === "B" && (step % (len * 2)) >= len * 2 - 4 && level > 0.3 && fh < state.fillAmt) fillZone = true;
+    if (!backing.playing && state.section === "B" && (step % (len * 2)) >= len * 2 - 4 && level > 0.3 && fh < state.fillAmt * ENER_FILL[tier]) fillZone = true;
 
     if (state.drumsOn) {
       if (!backing.playing && fillZone) {
@@ -1759,12 +1809,23 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       } else if (level < 0.2) {
         if (pat.hat[pos] && pos % 4 === 0) playHat(tt + humanize(), 0.35 + level, false);
       } else {
-        if (pat.kick[pos]) playKick(t + humanize(), clamp(0.6 + level * 0.4, 0, 1));
-        if (pat.snare[pos] && level > 0.3) playSnare(t + humanize(), clamp(0.4 + level * 0.5, 0, 1), state.style === "bossa");
+        var bv = drumBarVars(bars);
+        if (pat.kick[pos] || pos === bv.kx) {
+          playKick(t + humanize(), clamp((0.6 + level * 0.4) * velMul * (pos % 4 === 0 ? 1.05 : 0.92), 0.05, 1));
+        }
+        if (pat.snare[pos] && level > 0.3) {
+          playSnare(t + humanize(), clamp((0.4 + level * 0.5) * velMul, 0.05, 1), state.style === "bossa");
+        } else if ((pos === bv.g1 || pos === bv.g2) && tier >= 2 && !pat.snare[pos]) {
+          playSnare(tt + humanize(), 0.16 + Math.random() * 0.1, false);
+        }
         if (pat.hat[pos]) {
           var hv = clamp(0.3 + level * 0.5, 0, 1);
           if (pos % 4 === 0) hv = clamp(hv + 0.15, 0, 1);
-          playHat(tt + humanize(), hv, !!pat.hatOpen[pos] && level > 0.5);
+          hv *= 0.9 + barRand(bars, pos + 5) * 0.2;
+          var open = !!pat.hatOpen[pos] && level > 0.5;
+          if (!open && pos === bv.oh && tier >= 2) open = true;
+          if (!open && tier >= 3 && pos === 14 && pat.hat[14]) open = true;
+          playHat(tt + humanize(), clamp(hv * velMul, 0.1, 1), open);
         }
         if (kit().crash && pos === 0 && Math.floor(bars) % 4 === 0 && level > 0.45) {
           playCrash(t, clamp(0.5 + level * 0.4, 0, 1));
@@ -1799,6 +1860,18 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     var now = performance.now();
     var dt = uiTick ? Math.min((now - uiTick) / 1000, 0.5) : 0;
     uiTick = now;
+    dyn.env *= 0.85;
+    for (var ai = 0; ai < 16; ai++) dyn.acc[ai] *= 0.9;
+    if (ctx && now - state.lastEvt > 4000) dyn.regAvg *= 0.92;
+    if (ctx && !backing.playing && state.jamming) {
+      var beat = 60 / currentBpm();
+      var resting = (ctx.currentTime - state.lastEvt > beat * 2) && dyn.env < 0.05;
+      if (resting && !dyn.quietMode) dyn.quietMode = true;
+      if (!resting && dyn.quietMode) dyn.quietMode = false;
+    } else if (dyn.quietMode) {
+      dyn.quietMode = false;
+    }
+    dyn.duck += ((dyn.quietMode ? 0 : 1) - dyn.duck) * 0.08;
     if (dt > 0 && !backing.playing && now - state.lastEvt > 700) {
       state.intensity = clamp(state.intensity - dt * 0.35 * (1.2 - state.react), 0, 1);
     }
