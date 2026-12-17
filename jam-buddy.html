@@ -45,18 +45,20 @@
   .scr.tl { top: 10px; left: 10px; } .scr.tr { top: 10px; right: 10px; }
   .scr.bl { bottom: 10px; left: 10px; } .scr.br { bottom: 10px; right: 10px; }
   .plate { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; }
-  .logo { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; transform: skew(-6deg); }
+  .logo { display: flex; align-items: center; gap: 9px; transform: skew(-6deg); }
   .logo span {
     font: italic 900 30px/1 Impact, Haettenschweiler, "Arial Black", sans-serif;
     letter-spacing: 2px; color: #f2e8c9;
     text-shadow: 2px 2px 0 #ffc400, 4px 4px 0 #d8281c, 6px 6px 0 #0a0a0c;
   }
+  .logosub { display: flex; flex-direction: column; gap: 3px; }
   .logo b {
-    font: italic 900 15px/1 Impact, "Arial Black", sans-serif;
-    letter-spacing: 3px; color: #ffc400; transform: rotate(-2deg);
-    text-shadow: 1px 1px 0 #b8321f;
+    font: italic 900 33px/1 Impact, "Arial Black", sans-serif;
+    letter-spacing: 2px; color: #ffc400; transform: rotate(-2deg);
+    text-shadow: 2px 2px 0 #d8281c, 4px 4px 0 #0a0a0c;
+    white-space: nowrap;
   }
-  .logo svg { width: 74px; height: 5px; margin-left: 1px; }
+  .logo svg { width: 100%; height: 6px; margin-left: 1px; }
   #infotip { position: fixed; display: none; z-index: 200; max-width: 290px; padding: 8px 10px; border-radius: 6px; background: #14110af2; border: 1px solid #ffc400; color: #ffe9a8; font: 12px/1.4 "Segoe UI", sans-serif; box-shadow: 0 6px 18px #000a; pointer-events: none; }
   #infotip b { display: block; color: #ffc400; margin-bottom: 2px; letter-spacing: 1px; text-transform: uppercase; font-size: 11px; }
   .info-hl { outline: 2px dashed #ffc400 !important; outline-offset: 2px; }
@@ -238,9 +240,9 @@
     <div class="scr tl"></div><div class="scr tr"></div><div class="scr bl"></div><div class="scr br"></div>
 
     <div class="plate">
-      <div class="logo"><span>PEPENATOR</span><b>JAM-BUDDY</b>
-        <svg viewBox="0 0 120 10" aria-hidden="true"><polyline fill="none" stroke="#d8281c" stroke-width="2.5" stroke-linejoin="round" points="0,9 15,1 15,9 30,1 30,9 45,1 45,9 60,1 60,9 75,1 75,9 90,1 90,9 105,1 105,9 120,1"/></svg>
-      </div>
+      <div class="logo"><span>PEPENATOR</span><div class="logosub"><b>JAM-BUDDY</b>
+        <svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#d8281c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="0,9 15,1 15,9 30,1 30,9 45,1 45,9 60,1 60,9 75,1 75,9 90,1 90,9 105,1 105,9 120,1"/></svg>
+      </div></div>
       <span class="led-pwr" id="pwrLed"></span>
     </div>
 
