@@ -311,8 +311,8 @@ const PRESETS={
 let curPreset='';
 function loadPreset(nm){
  const p=PRESETS[nm];if(!p)return;
- ids.forEach(id=>{if(id==='kft'||id==='khs')return;if(p[id]!==undefined)P[id].value=p[id]});
- P.kft.value=p.kft;P.khs.value=p.khs||'Maj 3rd + 5th';P.krf.value=p.krf!==undefined?p.krf:50;
+ ids.forEach(id=>{if(id==='kft'||id==='khs'||id==='ksy'||id==='kbv')return;P[id].value=p[id]!==undefined?p[id]:DEF[id]});
+ P.kft.value=p.kft||'Off';P.khs.value=p.khs||'Maj 3rd + 5th';
  curPreset=nm;applyAll();
  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===nm));
  lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
