@@ -10,6 +10,8 @@ body{margin:0;background:linear-gradient(180deg,#cd7428,#a44a10) fixed;color:var
 .logo{display:flex;align-items:baseline;gap:8px}
 .logo span{font:900 30px/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;color:#151208;text-shadow:1px 1px 0 var(--y),2px 2px 0 #b8321f}
 .logo b{font:italic 900 15px/1 Impact,'Arial Black',sans-serif;letter-spacing:3px;color:var(--y);transform:rotate(-2deg)}
+.homelink{font:900 13px/1 Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#151208;text-decoration:none;border:2px solid #151208;border-radius:4px;padding:6px 10px;background:#ffffff33}
+.homelink:hover{background:var(--y);color:#151208}
 #lcd{font:700 16px 'Courier New',monospace;color:var(--lcd);background:var(--lcdbg);border:2px solid #000;border-radius:4px;padding:6px 12px;min-width:300px;flex:1;text-shadow:0 0 8px #7dffb088;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meter{width:120px;height:26px;background:var(--lcdbg);border:2px solid #000;border-radius:4px}
 button{font:700 12px var(--lbl);letter-spacing:.5px;color:var(--cream);background:linear-gradient(#4a4b44,#33342e);border:2px solid var(--ink);border-radius:5px;padding:8px 12px;cursor:pointer;box-shadow:0 2px 0 #0008,inset 0 1px 0 #ffffff1f}
@@ -42,6 +44,7 @@ a{color:var(--y)}
 <div class="rig">
  <div class="top">
   <div class="logo"><span>PEPENATOR</span><b>VOX</b></div>
+  <a class="homelink" href="pepenator.html" title="To the Pepenator synth + Jammer">&#8592; PEPENATOR SYNTH</a>
   <div id="lcd">PRESS START MIC</div>
   <canvas id="meter" width="120" height="26"></canvas>
  </div>
