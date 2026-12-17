@@ -839,7 +839,7 @@ const SAMP={
  'Hammond Organ':{f:'drawbar_organ',atk:.01,rel:.12,loop:1,g:.75},
  'Strings Section':{f:'string_ensemble_1',atk:.5,rel:1.4,loop:1,g:.8},
  'Orchestral Brass':{f:'brass_section',atk:.09,rel:.5,loop:1,g:.8}};
-const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh/MusyngKite/';
+const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/';
 const DURL='https://tonejs.github.io/audio/drum-samples/';
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FLATM={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
@@ -848,14 +848,17 @@ const nName=m=>SHARP[m%12]+(Math.floor(m/12)-1);
 const nFlat=m=>{const sp=SHARP[m%12];return (FLATM[sp]||sp)+(Math.floor(m/12)-1)};
 const mVal=n=>{const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=null?SVAL[m[1]]+12*(+m[2]+1):null};
 const hint=t=>{$('#hint').textContent=t};
-const fonts={};
+const fonts={},fTries={},dTry={};
 const CORE=[];for(let m=36;m<=96;m+=2){CORE.push(nName(m));CORE.push(nFlat(m))}
 function font(nm,cb){let f=fonts[nm];
  if(f&&f.ready){cb&&cb(true);return}
  if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null,try:0,cbs:cb?[cb]:[]};
+  hint('Loading samples: '+nm.replace(/_/g,' ')+' ...');
   const sc=document.createElement('script');sc.src=SFN+nm+'-mp3.js';
   sc.onload=()=>{f.js=MIDI.Soundfont[nm];decFont(nm)};
-  sc.onerror=()=>{f.err=1;hint('Sample download failed - synth voice used');f.cbs.forEach(c=>c(false));f.cbs=[]};
+  sc.onerror=()=>{fTries[nm]=(fTries[nm]||0)+1;delete fonts[nm];
+   if(fTries[nm]<3)hint('Sample download failed, retrying ...');
+   else{fonts[nm]={ready:0,err:1,bufs:{},js:null,try:0,cbs:[]};hint('Sample download failed - synth voice used')}};
   document.head.append(sc);}
  else if(cb)f.cbs.push(cb);
  decFont(nm)}
@@ -899,9 +902,12 @@ function dkit(nm,cb){let f=dFonts[nm];
  if(f){if(f.ready)cb&&cb(true);else if(cb)f.cbs.push(cb);if(f.try||f.err||!ctx)return}
  else{f=dFonts[nm]={ready:0,err:0,bufs:{},cbs:cb?[cb]:[],try:0}}
  if(!ctx)return;
- f.try=1;
+ f.try=1;hint('Loading drum samples: '+nm+' ...');
  const files=['kick','snare','hihat','tom1','tom2','tom3'];let n=0,done=false;
- const fin=ok=>{if(done)return;done=true;f.try=0;if(ok){f.ready=1}else{f.err=1;hint('Sample download failed - synth voice used')}f.cbs.forEach(c=>c(ok));f.cbs=[]};
+ const fin=ok=>{if(done)return;done=true;f.try=0;
+  if(ok)f.ready=1;
+  else{dTry[nm]=(dTry[nm]||0)+1;if(dTry[nm]<3){delete dFonts[nm];hint('Sample download failed, retrying ...')}else{f.err=1;hint('Sample download failed - synth voice used')}}
+  f.cbs.forEach(c=>c(ok));f.cbs=[]};
  files.forEach(fn=>{fetch(DURL+nm+'/'+fn+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
   .then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[fn]=b;if(++n==files.length)fin(1)}).catch(()=>{if(++n==files.length)fin(0)})});}
 function dMk(kit,note,vel,t){
