@@ -850,24 +850,25 @@ const mVal=n=>{const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=nul
 const hint=t=>{$('#hint').textContent=t};
 const fonts={},fTries={},dTry={};
 const CORE=[];for(let m=36;m<=96;m+=2){CORE.push(nName(m));CORE.push(nFlat(m))}
-function font(nm,cb){let f=fonts[nm];
+function font(nm,cb,q){let f=fonts[nm];
  if(f&&f.ready){cb&&cb(true);return}
  if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null,try:0,cbs:cb?[cb]:[]};
-  hint('Loading samples: '+nm.replace(/_/g,' ')+' ...');
+  if(!q)hint('Loading samples: '+nm.replace(/_/g,' ')+' ...');
   const sc=document.createElement('script');sc.src=SFN+nm+'-mp3.js';
-  sc.onload=()=>{f.js=MIDI.Soundfont[nm];decFont(nm)};
+  sc.onload=()=>{f.js=MIDI.Soundfont[nm];decFont(nm,q)};
   sc.onerror=()=>{fTries[nm]=(fTries[nm]||0)+1;delete fonts[nm];
    if(fTries[nm]<3)hint('Sample download failed, retrying ...');
-   else{fonts[nm]={ready:0,err:1,bufs:{},js:null,try:0,cbs:[]};hint('Sample download failed - synth voice used')}};
+   else{fonts[nm]={ready:0,err:1,bufs:{},js:null,try:0,cbs:[]};hint('Sample download failed - synth voice used')}
+   f.cbs.forEach(c=>c(false));f.cbs=[]};
   document.head.append(sc);}
  else if(cb)f.cbs.push(cb);
- decFont(nm)}
-function decFont(nm){const f=fonts[nm];
+ decFont(nm,q)}
+function decFont(nm,q){const f=fonts[nm];
  if(!f||!f.js||f.ready||f.try||f.err||!window.ctx||!ctx)return;
- f.try=1;hint('Decoding samples: '+nm.replace(/_/g,' ')+' ...');
+ f.try=1;if(!q)hint('Decoding samples: '+nm.replace(/_/g,' ')+' ...');
  const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
  const dec=async(list,fin)=>{for(const k of list){if(!f.bufs[k]){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}}
-  if(fin){f.ready=1;f.try=0;hint('Samples ready: '+nm.replace(/_/g,' '));f.cbs.forEach(c=>c(true));f.cbs=[]}else dec(rest,1)};
+  if(fin){f.ready=1;f.try=0;if(!q)hint('Samples ready: '+nm.replace(/_/g,' '));f.cbs.forEach(c=>c(true));f.cbs=[]}else dec(rest,1)};
  dec(pri,0).catch(()=>{f.try=0});}
 /* decode sample fonts that were queued before the audio context existed */
 const waitIv=setInterval(function(){if(!window.ctx||!ctx)return;clearInterval(waitIv);
@@ -898,11 +899,11 @@ function sRel(v,t,rt){if(v.rel)return;v.rel=1;t=Math.max(t,ctx.currentTime);cons
 /* ---- drum sample kits: basic/rock -> acoustic-kit, disco -> LINN ---- */
 const DKIT={basic:'acoustic-kit',rock:'acoustic-kit',disco:'LINN'};
 const dFonts={};
-function dkit(nm,cb){let f=dFonts[nm];
+function dkit(nm,cb,q){let f=dFonts[nm];
  if(f){if(f.ready)cb&&cb(true);else if(cb)f.cbs.push(cb);if(f.try||f.err||!ctx)return}
  else{f=dFonts[nm]={ready:0,err:0,bufs:{},cbs:cb?[cb]:[],try:0}}
  if(!ctx)return;
- f.try=1;hint('Loading drum samples: '+nm+' ...');
+ f.try=1;if(!q)hint('Loading drum samples: '+nm+' ...');
  const files=['kick','snare','hihat','tom1','tom2','tom3'];let n=0,done=false;
  const fin=ok=>{if(done)return;done=true;f.try=0;
   if(ok)f.ready=1;
@@ -953,6 +954,12 @@ pick=function(v){myVoices.forEach(x=>{if(ctx&&!x.rel)sRel(x,ctx.currentTime,.06)
  if(ctx){const inst=SAMP[cur.slice(1)];if(inst)font(inst.f);
   if(DKIT[S.kit]&&!dFonts[DKIT[S.kit]])dkit(DKIT[S.kit])}
  return r};
+/* ---------- Jam-Buddy-style preload: fetch all samples at START AUDIO ---------- */
+$('#start').addEventListener('click',()=>{if(window._smpPre)return;window._smpPre=1;
+ let n=0;const done=()=>{if(--n===0)hint('All samples ready: Compose instruments & drum kits')};
+ for(const k in SAMP){n++;font(SAMP[k].f,done,1)}
+ for(const k in DKIT){n++;dkit(DKIT[k],done,1)}
+ if(n)hint('Preloading samples in background ...')});
 /* ---------- end sampler ---------- */
 /* ---------- master insert: filter + sidechain pumper ---------- */
 let mF=null,pump=null,ready=false,depth=0,pOn=true,rateM=1,pumpNext=0;
