@@ -95,8 +95,9 @@ const ids=['kin','kp','kpm','kft','kf','kd','kr','krf','kc','kt','ke','kv','krs'
 let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,ringO,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
 let vocAmt=0;
 const N=()=>ctx.sampleRate;
+const mkDet=()=>{const b=new Float32Array(1024);return i=>{const n=Math.min(i.length,1024);b.copyWithin(0,n);b.set(i.subarray(i.length-n),1024-n);return b}};
 function shifter(r0){
- const node=ctx.createScriptProcessor(1024,1,1);
+ const node=ctx.createScriptProcessor(512,1,1);
  const len=N(),buf=new Float32Array(len);let w=0,phase=0;
  const G=Math.round(.09*N());
  const read=(base,d)=>{let p=(base-d)%len;if(p<0)p+=len;const i0=p|0,fr=p-i0;const a=buf[i0],b=buf[(i0+1)%len];return a+(b-a)*fr};
@@ -133,15 +134,15 @@ function detectF0(d,sr){
  return sr/ds/bl;
 }
 function vocoder(){
- const node=ctx.createScriptProcessor(1024,1,1);
+ const node=ctx.createScriptProcessor(512,1,1);
  const sr=N(),Q=6,centers=[200,420,860,1700,3000,4400];
  const mkc=f=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),a0=1+al;return[al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0]};
  const bd=centers.map(f=>({c:mkc(f),m:{x1:0,x2:0,y1:0,y2:0},s:{x1:0,x2:0,y1:0,y2:0},e:0}));
- let cph=0;
+ let cph=0;const det=mkDet();
  node.onaudioprocess=e=>{
   const i=e.inputBuffer.getChannelData(0),o=e.outputBuffer.getChannelData(0);
   if(vocAmt<.005){o.set(i);return}
-  const f0=detectF0(i,sr),cf=f0>0?f0:120;
+  const f0=detectF0(det(i),sr),cf=f0>0?f0:120;
   for(let k=0;k<o.length;k++){
    const x=i[k];
    cph+=cf/sr;if(cph>1)cph--;
@@ -196,7 +197,7 @@ function wavTap(source,slot){
  };
 }
 function buildGraph(){
- ctx=new(window.AudioContext||window.webkitAudioContext)();
+ ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  inG=ctx.createGain();hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;
  pitchIn=ctx.createGain();pitchOut=ctx.createGain();pitchOut.gain.value=0;
  sp=shifter(1);pitchIn.connect(sp);sp.connect(pitchOut);
@@ -205,10 +206,11 @@ function buildGraph(){
  atIn=ctx.createGain();atSp=shifter(1);atOut=ctx.createGain();atOut.gain.value=0;
  atIn.connect(atSp);atSp.connect(atOut);atOut.connect(pmix);
  const atBase=atSp.onaudioprocess;
+ const atDet=mkDet();
  atSp.onaudioprocess=e=>{
   const i=e.inputBuffer.getChannelData(0);
   if(+P.kat.value>.01){
-   const f0=detectF0(i,N());
+   const f0=detectF0(atDet(i),N());
    if(f0>0){const sem=Math.round(12*Math.log2(f0/440));atSp.ratio=Math.pow(2,sem/12)/(f0/440)}else atSp.ratio=1;
   }
   atBase(e);
@@ -265,8 +267,8 @@ function applyAll(){
  const hm={'Maj 3rd + 5th':[4,7],'Min 3rd + 5th':[3,7],'4th + 5th':[5,7]}[P.khs.value]||[4,7];
  h1.ratio=Math.pow(2,hm[0]/12);h2.ratio=Math.pow(2,hm[1]/12);hMix.gain.value=+P.kh.value*.5;
  vocAmt=+P.kvc.value;
- filt.type=P.kft.value==='Off'?'allpass':P.kft.value.toLowerCase();
- filt.frequency.value=+P.kf.value;filt.Q.value=P.kft.value==='Bandpass'?1.2:.8;
+ if(P.kft.value==='Off'){filt.type='lowpass';filt.frequency.value=20000;filt.Q.value=.5}
+ else{filt.type=P.kft.value.toLowerCase();filt.frequency.value=+P.kf.value;filt.Q.value=P.kft.value==='Bandpass'?1.2:.8}
  setCurve(+P.kd.value);
  ringO.frequency.value=+P.krf.value;
  const v=window._vox,rb=+P.kr.value;
@@ -360,7 +362,8 @@ $('#start').onclick=async()=>{
  }catch(e){lcd('MIC PERMISSION DENIED');return}
  src=ctx.createMediaStreamSource(stream);src.connect(inG);
  $('#start').disabled=true;$('#stopmic').disabled=false;$('#rec').disabled=false;
- lcd((curPreset||'CLEAN').toUpperCase()+' - MIC LIVE');
+ const la=Math.round(((ctx.outputLatency||ctx.baseLatency||0)+512/N())*1000);
+ lcd((curPreset||'CLEAN').toUpperCase()+' - MIC LIVE - OUT ~'+la+' MS');
 };
 $('#stopmic').onclick=()=>{
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;if(src){src.disconnect();src=null}}
