@@ -108,7 +108,7 @@ const P={kft:$('#kft'),khs:$('#khs')};
 const ids=['kin','kp','kpm','kft','kf','kd','kcmp','kr','krf','kc','kt','ke','kv','krs','kbv','ksy','kh','khs','kat','kvc','ko'];
 
 let inG,hp,pitchIn,pitchOut,sp,filt,shaper,ring,rd,ringO,dlyW,vIn,mdF,eqLo,eqMd,eqHi,dsSplit,dsAbs,dsLp,dsDepth,vGain,fbHP,preD,chorusIn,c1,c2,cLfo1,cLfo2,gL,gR,dly,fb,fbF,conv,revG,comp,master,analyser,pw,wetP=0,bkVol,bkDly,bkMon,voxMon,atIn,atSp,atOut,hIn,h1,h2,hMix,vocIn,vocSp,vocOut;
-let vocAmt=0,mdAmt=0,crOv=0,hpF=75;
+let vocAmt=0,mdAmt=0,mdQv=1,crOv=0,hpF=75;
 const N=()=>ctx.sampleRate;
 const mkDet=()=>{const b=new Float32Array(1024);return i=>{const n=Math.min(i.length,1024);b.copyWithin(0,n);b.set(i.subarray(i.length-n),1024-n);return b}};
 function shifter(r0){
@@ -302,7 +302,7 @@ function applyAll(){
  ring.gain.value=1-rb;rd.gain.value=rb;
  v.gL.gain.value=+P.kc.value*.5;v.gR.gain.value=+P.kc.value*.5;
  cLfo1.frequency.value=crOv||.6+ +P.kc.value*1.2;cLfo2.frequency.value=crOv?crOv*1.3:.8+ +P.kc.value*1.2;
- if(mdF)mdF.gain.value=mdAmt;
+ if(mdF){mdF.gain.value=mdAmt;mdF.Q.value=mdQv}
  dly.delayTime.value=+P.kt.value;fb.gain.value=+P.ke.value*.85;dlyW.gain.value=+P.ke.value;
  revG.gain.value=+P.kv.value*.9;
  const rs=+P.krs.value,sec=.4+rs*3.4;
@@ -332,6 +332,7 @@ const PRESETS={
  'Underwater':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:600,kd:0,kr:0,kc:.55,kt:.5,ke:.2,kv:.3,krs:.6,ko:1},
  'Forest Echo':{kin:1,kp:0,kpm:0,kft:'Off',kf:8000,kd:0,kcmp:.2,kr:0,kc:.12,kt:.42,ke:.38,kv:.5,krs:.9,ko:1},
  'Dream Waves':{kin:1,kp:0,kpm:0,kft:'Lowpass',kf:9000,kd:0,kcmp:.5,kr:0,kc:.45,kt:.4,ke:.28,kv:.45,krs:1,ko:1,hpF:110,md:-3,cr:.35},
+ 'Ready to Rock':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:8000,kd:.15,kcmp:.7,kr:0,kc:0,kt:.1,ke:.15,kv:.2,krs:.32,ko:1,hpF:110,md:4,mdQ:1.5,mx:{vhigh:2}},
  'Stadium':{kin:1.1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kc:.12,kt:.28,ke:.18,kv:.65,krs:1,ko:1},
  'Vocoder':{kin:1.3,kp:0,kpm:0,kft:'Off',kf:8000,kd:.1,kr:0,kvc:.85,kh:0,kat:0,kc:.05,kt:.3,ke:.05,kv:.1,krs:.3,ko:.95},
  'Harmonizer':{kin:1,kp:0,kpm:0,kft:'Off',kf:9000,kd:0,kr:0,kvc:0,kh:.65,kat:0,kc:.2,kt:.3,ke:0,kv:.25,krs:.45,ko:1},
@@ -341,7 +342,8 @@ function loadPreset(nm){
  const p=PRESETS[nm];if(!p)return;
  ids.forEach(id=>{if(id==='kft'||id==='khs'||id==='ksy'||id==='kbv')return;P[id].value=p[id]!==undefined?p[id]:DEF[id]});
  P.kft.value=p.kft||'Off';P.khs.value=p.khs||'Maj 3rd + 5th';
- hpF=p.hpF||75;if(hp)hp.frequency.value=hpF;mdAmt=p.md||0;if(mdF)mdF.gain.value=mdAmt;crOv=p.cr||0;
+ hpF=p.hpF||75;if(hp)hp.frequency.value=hpF;mdAmt=p.md||0;mdQv=p.mdQ||1;crOv=p.cr||0;
+ if(p.mx)for(const k in p.mx){const el=$('#'+k);if(el){el.value=p.mx[k];el.oninput&&el.oninput()}}
  curPreset=nm;applyAll();
  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.textContent===nm));
  lcd(nm.toUpperCase()+(ctx?' - READY':' - START MIC FIRST'));
