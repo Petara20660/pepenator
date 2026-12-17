@@ -62,7 +62,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <li><b>Plug in a microphone</b> — a USB mic or the input of an audio interface works directly. A headset mic works too.</li>
   <li><b>Put on headphones.</b> This is important: on speakers the mic hears the effect coming back and the sound feeds away into a howling loop. <span class="warn">Always monitor with headphones.</span></li>
   <li><b>Press ▶ Start Mic</b> and allow the browser to use the microphone. Vox switches off echo cancellation, noise suppression and automatic gain control so your voice arrives raw and full quality.</li>
-  <li><b>Pick an effect</b> from the 17 presets, then fine-tune with the knobs. The green LCD shows what is loaded.</li>
+  <li><b>Pick an effect</b> from the 24 presets, then fine-tune with the knobs. The green LCD shows what is loaded.</li>
   <li><b>Sing or speak.</b> Watch the waveform window — it shows the level of exactly what gets recorded. If the red <b>CLIP</b> light flashes, turn down the INPUT knob until it stops.</li>
  </ol>
  <p class="lead" style="font-size:15px">Vox runs entirely in your browser (Chrome or Edge recommended) — nothing is installed, nothing is uploaded. Your voice never leaves your machine.</p>
@@ -77,16 +77,19 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
    → Tone filter (low / high / band-pass) → Drive (tube-style saturation)
    → Robot (ring modulator) · Vocoder (6-band)
    → Stereo chorus → Echo (up to 85% feedback) → Reverb (room size 0.4–3.8 s)
-   → Compressor → Output → headphones + recorder
+   → Compressor (optional, COMP knob)
+   → Vocal mixer: volume fader · 3-band EQ (Low / Mid / High) · De-Esser
+   → Output → headphones + recorder
                                   → backing track mixed in → recorder</div>
- <p class="lead" style="font-size:15px">The compressor at the end evens out the level before recording, and the waveform window taps the same point — so what you see is exactly what the recorder gets, backing track included.</p>
+ <p class="lead" style="font-size:15px">The optional compressor (COMP knob) evens out the level before recording, and the waveform window taps the same point — so what you see is exactly what the recorder gets, backing track included.</p>
+ <p class="lead" style="font-size:15px">The <b>Vocal mixer</b> shapes the voice itself: <b>VOL</b> is the volume fader, <b>LOW / MID / HIGH</b> is a simple three-band EQ (approx. 250 Hz / 1.2 kHz / 6 kHz shelf and peak, &plusmn;12 dB), and <b>DE-ESS</b> automatically detects harsh s and t sounds around 6.5 kHz and softens them by up to 12 dB. All of it is applied before the recording, so the downloaded WAV already sounds finished.</p>
 </div></section>
 
 <section id="effects"><div class="wrap">
  <h2>The effects (presets)</h2>
  <table>
   <tr><th>Preset</th><th>What it does</th></tr>
-  <tr><td class="k">Clean</td><td>Your voice, gently compressed with a touch of room. A good starting point.</td></tr>
+  <tr><td class="k">Clean</td><td>Your voice only — no effects at all, not even compression. Add drive, chorus, echo, reverb, harmony or anything else yourself with the knobs.</td></tr>
   <tr><td class="k">Studio Plate</td><td>Polished vocal: subtle chorus and a studio-style reverb plate.</td></tr>
   <tr><td class="k">Cathedral</td><td>Huge, long stone-hall reverb.</td></tr>
   <tr><td class="k">Tape Echo</td><td>Warm saturation with a repeating tape-style echo.</td></tr>
@@ -96,13 +99,20 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <tr><td class="k">Vocoder</td><td>Your voice controls a synthesized carrier — a singing, chattering robot choir. Sing steady notes for the clearest effect.</td></tr>
   <tr><td class="k">Harmonizer</td><td>Adds two extra voices a third and a fifth above yours. Choose the interval pair with HARMONY TYPE.</td></tr>
   <tr><td class="k">Auto-Tune</td><td>Snaps every note you sing to the nearest semitone — the hard-corrected pop sound. Small amounts give subtle polish.</td></tr>
-  <tr><td class="k">Chipmunk</td><td>Pitch shifted up 7 semitones.</td></tr>
+  <tr><td class="k">Radio DJ</td><td>Retro radio announcer: narrow band-pass, saturation, gentle compression and a quick slap-back echo.</td></tr>
   <tr><td class="k">Deep Voice</td><td>Pitch shifted down 6 semitones.</td></tr>
   <tr><td class="k">Octaver</td><td>Blends your normal voice with the same voice one octave down.</td></tr>
   <tr><td class="k">Choir</td><td>A pitched layer plus heavy chorus — a one-person choir.</td></tr>
   <tr><td class="k">Alien</td><td>Pitch + ring modulation + echo for creature voices.</td></tr>
   <tr><td class="k">Underwater</td><td>Low-passed wobbly chorus, like speaking in a pool.</td></tr>
   <tr><td class="k">Stadium</td><td>Big, bright hall with a slap echo.</td></tr>
+  <tr><td class="k">Forest Echo</td><td>Calling through a big forest: dark 420 ms echoes that thin out naturally (260 Hz – 3.8 kHz band in the repeats), feeding a large 3.5 s hall with a 35 ms pre-delay that keeps the lead voice clear. Light chorus adds a wind-like movement.</td></tr>
+  <tr><td class="k">Dream Waves</td><td>Floating dream-pop vocal: soft low cut (110 Hz), warm high cut (9 kHz), a gentle 3 kHz dip, calm 4:1 compression, a slow 0.35 Hz wave-like chorus, a soft 400 ms tape-style echo and a huge 3.8 s hall with 35 ms pre-delay.</td></tr>
+  <tr><td class="k">Rock On</td><td>Forward rock vocal: 110 Hz high-pass, a 3 kHz presence boost (+4 dB) and a touch of air, tight 5:1 compression with 8 ms attack, warm 15% tube-style drive, a 100 ms slapback echo and a short 1.5 s plate-style reverb that keeps the voice up front.</td></tr>
+  <tr><td class="k">Nevermind</td><td>Gritty grunge vocal: doubled voice (wide stereo chorus with slow 0.3 Hz modulation over 17/26 ms delays), warm 18% drive, heavy 6:1 compression, 100 Hz high-pass with a +3 dB 3 kHz presence push, a dry 90 ms slapback and only a whisper of a short room reverb.</td></tr>
+  <tr><td class="k">1979</td><td>Sharp 90s alt-rock lead vocal: 110 Hz high-pass, a +3 dB 3 kHz bite, subtle slow-chorus doubling (0.35 Hz), warm 20% drive, tight 5:1 compression and a very short, quiet room reverb (&lt;0.8 s, 12% wet) so the voice sits right against your ear.</td></tr>
+  <tr><td class="k">Bullet</td><td>Ripped verse voice: a band-pass filter (roughly 400 Hz – 3.5 kHz) with a heavy 50% drive pushes the vocal through the wall of guitars, tight compression keeps it blunt and almost bone-dry.</td></tr>
+  <tr><td class="k">1950</td><td>Fifties rock'n'roll vocal: a punchy 100 ms tape-style slapback (darkened repeats), 90 Hz high-pass, gentle mid presence with a softened top end, barely-there tube warmth, 4:1 compression and a subtle 1.1 s plate reverb.</td></tr>
  </table>
 </div></section>
 
@@ -117,6 +127,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <tr><td class="k">FILTER TYPE</td><td>LP / HP / BP / Off</td><td>Tone filter character: low-pass (dark), high-pass (thin), band-pass (telephone).</td></tr>
   <tr><td class="k">TONE</td><td>200 – 8000 Hz</td><td>Filter cutoff frequency.</td></tr>
   <tr><td class="k">DRIVE</td><td>0 – 100%</td><td>Tanh-style saturation: from warmth to fuzz.</td></tr>
+  <tr><td class="k">COMP</td><td>0 – 100%</td><td>Compressor: evens out loud and quiet parts. 0% bypasses it completely for a fully unprocessed sound.</td></tr>
   <tr><td class="k">VOCODER</td><td>0 – 100%</td><td>Blends in the 6-band vocoder: your voice shapes a synthesized carrier tone.</td></tr>
   <tr><td class="k">HARMONY</td><td>0 – 100%</td><td>Level of the two added harmony voices.</td></tr>
   <tr><td class="k">HARMONY TYPE</td><td>3 pairs</td><td>Maj 3rd + 5th, Min 3rd + 5th, or 4th + 5th above your melody.</td></tr>
@@ -151,7 +162,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
  <div class="grid">
   <div class="blk"><h4>Way 1 — import the file (offline)</h4><p>Record a take in Vox — it downloads as a plain <b>stereo WAV</b> file (16- or 24-bit), so you can drag it straight into Logic Pro, GarageBand, Ableton, Cubase or any audio software, no conversion needed. Grab <b>pepenator-vox-voice.wav</b> (voice only) if you want to build your own arrangement under it. Best for finishing a song.</p></div>
   <div class="blk"><h4>Way 2 — real-time routing (live)</h4><p>Send Vox's output into your DAW with a virtual audio cable: <b>BlackHole</b> or <b>Loopback</b> on macOS, <b>VB-Cable</b> or <b>VoiceMeeter</b> on Windows. Set the system output (or the browser tab's output) to the virtual device, arm an audio track in Logic with that device as input, press record in the DAW and sing over a project playing there. Turn Vox's <b>Monitor</b> checkbox off so you only hear the DAW's monitoring. Best for jamming in time with your project.</p></div>
-  <div class="blk"><h4>Latency note</h4><p>Browser processing adds a small delay to your voice (typically 30–80 ms). The <b>SYNC</b> knob (next to BACKING VOL, default 60 ms) compensates for it in the recorded file: it delays the backing inside the WAV by the same amount, so the voice and backing line up automatically. Tune it by ear — record a handclap against a beat in the backing and adjust SYNC until they land together. For real-time routing into a DAW, use Way 1 — the WAV file always starts exactly when you press Rec, so it lines up by itself.</p></div>
+  <div class="blk"><h4>Latency note</h4><p>Browser processing adds a small delay to your voice (typically 25–50 ms; the LCD shows the estimated output delay when the mic goes live). The <b>SYNC</b> knob (next to BACKING VOL, default 60 ms) compensates for it in the recorded file: it delays the backing inside the WAV by the same amount, so the voice and backing line up automatically. Tune it by ear — record a handclap against a beat in the backing and adjust SYNC until they land together. For real-time routing into a DAW, use Way 1 — the WAV file always starts exactly when you press Rec, so it lines up by itself.</p></div>
   <div class="blk"><h4>Alternative — mic straight into the DAW</h4><p>Logic has its own pitch correction, vocoders and harmonizers. If you want the take as raw audio, plug the mic into your interface and record in the DAW directly — Vox is there when you want its specific retro character or a quick, zero-setup effect chain.</p></div>
  </div>
 </div></section>
@@ -160,6 +171,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
  <h2>Troubleshooting</h2>
  <table>
   <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td class="k">Voice sounds odd / echoey on laptop speakers</td><td>The mic hears your own delayed output through the speakers. Use headphones, or lower the monitor volume — the recorded take is always clean even when monitoring sounds rough.</td></tr>
   <tr><td class="k">No sound / flat waveform</td><td>Check the mic is selected as the system input, press Start Mic again, and raise INPUT. Some interfaces need their own monitoring software for zero-latency listening.</td></tr>
   <tr><td class="k">Howling / feedback</td><td>You are on speakers. Use headphones, or turn Monitor off and lower INPUT.</td></tr>
   <tr><td class="k">CLIP flashes constantly</td><td>Lower INPUT (and BACKING VOL if the backing is hot). The compressor helps, but it cannot rescue hard clipping.</td></tr>
