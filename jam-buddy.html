@@ -338,6 +338,7 @@
       </div>
       <label class="ctl"><span class="sw"><input id="drumsOn" type="checkbox" checked><i></i></span>Drums</label>
       <label class="ctl"><span class="sw"><input id="bassOn" type="checkbox" checked><i></i></span>Bass</label>
+      <label class="ctl"><span class="sw"><input id="tightOn" type="checkbox"><i></i></span>Tight</label>
     </div>
 
     <div class="krow">
@@ -612,6 +613,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     fillAmt: 0.7,
     grooveAmt: 0.5,
     swing: 50,
+    tight: false,
     style: "rock",
     kit: "studio",
     cym: "hat",
@@ -679,6 +681,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     monitorOn: document.getElementById("monitorOn"),
     drumsOn: document.getElementById("drumsOn"),
     bassOn: document.getElementById("bassOn"),
+    tightOn: document.getElementById("tightOn"),
     reactKnob: document.getElementById("reactKnob"),
     fillKnob: document.getElementById("fillKnob"),
     grooveKnob: document.getElementById("grooveKnob"),
@@ -772,7 +775,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
   function initAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC();
+    ctx = new AC({ latencyHint: "interactive" });
     master = ctx.createGain();
     master.gain.value = (parseInt(el.volVal.textContent, 10) / 100) * 0.9;
     master.connect(ctx.destination);
@@ -1538,10 +1541,10 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
 
     if (!backing.playing && state.lastOnset > 0) {
       var iv = now - state.lastOnset;
-      if (iv > 0.12 && iv < 2.5) {
+      if (iv > 0.12 && iv < (state.tight ? 1.6 : 2.5)) {
         state.intervals.push(iv);
         if (state.intervals.length > 14) state.intervals.shift();
-        if (state.intervals.length >= 4) {
+        if (state.intervals.length >= (state.tight ? 2 : 4)) {
           var med = median(state.intervals);
           var bpm = foldBpm(60 / med);
           var spread = 0;
@@ -1549,9 +1552,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
             var f = foldBpm(60 / state.intervals[i]);
             spread += Math.abs(f - bpm);
           }
-          state.bpmStable = spread / state.intervals.length < 6;
+          state.bpmStable = spread / state.intervals.length < (state.tight ? 9 : 6);
           if (state.bpmStable) {
-            state.bpm = state.bpm * 0.75 + bpm * 0.25;
+            state.bpm = state.bpm * (state.tight ? 0.5 : 0.75) + bpm * (state.tight ? 0.5 : 0.25);
             correctPhase(now);
           }
         }
@@ -1563,7 +1566,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     for (var pc = 0; pc < 12; pc++) state.pcHist[pc] *= 0.985;
     detectKey();
 
-    state.intensity = clamp(state.intensity + v * 0.28, 0, 1);
+    state.intensity = clamp(state.intensity + v * (state.tight ? 0.45 : 0.28), 0, 1);
     dyn.env = Math.max(dyn.env, v);
     var stepDur = 60 / currentBpm() / 4;
     var approx = Math.round(state.step + (now - state.nextStepTime) / stepDur);
@@ -1654,16 +1657,43 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       state.keyCandidate = best;
       state.keyCandidateCount = 1;
     }
-    if (state.keyCandidateCount >= 4) {
+    if (state.keyCandidateCount >= (state.tight ? 2 : 4)) {
       state.keyRoot = best.root;
       state.keyMinor = best.minor;
     }
+  }
+
+  function chordRootPc(held) {
+    var pcs = [], seen = {}, i;
+    for (i = 0; i < held.length; i++) {
+      var pc = held[i] % 12;
+      if (!seen[pc]) { seen[pc] = 1; pcs.push(pc); }
+    }
+    if (pcs.length < 2) return held.length ? held[0] % 12 : -1;
+    var lowest = held[0];
+    for (i = 1; i < held.length; i++) if (held[i] < lowest) lowest = held[i];
+    lowest %= 12;
+    var best = -1, bestScore = 0;
+    for (var r = 0; r < pcs.length; r++) {
+      var score = 0, strong = 0;
+      for (var k = 0; k < pcs.length; k++) {
+        if (k === r) continue;
+        var iv = (pcs[k] - pcs[r] + 12) % 12;
+        if (iv === 3 || iv === 4 || iv === 6 || iv === 7) { score++; strong++; }
+        else if (iv === 9 || iv === 10 || iv === 11) score++;
+      }
+      if (strong > 0 && (score > bestScore || (score === bestScore && pcs[r] === lowest))) {
+        best = pcs[r]; bestScore = score;
+      }
+    }
+    return bestScore > 0 ? best : lowest;
   }
 
   function currentBassRoot() {
     var mk = manualKey();
     if (mk) return mk.root;
     var held = Object.keys(state.activeNotes).map(Number);
+    if (held.length >= 2) return chordRootPc(held);
     var counts = new Array(12).fill(0);
     for (var i = 0; i < held.length; i++) counts[held[i] % 12]++;
     for (var pc = 0; pc < 12; pc++) counts[pc] += state.pcHist[pc] * 2;
@@ -2304,6 +2334,9 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
   el.bassOn.addEventListener("change", function () {
     state.bassOn = el.bassOn.checked;
   });
+  el.tightOn.addEventListener("change", function () {
+    state.tight = el.tightOn.checked;
+  });
   reactCtl = makeKnob(el.reactKnob, el.reactVal, 0, 100, 60, function (v) {
     state.react = v / 100;
   }, function () { return knobDown("react"); });
@@ -2593,7 +2626,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
       vol: el.volVal.textContent, react: el.reactVal.textContent,
       inlat: state.inLatency,
       fill: el.fillVal.textContent, groove: el.grooveVal.textContent, swing: el.swingVal.textContent,
-      monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked,
+      monitor: el.monitorOn.checked, drums: el.drumsOn.checked, bass: el.bassOn.checked, tight: el.tightOn.checked,
       metro: el.metroOn.checked, countIn: el.countInOn.checked,
       style: state.style, kit: state.kit, cym: state.cym, bass: state.bassSound, comp: state.compInstrument, sound: el.soundSel.value,
       mix: state.mix,
@@ -2615,6 +2648,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     el.monitorOn.checked = !!p.monitor; state.monitor = !!p.monitor;
     el.drumsOn.checked = !!p.drums; state.drumsOn = !!p.drums;
     el.bassOn.checked = !!p.bass; state.bassOn = !!p.bass;
+    if (p.tight !== undefined) { el.tightOn.checked = !!p.tight; state.tight = !!p.tight; }
     el.metroOn.checked = !!p.metro; state.metro = !!p.metro;
     el.countInOn.checked = !!p.countIn;
     if (p.sections) { state.sections = p.sections; }
@@ -2816,6 +2850,7 @@ var KITSET={"kick":[{"b64":"UklGRtzOAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0
     monitorOn: ["Play my notes", "Lets you hear your own playing through the selected instrument sound. Untick it if your keyboard or instrument already makes its own sound."],
     drumsOn: ["Drums", "Turns the drum accompaniment on or off."],
     bassOn: ["Bass", "Turns the bass accompaniment on or off."],
+    tightOn: ["Tight", "Low-latency reaction mode: the band follows your tempo, key and energy much faster (chords are tracked instantly either way). Turn on for live jamming; the band also reacts to your mistakes faster, so turn off for loose practice."],
     styleSel: ["Genre", "The style the band plays: each genre has its own drum pattern, bass feel and swing."],
     kitSel: ["Drum kit", "The drum set behind you: Studio plays real recorded drum samples (MuldjordKit by Lars Muldjord, CC BY 4.0, via DrumGizmo.org/FreePats); Acoustic, Rock, Jazz brushes, 808, 909, Techno and Lo-Fi are synthesized."],
     cymSel: ["Cymbal", "Which cymbal plays the closed-hat pattern when the Studio (real kit) is selected: the tighter hi-hat (default) or the thinner, lighter ride cymbal. Does not change the synthesized kits."],
