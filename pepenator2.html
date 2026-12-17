@@ -910,6 +910,19 @@ function dkit(nm,cb){let f=dFonts[nm];
   f.cbs.forEach(c=>c(ok));f.cbs=[]};
  files.forEach(fn=>{fetch(DURL+nm+'/'+fn+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
   .then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[fn]=b;if(++n==files.length)fin(1)}).catch(()=>{if(++n==files.length)fin(0)})});}
+/* cymbals for the sampled kits (no crash/ride mp3s exist upstream):
+   crash = long layered noise wash, ride = ping + shimmer + wash */
+function cym(kit,note,vel,t){const v=Math.max(.2,vel)*.8,sl=((note-36)%24+24)%24,[ty]=DM[sl];
+ if(ty=='crash'){const dec=kit=='rock'?2.4:(kit=='disco'?1.6:1.9),hp=kit=='rock'?4200:5200;
+  dNoise(t,dec,'highpass',hp,.5,v*.5,dec*.85);
+  dNoise(t,dec*.75,'bandpass',8800,.8,v*.28,dec*.55);
+  dNoise(t,.6,'bandpass',5400,1.4,v*.16,.4);
+  dTone(t,'triangle',3150,3080,0,v*.07,.6);return{rel:1,drum:1}}
+ if(ty=='ride'){dNoise(t,1.5,'highpass',7000,.5,v*.26,1.15);
+  dTone(t,'triangle',4300,4150,0,v*.13,.75);
+  dTone(t,'square',6300,6450,0,v*.045,.55);
+  dNoise(t,.3,'bandpass',9500,2.5,v*.14,.18);return{rel:1,drum:1}}
+ return oDrum(note,vel,t)}
 function dMk(kit,note,vel,t){
  const f=dFonts[kit];if(!f||!f.ready)return oDrum(note,vel,t);
  const sl=((note-36)%24+24)%24,[ty,vr]=DM[sl],v=Math.max(.2,vel)*.8;
@@ -918,6 +931,7 @@ function dMk(kit,note,vel,t){
  else if(ty=='snare'){buf=f.bufs.snare;g=vr==1?.5:(vr==2?.35:.85);rate=1+(vr||0)*.02}
  else if(ty=='hat'){buf=f.bufs.hihat;const open=vr==1||vr==5;g=open?.5:.3;rate=vr==4?1.06:1;dec=open?.5:.07}
  else if(ty=='tom'){buf=f.bufs[['tom1','tom2','tom3'][Math.min(2,vr||0)]];g=.7}
+ else if(ty=='crash'||ty=='ride')return cym(kit,note,vel,t);
  else return oDrum(note,vel,t);
  if(!buf)return oDrum(note,vel,t);
  const src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=rate*(kit=='disco'?1.03:1);
