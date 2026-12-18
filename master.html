@@ -58,12 +58,6 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 .lbox{width:84px;height:52px;background:#120a04;border:1px solid #4a2e14;border-radius:6px;text-align:center;padding-top:5px}
 .lbox b{display:block;font:700 17px "Courier New",monospace;color:#ff9c33}
 .lbox span{font:700 9px Rajdhani;letter-spacing:1px;color:#b8834e}
-.lboxw{width:118px;padding-top:3px}
-.lboxw b{color:#ffd9a0}
-.tctl{display:flex;gap:4px;margin:3px 0 1px;justify-content:center;align-items:center}
-.tctl select{padding:1px 3px;font:700 11px Rajdhani;border-radius:4px}
-.tctl button{padding:1px 6px;font:700 10px Rajdhani;letter-spacing:1px}
-#tdlt{display:block;font:700 11px "Courier New",monospace;font-style:normal;color:#b8834e}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
 .mod{background:linear-gradient(180deg,#20130a,#150c06);border:1px solid #4a2e14;border-radius:10px;padding:12px 10px 10px}
 .mod h3{margin:0 0 10px;font:700 11px Rajdhani;letter-spacing:2.5px;color:#ff9c33;border-bottom:1px solid #4a2e14;padding-bottom:6px}
@@ -106,13 +100,6 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
   <div class="loud">
    <div class="lbox"><b id="lufsM">&mdash;</b><span>LUFS-M</span></div>
    <div class="lbox"><b id="lufsI">&mdash;</b><span>LUFS-I</span></div>
-   <div class="lbox lboxw">
-    <b id="lufsT">-14.0</b><span>TARGET</span>
-    <div class="tctl">
-     <select id="tgt"><option value="-23">-23</option><option value="-16">-16</option><option value="-14" selected>-14</option><option value="-12">-12</option><option value="-9">-9</option></select>
-    </div>
-    <i id="tdlt">&Delta; &mdash;</i>
-   </div>
   </div>
  </div>
 </div>
@@ -131,14 +118,12 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
   <div class="kw" data-id="cr"><div class="knob"><i></i></div><label>RATIO</label><output></output></div>
   <div class="kw" data-id="ca"><div class="knob"><i></i></div><label>ATTACK</label><output></output></div>
   <div class="kw" data-id="crl"><div class="knob"><i></i></div><label>RELEASE</label><output></output></div>
-  <div class="kw" data-id="mk"><div class="knob"><i></i></div><label>MAKEUP</label><output></output></div>
  </div></div>
  <div class="mod"><h3>COLOR</h3><div class="krow">
   <div class="kw" data-id="drv"><div class="knob"><i></i></div><label>DRIVE</label><output></output></div>
   <div class="kw" data-id="wid"><div class="knob"><i></i></div><label>WIDTH</label><output></output></div>
  </div></div>
  <div class="mod"><h3>LIMITER &amp; OUT</h3><div class="krow">
-  <div class="kw" data-id="push"><div class="knob"><i></i></div><label>PUSH</label><output></output></div>
   <div class="kw" data-id="ceil"><div class="knob"><i></i></div><label>CEILING</label><output></output></div>
   <div class="kw" data-id="og"><div class="knob"><i></i></div><label>OUTPUT</label><output></output></div>
  </div></div>
@@ -180,8 +165,6 @@ const CFG={
  drv: {min:0,   max:100, step:1,   v:8,    fmt:v=>Math.round(v)+' %'},
  wid: {min:0,   max:200, step:5,   v:105,  fmt:v=>Math.round(v)+' %'},
  ceil:{min:-6,  max:-.1, step:.1,  v:-1,   fmt:v=>v.toFixed(1)+' dB'},
- push:{min:-12, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
- mk:  {min:-6,  max:18,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
  og:  {min:-24, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'}};
 const P={};Object.keys(CFG).forEach(k=>P[k]=CFG[k].v);
 const DEF=JSON.parse(JSON.stringify(P));
@@ -214,15 +197,13 @@ function buildChain(c,dest,p){
  const comp=c.createDynamicsCompressor();
  comp.threshold.value=p.ct;comp.knee.value=6;comp.ratio.value=p.cr;
  comp.attack.value=p.ca/1000;comp.release.value=p.crl/1000;
- const mkN=c.createGain();mkN.gain.value=Math.pow(10,p.mk/20);
  const sh=c.createWaveShaper();sh.curve=driveCurve(p.drv/100);sh.oversample='2x';
  const wd=makeWidth(c);wd.set(p.wid/100);
  const lim=c.createDynamicsCompressor();
  lim.threshold.value=p.ceil;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
- const pushN=c.createGain();pushN.gain.value=Math.pow(10,p.push/20);
- hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(mkN);mkN.connect(sh);sh.connect(wd.input);wd.output.connect(pushN);pushN.connect(lim);
+ hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(lim);
  lim.connect(dest);
- return {input:hp,limiter:lim,comp:comp,mk:mkN,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd,push:pushN}}
+ return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd}}
 let lastDrv=null;
 function applyAll(){
  if(!live)return;
@@ -233,11 +214,9 @@ function applyAll(){
  live.hs.frequency.setTargetAtTime(P.hsf,t,tc);live.hs.gain.setTargetAtTime(P.hsg,t,tc);
  live.comp.threshold.value=P.ct;live.comp.ratio.value=P.cr;
  live.comp.attack.value=P.ca/1000;live.comp.release.value=P.crl/1000;
- live.mk.gain.setTargetAtTime(Math.pow(10,P.mk/20),t,tc);
  if(P.drv!==lastDrv){live.sh.curve=driveCurve(P.drv/100);lastDrv=P.drv}
  live.wd.set(P.wid/100);
  live.limiter.threshold.value=P.ceil;
- live.push.gain.setTargetAtTime(Math.pow(10,P.push/20),t,tc);
  if(outG)outG.gain.setTargetAtTime(Math.pow(10,P.og/20),t,tc)}
 /* ---------------- playback wiring ---------------- */
 function wireSource(s){
@@ -337,10 +316,7 @@ function updLUFS(){
  for(let i=1;i<=win;i++){const idx=(kW-i+kLen)%kLen;sL+=kRingL[idx]*kRingL[idx];sR+=kRingR[idx]*kRingR[idx]}
  const M=-.691+10*Math.log10((sL+sR)/win*(lufsMono?2:1)+1e-12);
  $('#lufsM').textContent=M.toFixed(1);
- $('#lufsI').textContent=intLUFS?intLUFS.toFixed(1):'\u2014';
- const dl=$('#tdlt');
- if(intLUFS){const d=intLUFS-TGT;dl.textContent='\u0394 '+(d>=0?'+':'')+d.toFixed(1)+' dB';dl.style.color=Math.abs(d)<1?'#9fd85e':'#ff9c33'}
- else{dl.textContent='\u0394 \u2014';dl.style.color='#b8834e'}}
+ $('#lufsI').textContent=intLUFS?intLUFS.toFixed(1):'\u2014'}
 function play(){
  if(!buf)return;ensureCtx();
  if(playing){pausedAt=ctx.currentTime-startT+offT;stopSrc();$('#play').innerHTML='&#9654; PLAY';return}
@@ -394,11 +370,11 @@ $('#ab').onclick=()=>{
   gDry.gain.setTargetAtTime(abOn?0:1,ctx.currentTime,.02)}};
 /* ---------------- presets ---------------- */
 const PRESETS={
- stream:{mk:0,push:0,hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
- club:{mk:0,push:0,hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
- glue:{mk:0,push:0,hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
- podcast:{mk:0,push:0,hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
- bright:{mk:0,push:0,hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
+ stream:{hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
+ club:{hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
+ glue:{hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
+ podcast:{hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
+ bright:{hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
 $('#preset').onchange=e=>{
  const p=PRESETS[e.target.value];if(!p)return;
  Object.keys(p).forEach(k=>{P[k]=p[k];syncKnob(k)});
@@ -430,11 +406,6 @@ Object.keys(CFG).forEach(k=>{
  el.addEventListener('dblclick',()=>{P[k]=DEF[k];syncKnob(k);applyAll()});
  el.title='Drag up/down \u00b7 Shift = fine \u00b7 Wheel = step (Shift+wheel = 10\u00d7) \u00b7 Double-click = reset';
  syncKnob(k)});
-/* ---------------- target LUFS ---------------- */
-let TGT=-14;
-const updTgt=()=>{$('#lufsT').textContent=TGT.toFixed(1)};
-$('#tgt').onchange=e=>{TGT=parseFloat(e.target.value);updTgt()};
-updTgt();
 /* ---------------- meters + time ---------------- */
 const cmin=$('#min').getContext('2d'),cmout=$('#mout').getContext('2d'),cmgr=$('#mgr').getContext('2d');
 const pkIn=[0,0],pkOut=[0,0];let grPk=0,grPkL=0;
