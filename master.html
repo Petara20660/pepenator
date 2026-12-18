@@ -232,7 +232,7 @@ function applyAll(){
  live.comp.attack.value=P.ca/1000;live.comp.release.value=P.crl/1000;
  if(P.drv!==lastDrv){live.sh.curve=driveCurve(P.drv/100);lastDrv=P.drv}
  live.wd.set(P.wid/100);
- live.lim.threshold.value=P.ceil;
+ live.limiter.threshold.value=P.ceil;
  live.push.gain.setTargetAtTime(Math.pow(10,P.push/20),t,tc);
  if(outG)outG.gain.setTargetAtTime(Math.pow(10,P.og/20),t,tc)}
 /* ---------------- playback wiring ---------------- */
