@@ -158,7 +158,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  <label class="t">WAV <select id="bits"><option value="16">16-bit</option><option value="24" selected>24-bit</option></select></label>
  <button id="wav" class="btnbig" disabled>&#8607; EXPORT WAV</button>
 </div>
-<div id="hint">Load a finished mix (WAV/MP3/M4A), dial in the chain, A/B against the original, then export. Space = play/pause. Knobs: drag up/down (Shift = fine), wheel adjusts, double-click resets.</div>
+<div id="hint">Load a finished mix (WAV/MP3/M4A), dial in the chain, A/B against the original, then export. Space = play/pause. Knobs: drag up/down (Shift = fine), wheel adjusts (Shift+wheel = 10\u00d7), double-click resets.</div>
 </div>
 <script>
 'use strict';
@@ -402,21 +402,23 @@ function syncKnob(k){
  el.querySelector('output').textContent=c.fmt(P[k])}
 Object.keys(CFG).forEach(k=>{
  const el=document.querySelector('.kw[data-id="'+k+'"]'),c=CFG[k];
- let drag=null;
- const setFromY=(y,fine)=>{
-  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/(fine?600:200)));
-  P[k]=c.min+t*(c.max-c.min);
-  if(c.step)P[k]=Math.round(P[k]/c.step)*c.step;
-  P[k]=Math.max(c.min,Math.min(c.max,P[k]));
-  syncKnob(k);applyAll()};
- el.addEventListener('mousedown',e=>{drag={y0:e.clientY,y1:e.clientY};e.preventDefault()});
- addEventListener('mousemove',e=>{if(drag)setFromY(e.clientY,e.shiftKey)});
- addEventListener('mouseup',()=>drag=null);
+ el.addEventListener('pointerdown',e=>{
+  el.setPointerCapture(e.pointerId);
+  const y0=e.clientY,v0=P[k];
+  const mv=m=>{
+   P[k]=v0+(y0-m.clientY)/(m.shiftKey?600:150)*(c.max-c.min);
+   if(c.step)P[k]=Math.round(P[k]/c.step)*c.step;
+   P[k]=Math.max(c.min,Math.min(c.max,P[k]));
+   syncKnob(k);applyAll()};
+  el.onpointermove=mv;
+  el.onpointerup=()=>el.onpointermove=null;
+  e.preventDefault()});
  el.addEventListener('wheel',e=>{
   e.preventDefault();
   P[k]=Math.max(c.min,Math.min(c.max,P[k]+(e.deltaY<0?1:-1)*(c.step||1)*(e.shiftKey?10:1)));
   syncKnob(k);applyAll()},{passive:false});
  el.addEventListener('dblclick',()=>{P[k]=DEF[k];syncKnob(k);applyAll()});
+ el.title='Drag up/down \u00b7 Shift = fine \u00b7 Wheel = step (Shift+wheel = 10\u00d7) \u00b7 Double-click = reset';
  syncKnob(k)});
 /* ---------------- target LUFS ---------------- */
 let TGT=-14;
