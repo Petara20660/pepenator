@@ -247,6 +247,7 @@ function startAt(t){
  $('#play').innerHTML='&#10074;&#10074; PAUSE'}
 function connectLive(){
  gWet=ctx.createGain();gDry=ctx.createGain();outG=ctx.createGain();
+ gWet.gain.value=1;gDry.gain.value=0;   /* match abOn=true (PROCESSED) */
  outG.gain.value=1;
  live=buildChain(ctx,outG,P);
  compN=live.comp;
@@ -451,7 +452,7 @@ function meter(cm,anL,anR,pks){
   cm.fillStyle='#fff';cm.fillRect(Math.max(0,Math.round(300*t)-2),y,2,h)})}
 function drawGR(){
  cmgr.clearRect(0,0,128,80);
- const r=compN?Math.abs(compN.reduction||0):0;
+ const r=Math.max(compN?Math.abs(compN.reduction||0):0,live&&live.limiter?Math.abs(live.limiter.reduction||0):0);
  grPk=Math.max(r,grPk*.9);
  const h=Math.round(80*Math.min(1,grPk/24));
  cmgr.fillStyle='#1a1006';cmgr.fillRect(0,0,128,80);
@@ -495,7 +496,7 @@ $('#wav').onclick=async()=>{
  try{
   const oc=new OfflineAudioContext(2,buf.length,buf.sampleRate);
   const s=oc.createBufferSource();s.buffer=buf;
-  const og=oc.createGain();og.gain.value=Math.pow(10,P.og/20);
+  const og=oc.createGain();og.gain.value=1;   /* P.og is inside the chain (ogN before limiter) */
   const ch=buildChain(oc,og,P);
   s.connect(ch.input);s.start(0);
   const out=await oc.startRendering();
