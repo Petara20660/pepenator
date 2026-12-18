@@ -131,6 +131,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
   <div class="kw" data-id="cr"><div class="knob"><i></i></div><label>RATIO</label><output></output></div>
   <div class="kw" data-id="ca"><div class="knob"><i></i></div><label>ATTACK</label><output></output></div>
   <div class="kw" data-id="crl"><div class="knob"><i></i></div><label>RELEASE</label><output></output></div>
+  <div class="kw" data-id="mk"><div class="knob"><i></i></div><label>MAKEUP</label><output></output></div>
  </div></div>
  <div class="mod"><h3>COLOR</h3><div class="krow">
   <div class="kw" data-id="drv"><div class="knob"><i></i></div><label>DRIVE</label><output></output></div>
@@ -180,6 +181,7 @@ const CFG={
  wid: {min:0,   max:200, step:5,   v:105,  fmt:v=>Math.round(v)+' %'},
  ceil:{min:-6,  max:-.1, step:.1,  v:-1,   fmt:v=>v.toFixed(1)+' dB'},
  push:{min:-12, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
+ mk:  {min:-6,  max:18,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
  og:  {min:-24, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'}};
 const P={};Object.keys(CFG).forEach(k=>P[k]=CFG[k].v);
 const DEF=JSON.parse(JSON.stringify(P));
@@ -212,14 +214,15 @@ function buildChain(c,dest,p){
  const comp=c.createDynamicsCompressor();
  comp.threshold.value=p.ct;comp.knee.value=6;comp.ratio.value=p.cr;
  comp.attack.value=p.ca/1000;comp.release.value=p.crl/1000;
+ const mkN=c.createGain();mkN.gain.value=Math.pow(10,p.mk/20);
  const sh=c.createWaveShaper();sh.curve=driveCurve(p.drv/100);sh.oversample='2x';
  const wd=makeWidth(c);wd.set(p.wid/100);
  const lim=c.createDynamicsCompressor();
  lim.threshold.value=p.ceil;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
  const pushN=c.createGain();pushN.gain.value=Math.pow(10,p.push/20);
- hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(pushN);pushN.connect(lim);
+ hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(mkN);mkN.connect(sh);sh.connect(wd.input);wd.output.connect(pushN);pushN.connect(lim);
  lim.connect(dest);
- return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd,push:pushN}}
+ return {input:hp,limiter:lim,comp:comp,mk:mkN,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd,push:pushN}}
 let lastDrv=null;
 function applyAll(){
  if(!live)return;
@@ -230,6 +233,7 @@ function applyAll(){
  live.hs.frequency.setTargetAtTime(P.hsf,t,tc);live.hs.gain.setTargetAtTime(P.hsg,t,tc);
  live.comp.threshold.value=P.ct;live.comp.ratio.value=P.cr;
  live.comp.attack.value=P.ca/1000;live.comp.release.value=P.crl/1000;
+ live.mk.gain.setTargetAtTime(Math.pow(10,P.mk/20),t,tc);
  if(P.drv!==lastDrv){live.sh.curve=driveCurve(P.drv/100);lastDrv=P.drv}
  live.wd.set(P.wid/100);
  live.limiter.threshold.value=P.ceil;
@@ -390,11 +394,11 @@ $('#ab').onclick=()=>{
   gDry.gain.setTargetAtTime(abOn?0:1,ctx.currentTime,.02)}};
 /* ---------------- presets ---------------- */
 const PRESETS={
- stream:{push:0,hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
- club:{push:0,hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
- glue:{push:0,hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
- podcast:{push:0,hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
- bright:{push:0,hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
+ stream:{mk:0,push:0,hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
+ club:{mk:0,push:0,hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
+ glue:{mk:0,push:0,hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
+ podcast:{mk:0,push:0,hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
+ bright:{mk:0,push:0,hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
 $('#preset').onchange=e=>{
  const p=PRESETS[e.target.value];if(!p)return;
  Object.keys(p).forEach(k=>{P[k]=p[k];syncKnob(k)});
@@ -433,7 +437,7 @@ $('#tgt').onchange=e=>{TGT=parseFloat(e.target.value);updTgt()};
 updTgt();
 /* ---------------- meters + time ---------------- */
 const cmin=$('#min').getContext('2d'),cmout=$('#mout').getContext('2d'),cmgr=$('#mgr').getContext('2d');
-const pkIn=[0,0],pkOut=[0,0];let grPk=0;
+const pkIn=[0,0],pkOut=[0,0];let grPk=0,grPkL=0;
 const td=new Float32Array(1024);
 function meter(cm,anL,anR,pks){
  cm.clearRect(0,0,300,80);
@@ -455,13 +459,16 @@ function meter(cm,anL,anR,pks){
   cm.fillStyle='#fff';cm.fillRect(Math.max(0,Math.round(300*t)-2),y,2,h)})}
 function drawGR(){
  cmgr.clearRect(0,0,128,80);
- const r=Math.max(compN?Math.abs(compN.reduction||0):0,live&&live.limiter?Math.abs(live.limiter.reduction||0):0);
- grPk=Math.max(r,grPk*.9);
- const h=Math.round(80*Math.min(1,grPk/24));
  cmgr.fillStyle='#1a1006';cmgr.fillRect(0,0,128,80);
- cmgr.fillStyle='#e87a1f';cmgr.fillRect(0,80-h,128,h);
- cmgr.fillStyle='#8a5c30';cmgr.font='10px monospace';
- cmgr.fillText('-'+grPk.toFixed(1)+'dB',8,14)}
+ const rc=compN?Math.abs(compN.reduction||0):0;
+ const rl=live&&live.limiter?Math.abs(live.limiter.reduction||0):0;
+ grPk=Math.max(rc,grPk*.9);grPkL=Math.max(rl,grPkL*.9);
+ const hc=Math.round(34*Math.min(1,grPk/24)),hl=Math.round(34*Math.min(1,grPkL/24));
+ cmgr.fillStyle='#e87a1f';cmgr.fillRect(0,40-hc,128,hc);
+ cmgr.fillStyle='#e8482f';cmgr.fillRect(0,80-hl,128,hl);
+ cmgr.font='9px monospace';
+ cmgr.fillStyle='#8a5c30';cmgr.fillText('COMP -'+grPk.toFixed(1),4,12);
+ cmgr.fillText('LIMIT -'+grPkL.toFixed(1),4,52)}
 function fmt(t){t=Math.max(0,t||0);return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2)}
 function updTime(t){
  if(!buf){$('#time').textContent='0:00 / 0:00';return}
