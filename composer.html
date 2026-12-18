@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PEPENATOR COMPOSER — chord track &amp; instruments</title>
+<title>PEPENATOR COMPOSER — chord track &amp; AI composer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -37,20 +37,41 @@ button{cursor:pointer;background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;
 button:hover{border-color:#2fbfae;color:#fff}
 button.on{background:#1a5c4e;color:#eafff9;border-color:#2fbfae;box-shadow:0 0 10px #2fbfae55}
 button:disabled{opacity:.4;cursor:default}
-select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6px;padding:6px 8px;font:600 13px Rajdhani}
+select,input[type=text],input[type=password],textarea{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6px;padding:6px 8px;font:600 13px Rajdhani}
+textarea{width:100%;resize:vertical}
 .big{font:900 15px Rajdhani;letter-spacing:2px;padding:10px 22px;border-radius:10px}
 #play.on{background:#1a5c4e;color:#eafff9}
-.num{width:64px;text-align:center;font:700 14px 'Courier New',monospace}
+.num{display:inline-block;width:52px;text-align:center;font:700 14px 'Courier New',monospace}
 .hint{color:#79a89d;font:500 13px Rajdhani;min-height:18px;margin-top:6px}
-.track{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:16px 0 4px}
+/* chord track */
+#trackwrap{position:relative;margin:16px 0 4px}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 .bar{position:relative;background:#0b211c;border:1px solid #1e5f52;border-radius:10px;padding:10px 6px 8px;
- text-align:center;cursor:pointer;min-height:76px;user-select:none;transition:border-color .12s}
+ text-align:center;cursor:pointer;min-height:70px;user-select:none;transition:border-color .12s}
 .bar:hover{border-color:#2fbfae}
 .bar.sel{border-color:#2fbfae;box-shadow:0 0 12px #2fbfae66;background:#0e2e27}
 .bar.now{border-color:#7fe8d2;box-shadow:0 0 16px #2fbfae99;background:#123a31}
-.bar .nm{font:900 19px Rajdhani;color:#eafff9;letter-spacing:.5px}
+.bar .nm{font:900 18px Rajdhani;color:#eafff9;letter-spacing:.5px;white-space:nowrap}
 .bar .rn{font:700 11px Rajdhani;color:#5fae9e;letter-spacing:1px;margin-top:2px}
 .bar .bx{position:absolute;top:3px;right:5px;font:700 10px Rajdhani;color:#3a6f63}
+#ph{position:absolute;top:-6px;bottom:-6px;width:2px;background:#7fe8d2;box-shadow:0 0 8px #2fbfae;left:0;opacity:0;pointer-events:none;z-index:5}
+/* mixer */
+.mix{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.mstrip{flex:1;min-width:150px;background:#0b211c;border:1px solid #1e5f52;border-radius:10px;padding:8px 10px}
+.mstrip h4{margin:0 0 6px;font:700 12px Rajdhani;letter-spacing:2px;color:#7fd8c8}
+.mstrip .mrow{display:flex;gap:6px;align-items:center}
+.mstrip input[type=range]{flex:1;accent-color:#2fbfae}
+.mstrip button{padding:3px 8px;font-size:11px;border-radius:6px}
+.mstrip button.mu.on{background:#5c1a1a;border-color:#e8482f;color:#ffd6cf}
+.mstrip button.so.on{background:#1a5c4e;border-color:#2fbfae;color:#eafff9}
+/* AI composer */
+.ai{background:#0b211c;border:1px solid #1e5f52;border-radius:10px;padding:12px;margin-top:14px}
+.ai h3{margin:0 0 8px;font:700 14px Rajdhani;letter-spacing:2px;color:#7fd8c8}
+.airow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.airow textarea{flex:1;min-width:240px;min-height:44px}
+.ai .sub{font:500 12px Rajdhani;color:#79a89d;margin-top:6px}
+#akey{width:220px}
+/* picker */
 .pkr{position:fixed;inset:0;background:#000a;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
 .pkr.show{display:flex}
 .pbox{background:#0b211c;border:1px solid #2fbfae;border-radius:14px;padding:18px 20px;max-width:720px;width:100%;
@@ -66,7 +87,6 @@ select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6
 .pch.q.on{background:#1a5c4e;border-color:#2fbfae;color:#eafff9}
 .pfoot{display:flex;gap:10px;justify-content:space-between;margin-top:4px;flex-wrap:wrap}
 .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-#iwave{width:100%;height:52px;margin-top:12px;background:#071310;border:1px solid #123830;border-radius:8px}
 @media(max-width:900px){.track{grid-template-columns:repeat(4,1fr)}.logo{font-size:34px}}
 </style>
 </head>
@@ -74,7 +94,7 @@ select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6
 <a class="homelnk" href="index.html">&#8962; MAIN PAGE</a>
 <div class="rack">
  <i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
- <div class="logo">PEPENATOR COMPOSER<small>CHORD TRACK &amp; INSTRUMENTS</small></div>
+ <div class="logo">PEPENATOR COMPOSER<small>CHORD TRACK &amp; AI COMPOSER</small></div>
  <div class="hrow">
   <button id="play" class="big">&#9654; PLAY</button>
   <button id="stop" class="big">&#9632; STOP</button>
@@ -86,9 +106,11 @@ select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6
   <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">KEY</label>
   <select id="kroot"></select>
   <select id="kmode"><option value="maj">MAJOR</option><option value="min">MINOR</option></select>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">BARS</label>
+  <select id="nbarsel"><option value="8">8</option><option value="16">16</option></select>
  </div>
  <div class="hrow">
-  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">INSTRUMENT</label>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">SOUND</label>
   <select id="inst">
    <option value="Grand Piano">GRAND PIANO</option>
    <option value="Rhodes Electric">RHODES ELECTRIC</option>
@@ -96,26 +118,37 @@ select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6
    <option value="Strings Section">STRINGS SECTION</option>
    <option value="Orchestral Brass">ORCHESTRAL BRASS</option>
   </select>
-  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">PATTERN</label>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">PAD STYLE</label>
   <select id="pat">
-   <option value="block">BLOCK CHORDS</option>
-   <option value="arp">ARPEGGIO</option>
+   <option value="block">BLOCK</option>
    <option value="strum">STRUM</option>
-   <option value="bass">BASS + CHORD</option>
+   <option value="arp">ARPEGGIO</option>
   </select>
   <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">OCTAVE</label>
   <button id="ocdn" style="padding:8px 10px">&minus;</button>
   <span class="num" id="oct">0</span>
   <button id="ocup" style="padding:8px 10px">+</button>
  </div>
- <div class="track" id="track"></div>
+ <div id="trackwrap"><div class="track" id="track"></div><div id="ph"></div></div>
+ <div class="mix" id="mix"></div>
+ <div class="ai">
+  <h3>AI COMPOSER</h3>
+  <div class="airow">
+   <textarea id="prompt" placeholder="Describe the progression, e.g. &quot;Sad cinematic progression in C minor, jazz chords&quot; or &quot;Uplifting pop in G major&quot;"></textarea>
+   <button id="agen" class="big">&#10024; GENERATE</button>
+  </div>
+  <div class="airow" style="margin-top:8px">
+   <input type="password" id="akey" placeholder="Mistral API key (optional)">
+   <span class="sub">Empty key = built-in offline generator. With a key, chords + melody come from Mistral. Progression is editable afterwards.</span>
+  </div>
+ </div>
  <div class="foot">
   <button id="dice">&#127922; DICE PROGRESSION</button>
   <button id="clear">CLEAR</button>
   <button id="wav" disabled>&#8607; EXPORT WAV</button>
+  <button id="midi" disabled>&#8607; EXPORT MIDI</button>
  </div>
- <canvas id="iwave" width="1192" height="52"></canvas>
- <div class="hint" id="hint">Load samples automatically on first play. Click a bar to choose its chord &mdash; diatonic suggestions follow the key.</div>
+ <div class="hint" id="hint">Click a bar to set its chord. GENERATE writes chords (and a melody) from a text description. Space = play/pause.</div>
 </div>
 <div class="pkr" id="pkr"><div class="pbox">
  <h3 id="ptitle">BAR 1</h3>
@@ -130,17 +163,18 @@ select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
-/* ---------------- state ---------------- */
+/* ================= music theory ================= */
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FLATM={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
 const SVAL={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
-const QUAL={maj:[0,4,7],min:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],min7:[0,3,7,10],sus4:[0,5,7],sus2:[0,2,7],
+const QUAL={maj:[0,4,7],min:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],min7:[0,3,7,10],9:[0,4,7,10,14],maj9:[0,4,7,11,14],
+ min9:[0,3,7,10,14],11:[0,4,7,10,14,17],13:[0,4,7,10,14,21],sus4:[0,5,7],sus2:[0,2,7],
  dim:[0,3,6],m7b5:[0,3,6,10],dim7:[0,3,6,9],aug:[0,4,8],6:[0,4,7,9],m6:[0,3,7,9],add9:[0,4,7,14]};
-const SUF={maj:'',min:'m',7:'7',maj7:'maj7',min7:'m7',sus4:'sus4',sus2:'sus2',dim:'dim',m7b5:'m7b5',dim7:'dim7',aug:'aug',6:'6',m6:'m6',add9:'add9'};
+const SUF={maj:'',min:'m',7:'7',maj7:'maj7',min7:'m7',9:'9',maj9:'maj9',min9:'m9',11:'11',13:'13',sus4:'sus4',sus2:'sus2',
+ dim:'dim',m7b5:'m7b5',dim7:'dim7',aug:'aug',6:'6',m6:'m6',add9:'add9'};
 const MAJSTEPS=[0,2,4,5,7,9,11],MINSTEPS=[0,2,3,5,7,8,10];
 const RNUM_MAJ=['I','ii','iii','IV','V','vi','vii\u00b0'],RNUM_MIN=['i','ii\u00b0','III','iv','v','VI','VII'];
-const DIATONIC_MAJ=['maj','min','min','maj','maj','min','dim'],DIATONIC_MIN=['min','dim','maj','min','min','maj','maj'];
-const SEV=['7','maj7','min7'];
+const DIAT_MAJ=['maj','min','min','maj','maj','min','dim'],DIAT_MIN=['min','dim','maj','min','min','maj','maj'];
 const INSTR={
  'Grand Piano':{f:'acoustic_grand_piano',atk:.003,rel:.35,loop:0,g:.9,
   syn:{w1:'triangle',w2:'sine',mix:.4,cut:4500}},
@@ -152,44 +186,101 @@ const INSTR={
   syn:{w1:'sawtooth',w2:'sawtooth',mix:.5,cut:2600,dt:8,det:1}},
  'Orchestral Brass':{f:'brass_section',atk:.09,rel:.5,loop:1,g:.8,
   syn:{w1:'sawtooth',w2:'square',mix:.3,cut:2200,dt:5}}};
-const NBAR=8,BEATS=4;
-let keyRoot=0,keyMode='maj',bars=[],bpm=100,inst='Grand Piano',pattern='block',oct=0;
+const TRACKS=[{id:'pad',n:'PIANO / PAD'},{id:'bass',n:'BASS'},{id:'arp',n:'ARPEGGIO'},{id:'lead',n:'LEAD'}];
+const nName=m=>SHARP[m%12]+(Math.floor(m/12)-1);
+const nFlat=m=>{const sp=SHARP[m%12];return (FLATM[sp]||sp)+(Math.floor(m/12)-1)};
+const mVal=n=>{const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=null?SVAL[m[1]]+12*(+m[2]+1):null};
+const hint=t=>{$('#hint').textContent=t};
+/* ================= state ================= */
+let NBAR=8,BEATS=4;
+let keyRoot=0,keyMode='maj',bars=[],melody=[],bpm=100,inst='Grand Piano',pattern='block',oct=0;
 let selBar=-1,curBar=-1;
-for(let i=0;i<NBAR;i++)bars.push(null);
-/* ---------------- persistence ---------------- */
-function save(){try{localStorage.setItem('pep-composer',JSON.stringify({keyRoot,keyMode,bars,bpm,inst,pattern,oct}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('pep-composer'));if(!d)return;
+const VOL={pad:.8,bass:.85,arp:.7,lead:.75},MUTE={pad:0,bass:0,arp:0,lead:0},SOLO={pad:0,bass:0,arp:0,lead:0};
+function resetArr(){bars=[];melody=[];for(let i=0;i<NBAR;i++){bars.push(null);melody.push(null)}}
+resetArr();
+/* ================= persistence ================= */
+function save(){try{localStorage.setItem('pep-composer2',JSON.stringify({keyRoot,keyMode,bars,melody,bpm,inst,pattern,oct,NBAR,VOL,MUTE,SOLO}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('pep-composer2'));if(!d)return;
  if(typeof d.keyRoot==='number')keyRoot=d.keyRoot;if(d.keyMode)keyMode=d.keyMode;
- if(Array.isArray(d.bars))for(let i=0;i<NBAR;i++)bars[i]=d.bars[i]||null;
+ if(d.NBAR===8||d.NBAR===16)NBAR=d.NBAR;
+ if(Array.isArray(d.bars))for(let i=0;i<NBAR;i++)bars[i]=d.bars[i]||null;else resetArr();
+ if(Array.isArray(d.melody))for(let i=0;i<NBAR;i++)melody[i]=d.melody[i]||null;
  if(d.bpm)bpm=d.bpm;if(d.inst&&INSTR[d.inst])inst=d.inst;if(d.pattern)pattern=d.pattern;
- if(typeof d.oct==='number')oct=Math.max(-2,Math.min(2,d.oct));}catch(e){}}
-/* ---------------- chord helpers ---------------- */
-const qName=(r,q)=>SHARP[(r+keyRoot)%12]+SUF[q];
-function chordMidis(bar,base){
- const out=[base],steps=keyMode==='maj'?MAJSTEPS:MINSTEPS;
- const ivs=QUAL[bar.q].slice();
- if(bar.diatonic!=null){/* keep quality as stored */}
- for(let k=1;k<ivs.length;k++)if(ivs[k]>=12)out.push(base+ivs[k]);else out.push(base+ivs[k]);
- return out}
-function barNotes(bar,base){return chordMidis(bar,base)}
+ if(typeof d.oct==='number')oct=Math.max(-2,Math.min(2,d.oct));
+ if(d.VOL)Object.keys(VOL).forEach(k=>{if(typeof d.VOL[k]==='number')VOL[k]=d.VOL[k]});
+ if(d.MUTE)Object.keys(MUTE).forEach(k=>{MUTE[k]=d.MUTE[k]?1:0});
+ if(d.SOLO)Object.keys(SOLO).forEach(k=>{SOLO[k]=d.SOLO[k]?1:0});}catch(e){}}
+/* ================= chord helpers ================= */
 function diatonic(i){const steps=keyMode==='maj'?MAJSTEPS:MINSTEPS;
- return {r:(keyRoot+steps[i])%12,q:(keyMode==='maj'?DIATONIC_MAJ:DIATONIC_MIN)[i],deg:i}}
-/* ---------------- audio ---------------- */
-let ctx=null,bus=null,playing=false,loop=true,startT=0,step=0,nextT=0,timer=null;
+ return {r:(keyRoot+steps[i])%12,q:(keyMode==='maj'?DIAT_MAJ:DIAT_MIN)[i],deg:i}}
+/* chord tones as absolute midi near base, ascending, tones folded into base..base+23 */
+function chordTones(bar,base){
+ const ivs=QUAL[bar.q];
+ const root=base+((bar.r-base%12+12)%12);
+ return ivs.map(iv=>root+iv)}
+/* ---- voice leading: nearest-tone voicing from previous voicing ---- */
+function voiceLead(prev,bar,base){
+ const tones=chordTones(bar,base);
+ const pool=new Set(tones.concat(tones.map(t=>t+12)));
+ let out=[];
+ if(prev&&prev.length){
+  for(const p of prev){
+   let best=null,bd=1e9;
+   pool.forEach(t=>{const d=Math.abs(t-p);if(d<bd){bd=d;best=t}});
+   if(best!=null)out.push(best)}
+ }else{
+  const root=tones[0];
+  out=[root,root+tones[1]-tones[0],root+tones[2]-tones[0]];
+  out.sort((a,b)=>a-b)}
+ /* keep inside a comfortable band */
+ out=out.map(t=>{let x=t;while(x<base-5)x+=12;while(x>base+19)x-=12;return x});
+ return out}
+/* ================= event builder (shared: live / wav / midi) ================= */
+/* returns {v:voicing, ev:[[trackId, midi, tBeats, durBeats, vel], ...]} for one bar */
+function buildEvents(bi,prevV){
+ const bar=bars[bi];if(!bar)return {v:prevV,ev:[]};
+ const base=48+oct*12,beat=1;
+ const v=voiceLead(prevV,bar,base);
+ const tones=chordTones(bar,base);
+ const ev=[];
+ /* PAD */
+ if(pattern==='arp'){
+  const n=v.length;
+  for(let i=0;i<8;i++){const m=v[i%n]+(i>=n?12:0);ev.push(['pad',m,i*.5,.48,i===0?.8:.62])}
+ }else if(pattern==='strum'){
+  for(let b=0;b<BEATS;b++)v.forEach((m,i)=>ev.push(['pad',m,b+i*.05,.92,b===0?.8:.62]));
+ }else{
+  v.forEach(m=>ev.push(['pad',m,0,BEATS-.05,.75]));
+ }
+ /* BASS: root quarter notes with a fifth lift on beat 3 */
+ const root=tones[0]-12;
+ for(let b=0;b<BEATS;b++){
+  const m=b===2&&Math.random?root+7:root;   /* deterministic: fifth mid-bar */
+  ev.push(['bass',b===2?root+7:root,b,.92,b===0?.85:.7])}
+ /* ARP: eighths cycling tones an octave up */
+ for(let i=0;i<BEATS*2;i++){const m=tones[i%tones.length]+12;ev.push(['arp',m,i*.5,.44,i===0?.6:.48])}
+ /* LEAD: melody events if present */
+ if(melody[bi])melody[bi].forEach(nt=>ev.push(['lead',nt.p,nt.b,Math.max(.1,nt.d),.72]));
+ return {v,ev}}
+/* ================= audio ================= */
+let ctx=null,bus=null,tGain={},playing=false,loop=true,startT=0,step=0,nextT=0,timer=null;
 function ensureCtx(){
  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();
   bus=ctx.createGain();bus.gain.value=.9;
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=3;
-  bus.connect(comp);comp.connect(ctx.destination);}
+  bus.connect(comp);comp.connect(ctx.destination);
+  tGain={};TRACKS.forEach(t=>{const g=ctx.createGain();g.connect(bus);tGain[t.id]=g});applyMix()}
  if(ctx.state==='suspended')ctx.resume();
  return ctx}
+function applyMix(){
+ if(!ctx)return;
+ const anySolo=TRACKS.some(t=>SOLO[t.id]);
+ TRACKS.forEach(t=>{
+  const on=MUTE[t.id]?0:(anySolo?(SOLO[t.id]?1:0):1);
+  tGain[t.id].gain.setTargetAtTime(VOL[t.id]*on,ctx.currentTime,.02)})}
 /* ---- soundfont loader (same CDN as Pepenator V2) ---- */
 const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/';
 const fonts={},fTry={},CORE=[];for(let m=36;m<=96;m+=2){CORE.push(nName(m));CORE.push(nFlat(m))}
-function nName(m){return SHARP[m%12]+(Math.floor(m/12)-1)}
-function nFlat(m){const sp=SHARP[m%12];return (FLATM[sp]||sp)+(Math.floor(m/12)-1)}
-function mVal(n){const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=null?SVAL[m[1]]+12*(+m[2]+1):null}
-function hint(t){$('#hint').textContent=t}
 function font(nm,cb){let f=fonts[nm];
  if(f&&f.ready){cb&&cb(true);return}
  if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null};
@@ -207,11 +298,11 @@ function decFont(nm){const f=fonts[nm];
  f.busy=1;
  const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
  const dec=async(list,fin)=>{for(const k of list){if(!f.bufs[k]){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}}
-  if(fin){f.ready=1;f.busy=0;hint('Samples ready: '+nm.replace(/_/g,' ')+' - everything plays as real instrument samples')}else dec(rest,1)};
+  if(fin){f.ready=1;f.busy=0;hint('Samples ready: '+nm.replace(/_/g,' ')+' - real instrument samples active')}else dec(rest,1)};
  dec(pri,0).catch(()=>{f.busy=0})}
 function sbuf(f,nm,cb){if(f.bufs[nm])return cb(f.bufs[nm]);if(!f.js||!f.js[nm])return cb(null);
  fetch(f.js[nm]).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[nm]=b;cb(b)}).catch(()=>cb(null))}
-/* ---- voice playback: sample if available, synth fallback ---- */
+/* ---- one voice: sample if available, synth fallback ---- */
 function voice(c,dest,inst2,midi,t,dur,vel){
  const I=INSTR[inst2],f=fonts[I.f];
  let best=null,bd=1e9;
@@ -243,55 +334,44 @@ function synth(c,dest,I,midi,t,dur,vel){
   const g3=c.createGain();g3.gain.value=.3;o3.connect(g3);g3.connect(flt);o3.start(t);o3.stop(end+.05)}
  flt.connect(g);g.connect(dest);
  o1.start(t);o2.start(t);o1.stop(end+.05);o2.stop(end+.05)}
-/* ---------------- scheduler ---------------- */
+/* ================= live scheduler ================= */
 const spb=()=>60/bpm;
-function scheduleBar(c,dest2b,bar,t0,inst2,pat,bpmv){
- const beat=60/bpmv,barD=beat*BEATS;
- const base=48+oct*12;
- if(!bar)return;
- const notes=barNotes(bar,base);
- if(pat==='block'){
-  notes.forEach(m=>voice(c,dest2b,inst2,m,t0,barD-.08,.8));
- }else if(pat==='arp'){
-  const seq=[];const n=notes.length;
-  for(let i=0;i<8;i++){const m=notes[i%n]+(i>=n?12:0);seq.push(m)}
-  seq.forEach((m,i)=>voice(c,dest2b,inst2,m,t0+i*barD/8,barD/8*.92,i===0?.85:.7));
- }else if(pat==='strum'){
-  for(let b=0;b<BEATS;b++){const tt=t0+b*beat;
-   notes.forEach((m,i)=>voice(c,dest2b,inst2,m,tt+i*.014,beat*.92,b===0?.85:.7))}
- }else{ /* bass + chord */
-  const root=notes[0];
-  for(let b=0;b<BEATS;b++)voice(c,dest2b,inst2,root-12,t0+b*beat,beat*.85,b===0?.9:.75);
-  notes.forEach(m=>voice(c,dest2b,inst2,m,t0,barD-.08,.55));
- }}
+let lastV=null;
 function schedTick(){
  if(!playing)return;
  const ahead=.14,stepD=spb()/4;
  while(nextT<ctx.currentTime+ahead){
   if(step%(BEATS*4)===0){
    const bi=(step/(BEATS*4))%NBAR;
-   scheduleBar(ctx,bus,bars[bi],nextT,inst,pattern,bpm);
+   const r=buildEvents(bi,lastV);
+   if(bars[bi])lastV=r.v;
+   const beat=spb();
+   r.ev.forEach(([tr,m,ob,d,vl])=>{
+    /* humanize: +-10 ms timing, +-12% velocity (live only) */
+    const t=nextT+ob*beat+(Math.random()*.02-.01);
+    const hv=vl*(.88+Math.random()*.24);
+    voice(ctx,tGain[tr],inst,m,t,d*beat,hv)});
    setNow(bi)}
   step++;nextT+=stepD;
   if(step>=NBAR*BEATS*4){
-   if(loop){step=0}else{stopPlay();return}}}}
+   if(loop){step=0;lastV=null}else{stopPlay();return}}}}
 function setNow(bi){
  if(curBar>=0&&curBar!==bi){const el=barEls[curBar];el&&el.classList.remove('now')}
  curBar=bi;const el=barEls[bi];el&&el.classList.add('now')}
 function startPlay(){
  ensureCtx();
  Object.keys(INSTR).forEach(k=>font(INSTR[k].f));
- playing=true;step=0;nextT=ctx.currentTime+.08;startT=nextT;
+ playing=true;step=0;lastV=null;nextT=ctx.currentTime+.08;startT=nextT;
  $('#play').classList.add('on');$('#play').innerHTML='&#10074;&#10074; PAUSE';
- $('#wav').disabled=false;
+ $('#wav').disabled=false;$('#midi').disabled=false;
  timer=setInterval(schedTick,25)}
 function stopPlay(){
  playing=false;if(timer){clearInterval(timer);timer=null}
  $('#play').classList.remove('on');$('#play').innerHTML='&#9654; PLAY';
- setNow(-1);curBar=-1;drawWave(0)}
-/* ---------------- track UI ---------------- */
+ setNow(-1);curBar=-1;$('#ph').style.opacity=0;drawWave(0)}
+/* ================= track UI ================= */
 const barEls=[];
-function chordLabel(bar){if(!bar)return '\u2014';return SHARP[(bar.r+keyRoot)%12]+SUF[bar.q]}
+function chordLabel(bar){if(!bar)return '\u2014';return SHARP[bar.r%12]+SUF[bar.q]}
 function rnLabel(bar){if(!bar)return '';if(bar.diatonic==null)return '';
  return (keyMode==='maj'?RNUM_MAJ:RNUM_MIN)[bar.diatonic]}
 function renderTrack(){
@@ -301,7 +381,30 @@ function renderTrack(){
   d.innerHTML='<div class="bx">'+(i+1)+'</div><div class="nm">'+chordLabel(bars[i])+'</div><div class="rn">'+rnLabel(bars[i])+'</div>';
   d.onclick=()=>{selBar=i;renderTrack();openPicker(i)};
   tr.appendChild(d);barEls.push(d)}}
-/* ---------------- chord picker ---------------- */
+/* playhead */
+(function raf(){
+ if(playing&&ctx){
+  const total=NBAR*4*spb();
+  const el=((ctx.currentTime-startT)%total)/total;
+  const wrap=$('#trackwrap');
+  $('#ph').style.opacity=1;
+  $('#ph').style.left=Math.min(99.8,el*100)+'%';
+  drawWave(el)}
+ requestAnimationFrame(raf)})();
+/* ================= mixer UI ================= */
+function renderMix(){
+ const m=$('#mix');m.innerHTML='';
+ TRACKS.forEach(t=>{
+  const d=document.createElement('div');d.className='mstrip';
+  d.innerHTML='<h4>'+t.n+'</h4><div class="mrow">'+
+   '<input type="range" min="0" max="100" value="'+Math.round(VOL[t.id]*100)+'">'+
+   '<button class="mu'+(MUTE[t.id]?' on':'')+'">M</button>'+
+   '<button class="so'+(SOLO[t.id]?' on':'')+'">S</button></div>';
+  d.querySelector('input').oninput=e=>{VOL[t.id]=e.target.value/100;applyMix();save()};
+  d.querySelector('.mu').onclick=e=>{MUTE[t.id]=MUTE[t.id]?0:1;e.target.classList.toggle('on',!!MUTE[t.id]);applyMix();save()};
+  d.querySelector('.so').onclick=e=>{SOLO[t.id]=SOLO[t.id]?0:1;e.target.classList.toggle('on',!!SOLO[t.id]);applyMix();save()};
+  m.appendChild(d)})}
+/* ================= chord picker ================= */
 let pickBar=-1,pr=0,pq='maj';
 function openPicker(i){
  pickBar=i;pr=bars[i]?bars[i].r:0;pq=bars[i]?bars[i].q:'maj';
@@ -330,12 +433,13 @@ function renderQuals(){
 function closePicker(){$('#pkr').classList.remove('show');selBar=-1;renderTrack()}
 $('#pclose').onclick=closePicker;
 $('#pkr').onclick=e=>{if(e.target===$('#pkr'))closePicker()};
-$('#pdel').onclick=()=>{if(pickBar>=0){bars[pickBar]=null;save();renderTrack()}closePicker()};
-/* ---------------- controls ---------------- */
+$('#pdel').onclick=()=>{if(pickBar>=0){bars[pickBar]=null;melody[pickBar]=null;save();renderTrack()}closePicker()};
+/* ================= controls ================= */
 SHARP.forEach(nm=>{const o=document.createElement('option');o.textContent=nm;$('#kroot').appendChild(o)});
 $('#kroot').selectedIndex=keyRoot;
 $('#kroot').onchange=e=>{keyRoot=SVAL[e.target.value];renderTrack();save()};
 $('#kmode').onchange=e=>{keyMode=e.target.value;renderTrack();save()};
+$('#nbarsel').onchange=e=>{NBAR=+e.target.value;resetArr();renderTrack();save();hint(NBAR+' bars - progression cleared')};
 $('#inst').onchange=e=>{inst=e.target.value;save();ensureCtx();font(INSTR[inst].f)};
 $('#pat').onchange=e=>{pattern=e.target.value;save()};
 $('#bpm').textContent=bpm;
@@ -351,23 +455,118 @@ addEventListener('keydown',e=>{
  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
   e.preventDefault();if(!e.repeat){if(playing)stopPlay();else startPlay()}}
  if(e.code==='Escape'&&$('#pkr').classList.contains('show'))closePicker()});
-/* ---------------- dice / clear ---------------- */
+/* ================= dice / clear ================= */
 $('#dice').onclick=()=>{
  const pop=[[0,3,4,5],[0,5,3,4],[0,4,5,3],[5,3,0,4],[0,3,5,4],[0,4,3,4]];
  const pick=pop[Math.floor(Math.random()*pop.length)];
  for(let i=0;i<NBAR;i++){const d=pick[i%pick.length];bars[i]=Object.assign(diatonic(d))}
  save();renderTrack();hint('Diatonic progression rolled - click any bar to change it')};
-$('#clear').onclick=()=>{for(let i=0;i<NBAR;i++)bars[i]=null;save();renderTrack();hint('Cleared')};
-/* ---------------- wave strip ---------------- */
+$('#clear').onclick=()=>{for(let i=0;i<NBAR;i++){bars[i]=null;melody[i]=null}save();renderTrack();hint('Cleared')};
+/* ================= AI COMPOSER ================= */
+/* ---- local fallback generator: keyword-driven, always works ---- */
+function localGenerate(txt){
+ const t=(txt||'').toLowerCase();
+ /* key */
+ let r=keyRoot,m=keyMode;
+ const km=/([a-g][#b]?)\s*[- ]?(moll|minor|mollissa|minorissa)/i.exec(txt),kd=/([a-g][#b]?)\s*[- ]?(duur|major|duurissa|majorissa)/i.exec(txt);
+ if(km){r=SVAL[km[1][0].toUpperCase()+km[1].slice(1)]||r;m='min'}
+ else if(kd){r=SVAL[kd[1][0].toUpperCase()+kd[1].slice(1)]||r;m='maj'}
+ else if(/minor|moll|surull|melankol|sad|haike|synkk/.test(t))m='min';
+ else if(/major|duuri|ilo|iloinen|happy|bright|nostava|nostattava/.test(t))m='maj';
+ const jazz=/jazz|bossa|swing|13|9th/.test(t),lofi=/lofi|lo-fi|chill|nukku|rauhall/.test(t),epic=/epic|elokuva|cinematic|juhl|suur/.test(t);
+ const deg=i=>diatonic(i);
+ const with7=d=>{const q=d.q;if(jazz||lofi){return {r:d.r,q:q==='min'?'min7':(q==='maj'?'maj7':q),diatonic:d.deg}}
+  if(lofi&&q==='maj')return {r:d.r,q:'6',diatonic:d.deg};
+  return d};
+ let degs;
+ if(m==='min'){
+  if(epic)degs=[0,5,2,6,0,5,3,4];
+  else if(jazz)degs=[0,3,1,4,0,5,1,4];
+  else degs=[0,5,3,4,0,5,1,4];
+ }else{
+  if(jazz)degs=[1,4,0,5,1,4,0,4];
+  else if(epic)degs=[0,3,5,4,0,3,5,4];
+  else degs=[0,4,5,3,0,5,3,4];
+ }
+ while(degs.length<NBAR)degs=degs.concat(degs);
+ degs=degs.slice(0,NBAR);
+ /* cadence: second-to-last V, last I */
+ if(NBAR>=4){degs[NBAR-2]=4;degs[NBAR-1]=0}
+ const nb=degs.map((d,i)=>{const x=with7(deg(d));return {r:(keyRoot+x.r)%12,q:x.q,diatonic:x.deg}});
+ /* melody: chord tones, mostly on strong beats, an octave up */
+ const mel=nb.map((bar,i)=>{
+  const base=60+oct*12,root=base+((bar.r-base%12+12)%12),tones=QUAL[bar.q].map(iv=>root+iv+12);
+  const pat=[[0,1.5],[1.5,.5],[2,1],[3.5,.5]];
+  const pick=[0,2,1,3];
+  return pat.map((p,k)=>({p:tones[pick[k]%tones.length],b:p[0],d:p[1]}))});
+ return {bars:nb,melody:mel,label:SHARP[keyRoot%12]+' '+(m==='maj'?'major':'minor')+(jazz?' jazz':lofi?' lofi':'')}}
+/* ---- Mistral API (optional): structured JSON chords + melody ---- */
+async function apiGenerate(txt,key){
+ const n=NBAR;
+ const sys='You are a music theory assistant for a chord-track app. Reply ONLY with minified JSON, no markdown, in this exact shape: {"key":"<tonic> <major|minor>","chords":["<chord symbol like Cm7, Fmaj9, G13>"],"melody":[{"bar":0,"notes":[{"note":"<note like Eb4>","beat":0,"dur":1.5}]}]}. Provide exactly '+n+' chords (4 beats each) and a tasteful melody aligned to the chords (notes as beat offsets 0-3 inside each bar). Respect the user request for key, mood and style.';
+ const body={model:'mistral-small-latest',temperature:.8,
+  messages:[{role:'system',content:sys},{role:'user',content:txt||'Write a tasteful '+n+'-bar chord progression'}]};
+ const res=await fetch('https://api.mistral.ai/v1/chat/completions',{
+  method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+  body:JSON.stringify(body)});
+ if(!res.ok)throw new Error('API '+res.status);
+ const j=await res.json(),txt2=j.choices[0].message.content;
+ const mm=/\{[\s\S]*\}/.exec(txt2);if(!mm)throw new Error('no JSON in reply');
+ return JSON.parse(mm[0])}
+function chordToBar(sym){
+ const m=/^([A-G][#b]?)(.*)$/.exec(sym);if(!m)return null;
+ const r=SVAL[m[1]];if(r==null)return null;
+ const s=m[2].replace('\u00b0','dim').replace('min','min').replace('maj','maj');
+ const map={'':'maj','m':'min','7':'7','maj7':'maj7','M7':'maj7','m7':'min7','9':'9','maj9':'maj9','m9':'min9','11':'11','13':'13',
+  'dim':'dim','\u00f8':'m7b5','m7b5':'m7b5','dim7':'dim7','aug':'aug','+':'aug','sus4':'sus4','sus2':'sus2','6':'6','m6':'m6','add9':'add9'};
+ const q=map[s.trim()];if(q==null)return null;
+ return {r,q,diatonic:null}}
+function applyGenerated(g){
+ if(!g)return false;
+ let ok=0;
+ if(Array.isArray(g.chords))g.chords.slice(0,NBAR).forEach((c,i)=>{const b=chordToBar(c);if(b){bars[i]=b;ok++}});
+ if(Array.isArray(g.melody))g.melody.forEach(mn=>{
+  const bi=mn.bar|0;if(bi<0||bi>=NBAR)return;
+  const list=[];
+  if(Array.isArray(mn.notes))mn.notes.forEach(nn=>{
+   const p=typeof nn.note==='string'?mVal(nn.note):(typeof nn.p==='number'?nn.p:null);
+   if(p!=null)list.push({p,b:+nn.beat||0,d:+nn.dur||1})});
+  if(list.length)melody[bi]=list});
+ return ok>0}
+$('#agen').onclick=async()=>{
+ const txt=$('#prompt').value.trim(),key=$('#akey').value.trim();
+ $('#agen').disabled=true;
+ try{
+  if(key){
+   hint('Asking Mistral ...');
+   try{
+    const g=await apiGenerate(txt,key);
+    if(applyGenerated(g)){save();renderTrack();hint('Mistral progression applied ('+(g.key||'?')+') - click bars to edit');}
+    else throw new Error('unusable reply');
+   }catch(e){
+    hint('Mistral failed ('+e.message+') - using built-in generator');
+    const g=localGenerate(txt);bars.length=0;melody.length=0;
+    for(let i=0;i<NBAR;i++){bars.push(g.bars[i]||null);melody.push(g.melody[i]||null)}
+    save();renderTrack()}
+  }else{
+   const g=localGenerate(txt);
+   for(let i=0;i<NBAR;i++){bars[i]=g.bars[i]||null;melody[i]=g.melody[i]||null}
+   save();renderTrack();
+   hint('Offline generator: '+g.label+' progression + melody applied - add a Mistral API key for full AI')}
+  $('#wav').disabled=false;$('#midi').disabled=false;
+ }finally{$('#agen').disabled=false}};
+/* ================= wave strip ================= */
 const cw=$('#iwave').getContext('2d');
 function drawWave(pos){
- cw.clearRect(0,0,1192,52);
- cw.fillStyle='#071310';cw.fillRect(0,0,1192,52);
+ const W=$('#iwave').width,H=$('#iwave').height;
+ cw.clearRect(0,0,W,H);
+ cw.fillStyle='#071310';cw.fillRect(0,0,W,H);
  cw.fillStyle='#123830';
- for(let i=0;i<NBAR;i++){if(i)cw.fillRect(i*149,0,1,52)}
- if(curBar>=0){cw.fillStyle='#2fbfae33';cw.fillRect(curBar*149,0,149,52)}
- if(pos){cw.fillStyle='#2fbfae';cw.fillRect(Math.round(pos*1192),0,2,52)}}
-/* ---------------- WAV export (offline render) ---------------- */
+ const bw=W/NBAR;
+ for(let i=0;i<NBAR;i++){if(i)cw.fillRect(i*bw,0,1,H)}
+ if(curBar>=0){cw.fillStyle='#2fbfae33';cw.fillRect(curBar*bw,0,bw,H)}
+ if(pos){cw.fillStyle='#2fbfae';cw.fillRect(Math.round(pos*W),0,2,H)}}
+/* ================= WAV export (offline render) ================= */
 function toWav(bf){
  const nCh=2,sr=bf.sampleRate,len=bf.length,chans=[];
  for(let ch=0;ch<nCh;ch++)chans.push(bf.getChannelData(ch));
@@ -380,6 +579,15 @@ function toWav(bf){
  let o=44;
  for(let i=0;i<len;i++)for(let ch=0;ch<nCh;ch++){const x=Math.max(-1,Math.min(1,chans[ch][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
  return new Blob([ab],{type:'audio/wav'})}
+/* render all bars: shared by WAV */
+function renderTracks(c,dest,beat){
+ let pv=null;
+ const anySolo=TRACKS.some(t=>SOLO[t.id]);
+ const gv={};TRACKS.forEach(t=>{gv[t.id]=VOL[t.id]*(MUTE[t.id]?0:(anySolo?(SOLO[t.id]?1:0):1))});
+ for(let i=0;i<NBAR;i++){
+  const r=buildEvents(i,pv);
+  if(bars[i])pv=r.v;
+  r.ev.forEach(([tr,m,ob,d,vl])=>voice(c,dest,inst,m,.05+(i*BEATS+ob)*beat,d*beat,vl*gv[tr]))}}
 $('#wav').onclick=async()=>{
  ensureCtx();
  const btn=$('#wav');btn.disabled=true;btn.textContent='RENDERING ...';
@@ -391,7 +599,7 @@ $('#wav').onclick=async()=>{
   const og=oc.createGain();og.gain.value=.9;
   const oc2=oc.createDynamicsCompressor();oc2.threshold.value=-10;oc2.ratio.value=3;
   og.connect(oc2);oc2.connect(oc.destination);
-  for(let i=0;i<NBAR;i++)scheduleBar(oc,og,bars[i],.05+i*BEATS*beat,inst,pattern,bpm);
+  renderTracks(oc,og,beat);
   const out=await oc.startRendering();
   const blob=toWav(out);
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -400,18 +608,62 @@ $('#wav').onclick=async()=>{
   hint('Exported pepenator-composer.wav (16-bit stereo, '+dur.toFixed(1)+' s)')
  }catch(e){hint('Export failed: '+e.message)}
  btn.disabled=false;btn.innerHTML='&#8607; EXPORT WAV'};
-/* ---------------- init ---------------- */
+/* ================= MIDI export (standard MIDI file, format 1) ================= */
+function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b}
+function midiBlob(){
+ const PPQ=480,beat=1;
+ const tracks={pad:[],bass:[],arp:[],lead:[]};
+ let pv=null;
+ for(let i=0;i<NBAR;i++){
+  const r=buildEvents(i,pv);if(bars[i])pv=r.v;
+  r.ev.forEach(([tr,m,ob,d,vl])=>tracks[tr].push({t:(i*BEATS+ob)*PPQ,n:m,d:Math.max(1,Math.round(d*PPQ)),v:Math.round(vl*127)}))}
+ /* channel per track: pad 0, bass 1, arp 2, lead 3; program: piano/strings per instrument */
+ const prog={pad:0,bass:33,arp:0,lead:73};
+ const chunks=[];
+ /* track 0: tempo + key meta */
+ const micro=()=>Math.round(60000000/bpm);
+ const t0=[].concat(vlq(0),[0xFF,0x51,3,(micro()>>16)&255,(micro()>>8)&255,micro()&255],vlq(0),[0xFF,0x2F,0]);
+ chunks.push(t0);
+ TRACKS.forEach(t=>{
+  const evs=tracks[t.id].slice().sort((a,b)=>a.t-b.t);
+  const bytes=[];
+  const active={};let last=0;
+  evs.forEach(e=>{
+   const on=[].concat(vlq(e.t-last),[0x90|(prog[t.id]===33?1:(t.id==='arp'?2:0)),e.n&127,Math.max(1,Math.min(127,e.v))]);
+   const offT=e.t+e.d;
+   const off=[].concat(vlq(offT-e.t),[0x80|(prog[t.id]===33?1:(t.id==='arp'?2:0)),e.n&127,0]);
+   bytes.push(...on,...off);last=e.t});
+  bytes.push(...vlq(0),0xFF,0x2F,0);
+  chunks.push(bytes)});
+ const head=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,0,TRACKS.length+1,(PPQ>>8)&255,PPQ&255];
+ const parts=[head];
+ chunks.forEach(ch=>{
+  parts.push([0x4D,0x54,0x72,0x6B,(ch.length>>24)&255,(ch.length>>16)&255,(ch.length>>8)&255,ch.length&255]);
+  parts.push(ch)});
+ let len=0;parts.forEach(p=>len+=p.length);
+ const ab=new Uint8Array(len);let o=0;
+ parts.forEach(p=>{for(let i=0;i<p.length;i++)ab[o++]=p[i]});
+ return new Blob([ab],{type:'audio/midi'})}
+$('#midi').onclick=()=>{
+ try{
+  const blob=midiBlob();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='pepenator-composer.mid';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  hint('Exported pepenator-composer.mid (4 tracks: pad, bass, arp, lead)')
+ }catch(e){hint('MIDI export failed: '+e.message)}};
+/* ================= init ================= */
 load();
 $('#kroot').selectedIndex=keyRoot;
 $('#kmode').value=keyMode;
+$('#nbarsel').value=String(NBAR);
 $('#inst').value=inst;
 $('#pat').value=pattern;
 $('#bpm').textContent=bpm;
 $('#oct').textContent=(oct>0?'+':'')+oct;
 renderTrack();
+renderMix();
 drawWave(0);
-/* pre-decode fonts once audio can exist (browsers allow ctx after gesture; queued here too) */
-const waitIv=setInterval(()=>{if(!window.AudioContext)return;clearInterval(waitIv)},400);
 </script>
 </body>
 </html>
