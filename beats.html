@@ -16,6 +16,8 @@ header{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-botto
 button{cursor:pointer;font:600 13px Rajdhani,'Segoe UI',sans-serif;color:#dfeaff;background:linear-gradient(#232b4d,#171d38);border:1px solid #31406f;border-radius:6px;padding:7px 12px}
 button:hover{border-color:#00e5ff;color:#fff}
 button.on{background:linear-gradient(#00e5ff,#0090b0);color:#04222b;border-color:#00e5ff;box-shadow:0 0 12px #00e5ff66}
+#play{font-size:15px;padding:8px 22px;min-width:122px;white-space:nowrap;text-align:center}
+#play.on{font-size:12px;padding:8px 10px;letter-spacing:.5px}
 select,input[type=number]{background:#141a33;color:#dfeaff;border:1px solid #31406f;border-radius:6px;padding:6px 8px;font:600 13px Rajdhani}
 input[type=range]{accent-color:#00e5ff;width:90px}
 label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-spacing:1px;color:#7fa8d8}
@@ -60,7 +62,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 <i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
 <header>
  <div class="logo"><div class="wm"><span>PEPENATOR</span><b class="model">BEATS</b></div><small>GROOVE SEQUENCER</small></div>
- <button id="play" style="font-size:15px;padding:8px 22px">▶ PLAY</button>
+ <button id="play">▶ PLAY</button>
  <button id="stop">■ STOP</button>
  <label class="t">BPM <input id="bpm" type="number" min="50" max="200" value="124" style="width:64px"></label>
  <label class="t">SWING <input id="swing" type="range" min="0" max="60" value="0"><span id="swv">0%</span></label>
