@@ -28,6 +28,9 @@ header.hero{padding:70px 0 40px;background:radial-gradient(ellipse at 70% -10%,#
 .btn:hover{transform:translateY(-2px)}
 .btn.ghost{background:transparent;color:var(--y)}
 section{padding:46px 0;border-top:1px solid var(--line)}
+.flow{margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:24px;background:var(--panel)}
+.flow ol{margin:14px 0 0;padding-left:22px;color:var(--dim);font-size:16px;line-height:1.75}
+.flow b{color:var(--txt)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column}
 .card .btn{margin-top:auto;align-self:flex-start}
@@ -119,6 +122,17 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
    <p>The finishing station: load a finished mix and polish it with a sweepable EQ, glue compressor, tube-style color, stereo width and a true-peak limiter. A/B compare against the original and export a ready 16/24-bit WAV.</p>
    <a class="btn" href="master.html">Open Master</a>
   </div>
+ </div>
+ <div class="flow">
+  <h2>From idea to finished song</h2>
+  <p class="lead">The devices are designed to work as one production chain: each stage hands your song to the next one as a WAV file. Every device has an amber <b>NEXT STAGE</b> button in the top-right corner that takes you to the logical next step for your song.</p>
+  <ol>
+   <li><b>Sketch the chords</b> (optional) &mdash; lay down a progression in <a href="composer.html">Composer</a> (early version, in development) and export it as MIDI or WAV for reference.</li>
+   <li><b>Build the beat</b> &mdash; create your groove in <a href="beats.html">Beats</a>: pick a kit, draw the steps (or start from a ready-made groove) and export the WAV.</li>
+   <li><b>Play your tracks</b> &mdash; open <a href="pepenator.html">Pepenator Retro</a>, match the BPM to your beat (the Jammer&rsquo;s BPM lock and Cal button keep takes in sync), then record synths, bass and keys into the <a href="pepenator.html?jam=1">Jammer</a> and export the instrumental mix as WAV. You can also use Pepenator&rsquo;s own twelve drum kits to build the whole groove in one device.</li>
+   <li><b>Add your vocals</b> &mdash; in <a href="vox.html">Vox</a>, use <b>Load backing</b> to bring in your instrumental (Jammer export or the Beats groove), pick a vocal sound, dial in the mixer and EQ, and record the lead vocal; export the mix.</li>
+   <li><b>Master the song</b> &mdash; load the finished mix into <a href="master.html">Master</a>, polish it with EQ, compression, color, width and the limiter, and export your final 16/24-bit WAV. Done!</li>
+  </ol>
  </div>
 </div></section>
 
