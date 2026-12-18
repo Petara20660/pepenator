@@ -8,7 +8,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0b0f1e;color:#e8f2ff;font:500 14px Rajdhani,'Segoe UI',sans-serif;padding:14px 16px 40px;
  background-image:radial-gradient(1200px 500px at 50% -100px,#16204a55,transparent)}
-header{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:12px}
+header{display:block;margin-bottom:12px}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:10px}
 .logo{line-height:1}
 .wm span{font:900 34px Orbitron,'Segoe UI',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 14px #00e5ff66}
 .model{font:900 15px Orbitron,sans-serif;color:#0b0f1e;background:linear-gradient(#00e5ff,#00a6c8);border-radius:4px;padding:2px 8px;margin-left:8px;vertical-align:6px;box-shadow:0 0 12px #00e5ff66}
@@ -61,6 +62,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 <div class="rack">
 <i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
 <header>
+<div class="hrow">
  <div class="logo"><div class="wm"><span>PEPENATOR</span><b class="model">BEATS</b></div><small>GROOVE SEQUENCER</small></div>
  <button id="play">▶ PLAY</button>
  <button id="stop">■ STOP</button>
@@ -68,12 +70,15 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  <label class="t">SWING <input id="swing" type="range" min="0" max="60" value="0"><span id="swv">0%</span></label>
  <label class="t">KIT <select id="kit"></select></label>
  <label class="t">GROOVE <select id="groove"></select></label>
+</div>
+<div class="hrow">
  <label class="t">STEPS <select id="len"><option value="16">16 · 1 bar</option><option value="32">32 · 2 bars</option></select></label>
  <label class="t">DRIVE <input id="drive" type="range" min="0" max="100" value="0"></label>
  <label class="t">MASTER <input id="mvol" type="range" min="0" max="100" value="85"></label>
  <button id="clear">Clear</button><button id="rand">Random</button>
  <button id="save">Save</button><button id="load">Load</button>
  <button id="wav">⤓ WAV</button><select id="loops"><option value="1">1 loop</option><option value="2" selected>2 loops</option><option value="4">4 loops</option></select>
+</div>
  <div id="hint">Click steps to build a beat · Shift+click = accent (louder hit) · Space = play/stop</div>
 </header>
 <main id="grid"></main>
