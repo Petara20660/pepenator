@@ -218,18 +218,20 @@ function buildChain(c,dest,p){
  hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(lim);
  lim.connect(dest);
  return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd}}
+let lastDrv=null;
 function applyAll(){
  if(!live)return;
- live.hp.frequency.value=P.hp;
- live.ls.frequency.value=P.lsf;live.ls.gain.value=P.lsg;
- live.pk.frequency.value=P.mf;live.pk.gain.value=P.mg;
- live.hs.frequency.value=P.hsf;live.hs.gain.value=P.hsg;
+ const t=ctx.currentTime,tc=.015;
+ live.hp.frequency.setTargetAtTime(P.hp,t,tc);
+ live.ls.frequency.setTargetAtTime(P.lsf,t,tc);live.ls.gain.setTargetAtTime(P.lsg,t,tc);
+ live.pk.frequency.setTargetAtTime(P.mf,t,tc);live.pk.gain.setTargetAtTime(P.mg,t,tc);
+ live.hs.frequency.setTargetAtTime(P.hsf,t,tc);live.hs.gain.setTargetAtTime(P.hsg,t,tc);
  live.comp.threshold.value=P.ct;live.comp.ratio.value=P.cr;
  live.comp.attack.value=P.ca/1000;live.comp.release.value=P.crl/1000;
- live.sh.curve=driveCurve(P.drv/100);
+ if(P.drv!==lastDrv){live.sh.curve=driveCurve(P.drv/100);lastDrv=P.drv}
  live.wd.set(P.wid/100);
  live.lim.threshold.value=P.ceil;
- if(outG)outG.gain.value=Math.pow(10,P.og/20)}
+ if(outG)outG.gain.setTargetAtTime(Math.pow(10,P.og/20),t,tc)}
 /* ---------------- playback wiring ---------------- */
 function wireSource(s){
  s.connect(inSpl);          /* input meter */
@@ -273,7 +275,7 @@ function connectLive(){
  kHp.connect(kspl);kspl.connect(anKL,0);kspl.connect(anKR,1)}
 let anInL=null,anInR=null,anOutL=null,anOutR=null;
 /* ---- LUFS (BS.1770 K-weighted) ---- */
-let anKL=null,anKR=null,kRingL=null,kRingR=null,kLen=0,kW=0,kCnt=0,blkSq=0,blkN=0,blocks=[],intLUFS=null,lufsMono=false;
+let anKL=null,anKR=null,kRingL=null,kRingR=null,kLen=0,kW=0,kCnt=0,blkSq=0,blkN=0,blocks=[],intLUFS=null,intLUFSog=0,lufsMono=false;
 const tdK1=new Float32Array(2048),tdK2=new Float32Array(2048);
 function biquadF(d,c){
  const out=new Float32Array(d.length);let x1=0,x2=0,y1=0,y2=0;
@@ -321,7 +323,7 @@ function updLUFS(){
    if(blocks.length){
     const g=blocks.reduce((x,y)=>x+y,0)/blocks.length-10;
     const sel=blocks.filter(l=>l>=g);
-    if(sel.length)intLUFS=sel.reduce((x,y)=>x+y,0)/sel.length}}}
+    if(sel.length){intLUFS=sel.reduce((x,y)=>x+y,0)/sel.length;intLUFSog=P.og}}}}
  const win=Math.min(kCnt,Math.round(sr*.4));
  let sL=0,sR=0;
  for(let i=1;i<=win;i++){const idx=(kW-i+kLen)%kLen;sL+=kRingL[idx]*kRingL[idx];sR+=kRingR[idx]*kRingR[idx]}
@@ -367,7 +369,7 @@ $('#file').onchange=async e=>{
    if(r&&r.then)r.then(res,rej)});
   $('#fname').textContent=f.name+' \u2014 '+buf.duration.toFixed(1)+' s, '+buf.sampleRate+' Hz';
   ['#play','#stop','#loop','#seek','#wav'].forEach(s=>$(s).disabled=false);
-  blocks=[];intLUFS=null;blkSq=0;blkN=0;kCnt=0;
+  blocks=[];intLUFS=null;intLUFSog=0;blkSq=0;blkN=0;kCnt=0;
   lufsMono=buf.numberOfChannels===1;
   if(anKL){kW=0;kRingL.fill(0);kRingR.fill(0)}
   pausedAt=0;updTime(0);
@@ -426,10 +428,10 @@ const updTgt=()=>{$('#lufsT').textContent=TGT.toFixed(1)};
 $('#tgt').onchange=e=>{TGT=parseFloat(e.target.value);updTgt()};
 $('#ttrim').onclick=()=>{
  if(intLUFS===null){$('#hint').textContent='Play the track first - TRIM needs a measured LUFS-I';return}
- const need=TGT-intLUFS,og=CFG.og;
- P.og=Math.max(og.min,Math.min(og.max,P.og+need));
+ const srcLUFS=intLUFS-intLUFSog,want=TGT-srcLUFS,og=CFG.og;
+ P.og=Math.max(og.min,Math.min(og.max,want));
  syncKnob('og');applyAll();
- $('#hint').textContent='Output trimmed '+(need>=0?'+':'')+need.toFixed(1)+' dB to hit '+TGT.toFixed(1)+' LUFS-I'};
+ $('#hint').textContent='OUTPUT set to '+P.og.toFixed(1)+' dB (source '+srcLUFS.toFixed(1)+' LUFS-I \u2192 target '+TGT.toFixed(1)+'). Press again safely - result is stable.'};
 updTgt();
 /* ---------------- meters + time ---------------- */
 const cmin=$('#min').getContext('2d'),cmout=$('#mout').getContext('2d'),cmgr=$('#mgr').getContext('2d');
