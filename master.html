@@ -137,6 +137,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
   <div class="kw" data-id="wid"><div class="knob"><i></i></div><label>WIDTH</label><output></output></div>
  </div></div>
  <div class="mod"><h3>LIMITER &amp; OUT</h3><div class="krow">
+  <div class="kw" data-id="push"><div class="knob"><i></i></div><label>PUSH</label><output></output></div>
   <div class="kw" data-id="ceil"><div class="knob"><i></i></div><label>CEILING</label><output></output></div>
   <div class="kw" data-id="og"><div class="knob"><i></i></div><label>OUTPUT</label><output></output></div>
  </div></div>
@@ -178,7 +179,8 @@ const CFG={
  drv: {min:0,   max:100, step:1,   v:8,    fmt:v=>Math.round(v)+' %'},
  wid: {min:0,   max:200, step:5,   v:105,  fmt:v=>Math.round(v)+' %'},
  ceil:{min:-6,  max:-.1, step:.1,  v:-1,   fmt:v=>v.toFixed(1)+' dB'},
- og:  {min:-24, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB into limiter'}};
+ push:{min:-12, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
+ og:  {min:-24, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'}};
 const P={};Object.keys(CFG).forEach(k=>P[k]=CFG[k].v);
 const DEF=JSON.parse(JSON.stringify(P));
 /* ---------------- audio ---------------- */
@@ -214,10 +216,10 @@ function buildChain(c,dest,p){
  const wd=makeWidth(c);wd.set(p.wid/100);
  const lim=c.createDynamicsCompressor();
  lim.threshold.value=p.ceil;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
- const ogN=c.createGain();ogN.gain.value=Math.pow(10,p.og/20);
- hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(ogN);ogN.connect(lim);
+ const pushN=c.createGain();pushN.gain.value=Math.pow(10,p.push/20);
+ hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(pushN);pushN.connect(lim);
  lim.connect(dest);
- return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd,inG:ogN}}
+ return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd,push:pushN}}
 let lastDrv=null;
 function applyAll(){
  if(!live)return;
@@ -231,7 +233,8 @@ function applyAll(){
  if(P.drv!==lastDrv){live.sh.curve=driveCurve(P.drv/100);lastDrv=P.drv}
  live.wd.set(P.wid/100);
  live.lim.threshold.value=P.ceil;
- if(live.inG)live.inG.gain.setTargetAtTime(Math.pow(10,P.og/20),t,tc)}
+ live.push.gain.setTargetAtTime(Math.pow(10,P.push/20),t,tc);
+ if(outG)outG.gain.setTargetAtTime(Math.pow(10,P.og/20),t,tc)}
 /* ---------------- playback wiring ---------------- */
 function wireSource(s){
  s.connect(inSpl);          /* input meter */
@@ -387,11 +390,11 @@ $('#ab').onclick=()=>{
   gDry.gain.setTargetAtTime(abOn?0:1,ctx.currentTime,.02)}};
 /* ---------------- presets ---------------- */
 const PRESETS={
- stream:{hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
- club:{hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
- glue:{hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
- podcast:{hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
- bright:{hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
+ stream:{push:0,hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
+ club:{push:0,hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
+ glue:{push:0,hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
+ podcast:{push:0,hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
+ bright:{push:0,hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
 $('#preset').onchange=e=>{
  const p=PRESETS[e.target.value];if(!p)return;
  Object.keys(p).forEach(k=>{P[k]=p[k];syncKnob(k)});
@@ -496,7 +499,7 @@ $('#wav').onclick=async()=>{
  try{
   const oc=new OfflineAudioContext(2,buf.length,buf.sampleRate);
   const s=oc.createBufferSource();s.buffer=buf;
-  const og=oc.createGain();og.gain.value=1;   /* P.og is inside the chain (ogN before limiter) */
+  const og=oc.createGain();og.gain.value=Math.pow(10,P.og/20);
   const ch=buildChain(oc,og,P);
   s.connect(ch.input);s.start(0);
   const out=await oc.startRendering();
