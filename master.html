@@ -136,7 +136,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  <label class="t">WAV <select id="bits"><option value="16">16-bit</option><option value="24" selected>24-bit</option></select></label>
  <button id="wav" class="btnbig" disabled>&#8607; EXPORT WAV</button>
 </div>
-<div id="hint">Load a finished mix (WAV/MP3/M4A), dial in the chain, A/B against the original, then export. Space = play/pause.</div>
+<div id="hint">Load a finished mix (WAV/MP3/M4A), dial in the chain, A/B against the original, then export. Space = play/pause. Knobs: drag up/down (Shift = fine), wheel adjusts, double-click resets.</div>
 </div>
 <script>
 'use strict';
@@ -307,14 +307,14 @@ function syncKnob(k){
 Object.keys(CFG).forEach(k=>{
  const el=document.querySelector('.kw[data-id="'+k+'"]'),c=CFG[k];
  let drag=null;
- const setFromY=y=>{
-  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/150));
+ const setFromY=(y,fine)=>{
+  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/(fine?800:320)));
   P[k]=c.min+t*(c.max-c.min);
   if(c.step)P[k]=Math.round(P[k]/c.step)*c.step;
   P[k]=Math.max(c.min,Math.min(c.max,P[k]));
   syncKnob(k);applyAll()};
  el.addEventListener('mousedown',e=>{drag={y0:e.clientY,y1:e.clientY};e.preventDefault()});
- addEventListener('mousemove',e=>{if(drag)setFromY(e.clientY)});
+ addEventListener('mousemove',e=>{if(drag)setFromY(e.clientY,e.shiftKey)});
  addEventListener('mouseup',()=>drag=null);
  el.addEventListener('wheel',e=>{
   e.preventDefault();
