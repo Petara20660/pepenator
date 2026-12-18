@@ -33,8 +33,31 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 .st.dim{opacity:.22;pointer-events:none}
 .st.cur{outline:2px solid #fff;outline-offset:-2px}
 .sep{height:6px}
+/* --- device chassis: rack case, side ears, screws --- */
+.rack{position:relative;max-width:1240px;margin:28px auto 34px;padding:20px 24px 24px;
+ background:linear-gradient(180deg,#1c2340,#131830 55%,#0e1226);
+ border:1px solid #2c3766;border-radius:14px;
+ box-shadow:0 24px 60px #000000b0,inset 0 1px 0 #ffffff14,inset 0 -18px 30px #00000066}
+.rack::before,.rack::after{content:'';position:absolute;top:-8px;bottom:-8px;width:26px;z-index:2;border-radius:6px;
+ border:1px solid #31406f;background-repeat:no-repeat;
+ background:
+  radial-gradient(circle at 50% 34px,#4a5890 0 2.5px,#10152c 4px,#090d1f 6px,transparent 7px),
+  radial-gradient(circle at 50% 50%,#4a5890 0 2.5px,#10152c 4px,#090d1f 6px,transparent 7px),
+  radial-gradient(circle at 50% calc(100% - 34px),#4a5890 0 2.5px,#10152c 4px,#090d1f 6px,transparent 7px),
+  linear-gradient(180deg,#2a3358,#171d3a 60%,#10142a)}
+.rack::before{left:-32px}
+.rack::after{right:-32px}
+.scr{position:absolute;width:15px;height:15px;border-radius:50%;z-index:3;
+ background:linear-gradient(45deg,transparent 42%,#05070f 42% 58%,transparent 58%),
+  radial-gradient(circle at 35% 30%,#6a7ab5 0 2px,#3a4570 3px,#12172e 5px,#080c1c 7px);
+ box-shadow:0 1px 2px #000,inset 0 0 0 1px #060a18}
+.scr.tl{top:8px;left:8px}.scr.tr{top:8px;right:8px}
+.scr.bl{bottom:8px;left:8px}.scr.br{bottom:8px;right:8px}
+@media(max-width:1330px){.rack::before,.rack::after{display:none}}
 @media(max-width:760px){.lnm{width:58px;font-size:10px}.lv{display:none}#grid{overflow-x:auto}.sts{min-width:520px}}
 </style></head><body>
+<div class="rack">
+<i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
 <header>
  <div class="logo"><div class="wm"><span>PEPENATOR</span><b class="model">BEATS</b></div><small>GROOVE SEQUENCER</small></div>
  <button id="play" style="font-size:15px;padding:8px 22px">▶ PLAY</button>
@@ -52,6 +75,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  <div id="hint">Click steps to build a beat · Shift+click = accent (louder hit) · Space = play/stop</div>
 </header>
 <main id="grid"></main>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 /* ================= kits (parameters ported from the Pepenator engine) ================= */
