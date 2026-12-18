@@ -58,6 +58,12 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 .lbox{width:84px;height:52px;background:#120a04;border:1px solid #4a2e14;border-radius:6px;text-align:center;padding-top:5px}
 .lbox b{display:block;font:700 17px "Courier New",monospace;color:#ff9c33}
 .lbox span{font:700 9px Rajdhani;letter-spacing:1px;color:#b8834e}
+.lboxw{width:118px;padding-top:3px}
+.lboxw b{color:#ffd9a0}
+.tctl{display:flex;gap:4px;margin:3px 0 1px;justify-content:center;align-items:center}
+.tctl select{padding:1px 3px;font:700 11px Rajdhani;border-radius:4px}
+.tctl button{padding:1px 6px;font:700 10px Rajdhani;letter-spacing:1px}
+#tdlt{display:block;font:700 11px "Courier New",monospace;font-style:normal;color:#b8834e}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
 .mod{background:linear-gradient(180deg,#20130a,#150c06);border:1px solid #4a2e14;border-radius:10px;padding:12px 10px 10px}
 .mod h3{margin:0 0 10px;font:700 11px Rajdhani;letter-spacing:2.5px;color:#ff9c33;border-bottom:1px solid #4a2e14;padding-bottom:6px}
@@ -100,6 +106,14 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
   <div class="loud">
    <div class="lbox"><b id="lufsM">&mdash;</b><span>LUFS-M</span></div>
    <div class="lbox"><b id="lufsI">&mdash;</b><span>LUFS-I</span></div>
+   <div class="lbox lboxw">
+    <b id="lufsT">-14.0</b><span>TARGET</span>
+    <div class="tctl">
+     <select id="tgt"><option value="-23">-23</option><option value="-16">-16</option><option value="-14" selected>-14</option><option value="-12">-12</option><option value="-9">-9</option></select>
+     <button id="ttrim" title="Trim output gain so LUFS-I hits target">TRIM</button>
+    </div>
+    <i id="tdlt">&Delta; &mdash;</i>
+   </div>
   </div>
  </div>
 </div>
@@ -313,7 +327,10 @@ function updLUFS(){
  for(let i=1;i<=win;i++){const idx=(kW-i+kLen)%kLen;sL+=kRingL[idx]*kRingL[idx];sR+=kRingR[idx]*kRingR[idx]}
  const M=-.691+10*Math.log10((sL+sR)/win*(lufsMono?2:1)+1e-12);
  $('#lufsM').textContent=M.toFixed(1);
- $('#lufsI').textContent=intLUFS?intLUFS.toFixed(1):'\u2014'}
+ $('#lufsI').textContent=intLUFS?intLUFS.toFixed(1):'\u2014';
+ const dl=$('#tdlt');
+ if(intLUFS){const d=intLUFS-TGT;dl.textContent='\u0394 '+(d>=0?'+':'')+d.toFixed(1)+' dB';dl.style.color=Math.abs(d)<1?'#9fd85e':'#ff9c33'}
+ else{dl.textContent='\u0394 \u2014';dl.style.color='#b8834e'}}
 function play(){
  if(!buf)return;ensureCtx();
  if(playing){pausedAt=ctx.currentTime-startT+offT;stopSrc();$('#play').innerHTML='&#9654; PLAY';return}
@@ -387,7 +404,7 @@ Object.keys(CFG).forEach(k=>{
  const el=document.querySelector('.kw[data-id="'+k+'"]'),c=CFG[k];
  let drag=null;
  const setFromY=(y,fine)=>{
-  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/(fine?800:320)));
+  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/(fine?600:200)));
   P[k]=c.min+t*(c.max-c.min);
   if(c.step)P[k]=Math.round(P[k]/c.step)*c.step;
   P[k]=Math.max(c.min,Math.min(c.max,P[k]));
@@ -397,10 +414,21 @@ Object.keys(CFG).forEach(k=>{
  addEventListener('mouseup',()=>drag=null);
  el.addEventListener('wheel',e=>{
   e.preventDefault();
-  P[k]=Math.max(c.min,Math.min(c.max,P[k]+(e.deltaY<0?1:-1)*(c.step||1)));
+  P[k]=Math.max(c.min,Math.min(c.max,P[k]+(e.deltaY<0?1:-1)*(c.step||1)*(e.shiftKey?10:1)));
   syncKnob(k);applyAll()},{passive:false});
  el.addEventListener('dblclick',()=>{P[k]=DEF[k];syncKnob(k);applyAll()});
  syncKnob(k)});
+/* ---------------- target LUFS ---------------- */
+let TGT=-14;
+const updTgt=()=>{$('#lufsT').textContent=TGT.toFixed(1)};
+$('#tgt').onchange=e=>{TGT=parseFloat(e.target.value);updTgt()};
+$('#ttrim').onclick=()=>{
+ if(intLUFS===null){$('#hint').textContent='Play the track first - TRIM needs a measured LUFS-I';return}
+ const need=TGT-intLUFS,og=CFG.og;
+ P.og=Math.max(og.min,Math.min(og.max,P.og+need));
+ syncKnob('og');applyAll();
+ $('#hint').textContent='Output trimmed '+(need>=0?'+':'')+need.toFixed(1)+' dB to hit '+TGT.toFixed(1)+' LUFS-I'};
+updTgt();
 /* ---------------- meters + time ---------------- */
 const cmin=$('#min').getContext('2d'),cmout=$('#mout').getContext('2d'),cmgr=$('#mgr').getContext('2d');
 const pkIn=[0,0],pkOut=[0,0];let grPk=0;
