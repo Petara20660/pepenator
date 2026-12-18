@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPENATOR COMPOSER — chord track &amp; instruments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1412;color:#eaf5f1;font:500 14px Rajdhani,'Segoe UI',sans-serif;padding:14px 16px 46px;
+ background-image:radial-gradient(1100px 460px at 50% -90px,#0e3a3326,transparent)}
+a.homelnk{position:fixed;top:10px;left:10px;z-index:9999;font:700 12px Rajdhani,'Segoe UI',sans-serif;letter-spacing:1.5px;color:#9fe8dc;text-decoration:none;background:#08201be8;border:1px solid #1e5f52;border-radius:20px;padding:5px 14px;box-shadow:0 2px 8px #000a}
+a.homelnk:hover{color:#fff;border-color:#2fbfae}
+.rack{position:relative;max-width:1240px;margin:28px auto 34px;padding:20px 24px 24px;
+ background:linear-gradient(180deg,#0f2420,#0a1a16 55%,#071310);
+ border:1px solid #1e5f52;border-radius:14px;
+ box-shadow:0 24px 60px #000000b0,inset 0 1px 0 #ffffff12,inset 0 -18px 30px #00000066}
+.rack::before,.rack::after{content:'';position:absolute;top:-8px;bottom:-8px;width:26px;z-index:2;border-radius:6px;
+ border:1px solid #1e5f52;background-repeat:no-repeat;
+ background:
+  radial-gradient(circle 3px at 13px 22px,#7fd8c8 0 2px,#0d2c25 3px),
+  radial-gradient(circle 3px at 13px 50%,#7fd8c8 0 2px,#0d2c25 3px),
+  radial-gradient(circle 3px at 13px calc(100% - 22px),#7fd8c8 0 2px,#0d2c25 3px),
+  linear-gradient(90deg,#0d2c25,#123830 45%,#0d2c25)}
+.rack::before{left:-14px}.rack::after{right:-14px}
+@media(max-width:1330px){.rack::before,.rack::after{display:none}}
+.scr{position:absolute;width:14px;height:14px;border-radius:50%;border:1px solid #123830;z-index:3;
+ background:radial-gradient(circle at 35% 30%,#3f8a7a,#0d2c25 70%)}
+.scr::after{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:1.5px;margin-left:-.75px;background:#0a1a16;transform:rotate(45deg)}
+.scr.tl{top:8px;left:8px}.scr.tr{top:8px;right:8px}.scr.bl{bottom:8px;left:8px}.scr.br{bottom:8px;right:8px}
+.logo{font:italic 900 44px/1 Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#e9fff9;transform:skew(-6deg);
+ text-shadow:2px 2px 0 #2fbfae,4px 4px 0 #07211c;margin:2px 0 4px}
+.logo small{font:700 15px Rajdhani;letter-spacing:4px;color:#7fd8c8;display:block;transform:none;font-style:normal;margin-top:2px}
+.hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 2px}
+button{cursor:pointer;background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:8px;
+ padding:8px 14px;font:700 13px Rajdhani;letter-spacing:1px}
+button:hover{border-color:#2fbfae;color:#fff}
+button.on{background:#1a5c4e;color:#eafff9;border-color:#2fbfae;box-shadow:0 0 10px #2fbfae55}
+button:disabled{opacity:.4;cursor:default}
+select{background:#0d2c25;color:#cfeee6;border:1px solid #1e5f52;border-radius:6px;padding:6px 8px;font:600 13px Rajdhani}
+.big{font:900 15px Rajdhani;letter-spacing:2px;padding:10px 22px;border-radius:10px}
+#play.on{background:#1a5c4e;color:#eafff9}
+.num{width:64px;text-align:center;font:700 14px 'Courier New',monospace}
+.hint{color:#79a89d;font:500 13px Rajdhani;min-height:18px;margin-top:6px}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:16px 0 4px}
+.bar{position:relative;background:#0b211c;border:1px solid #1e5f52;border-radius:10px;padding:10px 6px 8px;
+ text-align:center;cursor:pointer;min-height:76px;user-select:none;transition:border-color .12s}
+.bar:hover{border-color:#2fbfae}
+.bar.sel{border-color:#2fbfae;box-shadow:0 0 12px #2fbfae66;background:#0e2e27}
+.bar.now{border-color:#7fe8d2;box-shadow:0 0 16px #2fbfae99;background:#123a31}
+.bar .nm{font:900 19px Rajdhani;color:#eafff9;letter-spacing:.5px}
+.bar .rn{font:700 11px Rajdhani;color:#5fae9e;letter-spacing:1px;margin-top:2px}
+.bar .bx{position:absolute;top:3px;right:5px;font:700 10px Rajdhani;color:#3a6f63}
+.pkr{position:fixed;inset:0;background:#000a;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.pkr.show{display:flex}
+.pbox{background:#0b211c;border:1px solid #2fbfae;border-radius:14px;padding:18px 20px;max-width:720px;width:100%;
+ box-shadow:0 20px 60px #000c}
+.pbox h3{margin:0 0 8px;font:700 15px Rajdhani;letter-spacing:2px;color:#7fd8c8}
+.prow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pch{background:#0d2c25;border:1px solid #1e5f52;border-radius:8px;padding:7px 11px;cursor:pointer;
+ font:700 14px Rajdhani;color:#cfeee6;text-align:center;min-width:64px}
+.pch:hover{border-color:#2fbfae;color:#fff}
+.pch b{display:block;font-size:15px}
+.pch i{font-style:normal;font-size:10px;color:#5fae9e;letter-spacing:1px}
+.pch.q{min-width:52px}
+.pch.q.on{background:#1a5c4e;border-color:#2fbfae;color:#eafff9}
+.pfoot{display:flex;gap:10px;justify-content:space-between;margin-top:4px;flex-wrap:wrap}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#iwave{width:100%;height:52px;margin-top:12px;background:#071310;border:1px solid #123830;border-radius:8px}
+@media(max-width:900px){.track{grid-template-columns:repeat(4,1fr)}.logo{font-size:34px}}
+</style>
+</head>
+<body>
+<a class="homelnk" href="index.html">&#8962; MAIN PAGE</a>
+<div class="rack">
+ <i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
+ <div class="logo">PEPENATOR COMPOSER<small>CHORD TRACK &amp; INSTRUMENTS</small></div>
+ <div class="hrow">
+  <button id="play" class="big">&#9654; PLAY</button>
+  <button id="stop" class="big">&#9632; STOP</button>
+  <button id="loop" class="on">&#8635; LOOP</button>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">BPM</label>
+  <button id="bmdn" style="padding:8px 10px">&minus;</button>
+  <span class="num" id="bpm">100</span>
+  <button id="bmup" style="padding:8px 10px">+</button>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">KEY</label>
+  <select id="kroot"></select>
+  <select id="kmode"><option value="maj">MAJOR</option><option value="min">MINOR</option></select>
+ </div>
+ <div class="hrow">
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">INSTRUMENT</label>
+  <select id="inst">
+   <option value="Grand Piano">GRAND PIANO</option>
+   <option value="Rhodes Electric">RHODES ELECTRIC</option>
+   <option value="Hammond Organ">HAMMOND ORGAN</option>
+   <option value="Strings Section">STRINGS SECTION</option>
+   <option value="Orchestral Brass">ORCHESTRAL BRASS</option>
+  </select>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">PATTERN</label>
+  <select id="pat">
+   <option value="block">BLOCK CHORDS</option>
+   <option value="arp">ARPEGGIO</option>
+   <option value="strum">STRUM</option>
+   <option value="bass">BASS + CHORD</option>
+  </select>
+  <label style="font:700 12px Rajdhani;letter-spacing:1px;color:#7fd8c8">OCTAVE</label>
+  <button id="ocdn" style="padding:8px 10px">&minus;</button>
+  <span class="num" id="oct">0</span>
+  <button id="ocup" style="padding:8px 10px">+</button>
+ </div>
+ <div class="track" id="track"></div>
+ <div class="foot">
+  <button id="dice">&#127922; DICE PROGRESSION</button>
+  <button id="clear">CLEAR</button>
+  <button id="wav" disabled>&#8607; EXPORT WAV</button>
+ </div>
+ <canvas id="iwave" width="1192" height="52"></canvas>
+ <div class="hint" id="hint">Load samples automatically on first play. Click a bar to choose its chord &mdash; diatonic suggestions follow the key.</div>
+</div>
+<div class="pkr" id="pkr"><div class="pbox">
+ <h3 id="ptitle">BAR 1</h3>
+ <div class="prow" id="palette"></div>
+ <div class="prow" id="roots"></div>
+ <div class="prow" id="quals"></div>
+ <div class="pfoot">
+  <button id="pdel">CLEAR BAR</button>
+  <button id="pclose">CLOSE</button>
+ </div>
+</div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------------- state ---------------- */
+const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLATM={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
+const SVAL={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const QUAL={maj:[0,4,7],min:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],min7:[0,3,7,10],sus4:[0,5,7],sus2:[0,2,7],
+ dim:[0,3,6],m7b5:[0,3,6,10],dim7:[0,3,6,9],aug:[0,4,8],6:[0,4,7,9],m6:[0,3,7,9],add9:[0,4,7,14]};
+const SUF={maj:'',min:'m',7:'7',maj7:'maj7',min7:'m7',sus4:'sus4',sus2:'sus2',dim:'dim',m7b5:'m7b5',dim7:'dim7',aug:'aug',6:'6',m6:'m6',add9:'add9'};
+const MAJSTEPS=[0,2,4,5,7,9,11],MINSTEPS=[0,2,3,5,7,8,10];
+const RNUM_MAJ=['I','ii','iii','IV','V','vi','vii\u00b0'],RNUM_MIN=['i','ii\u00b0','III','iv','v','VI','VII'];
+const DIATONIC_MAJ=['maj','min','min','maj','maj','min','dim'],DIATONIC_MIN=['min','dim','maj','min','min','maj','maj'];
+const SEV=['7','maj7','min7'];
+const INSTR={
+ 'Grand Piano':{f:'acoustic_grand_piano',atk:.003,rel:.35,loop:0,g:.9,
+  syn:{w1:'triangle',w2:'sine',mix:.4,cut:4500}},
+ 'Rhodes Electric':{f:'electric_piano_1',atk:.004,rel:.45,loop:0,g:.9,
+  syn:{w1:'sine',w2:'triangle',mix:.5,cut:3800,dt:3}},
+ 'Hammond Organ':{f:'drawbar_organ',atk:.01,rel:.12,loop:1,g:.75,
+  syn:{w1:'sine',w2:'sine',mix:.5,cut:5000,org:1}},
+ 'Strings Section':{f:'string_ensemble_1',atk:.45,rel:1.3,loop:1,g:.8,
+  syn:{w1:'sawtooth',w2:'sawtooth',mix:.5,cut:2600,dt:8,det:1}},
+ 'Orchestral Brass':{f:'brass_section',atk:.09,rel:.5,loop:1,g:.8,
+  syn:{w1:'sawtooth',w2:'square',mix:.3,cut:2200,dt:5}}};
+const NBAR=8,BEATS=4;
+let keyRoot=0,keyMode='maj',bars=[],bpm=100,inst='Grand Piano',pattern='block',oct=0;
+let selBar=-1,curBar=-1;
+for(let i=0;i<NBAR;i++)bars.push(null);
+/* ---------------- persistence ---------------- */
+function save(){try{localStorage.setItem('pep-composer',JSON.stringify({keyRoot,keyMode,bars,bpm,inst,pattern,oct}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('pep-composer'));if(!d)return;
+ if(typeof d.keyRoot==='number')keyRoot=d.keyRoot;if(d.keyMode)keyMode=d.keyMode;
+ if(Array.isArray(d.bars))for(let i=0;i<NBAR;i++)bars[i]=d.bars[i]||null;
+ if(d.bpm)bpm=d.bpm;if(d.inst&&INSTR[d.inst])inst=d.inst;if(d.pattern)pattern=d.pattern;
+ if(typeof d.oct==='number')oct=Math.max(-2,Math.min(2,d.oct));}catch(e){}}
+/* ---------------- chord helpers ---------------- */
+const qName=(r,q)=>SHARP[(r+keyRoot)%12]+SUF[q];
+function chordMidis(bar,base){
+ const out=[base],steps=keyMode==='maj'?MAJSTEPS:MINSTEPS;
+ const ivs=QUAL[bar.q].slice();
+ if(bar.diatonic!=null){/* keep quality as stored */}
+ for(let k=1;k<ivs.length;k++)if(ivs[k]>=12)out.push(base+ivs[k]);else out.push(base+ivs[k]);
+ return out}
+function barNotes(bar,base){return chordMidis(bar,base)}
+function diatonic(i){const steps=keyMode==='maj'?MAJSTEPS:MINSTEPS;
+ return {r:(keyRoot+steps[i])%12,q:(keyMode==='maj'?DIATONIC_MAJ:DIATONIC_MIN)[i],deg:i}}
+/* ---------------- audio ---------------- */
+let ctx=null,bus=null,playing=false,loop=true,startT=0,step=0,nextT=0,timer=null;
+function ensureCtx(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();
+  bus=ctx.createGain();bus.gain.value=.9;
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=3;
+  bus.connect(comp);comp.connect(ctx.destination);}
+ if(ctx.state==='suspended')ctx.resume();
+ return ctx}
+/* ---- soundfont loader (same CDN as Pepenator V2) ---- */
+const SFN='https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/';
+const fonts={},fTry={},CORE=[];for(let m=36;m<=96;m+=2){CORE.push(nName(m));CORE.push(nFlat(m))}
+function nName(m){return SHARP[m%12]+(Math.floor(m/12)-1)}
+function nFlat(m){const sp=SHARP[m%12];return (FLATM[sp]||sp)+(Math.floor(m/12)-1)}
+function mVal(n){const m=/^([A-G][#b]?)(-?\d+)$/.exec(n);return m&&SVAL[m[1]]!=null?SVAL[m[1]]+12*(+m[2]+1):null}
+function hint(t){$('#hint').textContent=t}
+function font(nm,cb){let f=fonts[nm];
+ if(f&&f.ready){cb&&cb(true);return}
+ if(!f){f=fonts[nm]={ready:0,err:0,bufs:{},js:null};
+  hint('Loading samples: '+nm.replace(/_/g,' ')+' ...');
+  const sc=document.createElement('script');sc.src=SFN+nm+'-mp3.js';
+  sc.onload=()=>{f.js=window.MIDI.Soundfont[nm];decFont(nm)};
+  sc.onerror=()=>{fTry[nm]=(fTry[nm]||0)+1;
+   if(fTry[nm]<3){delete fonts[nm];font(nm,cb)}
+   else{fonts[nm]={ready:0,err:1,bufs:{},js:null};hint('Sample download failed - synth voice is used');cb&&cb(false)}};
+  document.head.appendChild(sc)}
+ else if(cb)setTimeout(()=>cb(!!f.ready),60);
+ decFont(nm)}
+function decFont(nm){const f=fonts[nm];
+ if(!f||!f.js||f.ready||f.err||f.busy||!ctx)return;
+ f.busy=1;
+ const keys=Object.keys(f.js),pri=keys.filter(k=>CORE.indexOf(k)>=0),rest=keys.filter(k=>CORE.indexOf(k)<0);
+ const dec=async(list,fin)=>{for(const k of list){if(!f.bufs[k]){try{const ab=await(await fetch(f.js[k])).arrayBuffer();f.bufs[k]=await ctx.decodeAudioData(ab)}catch(e){}}}
+  if(fin){f.ready=1;f.busy=0;hint('Samples ready: '+nm.replace(/_/g,' ')+' - everything plays as real instrument samples')}else dec(rest,1)};
+ dec(pri,0).catch(()=>{f.busy=0})}
+function sbuf(f,nm,cb){if(f.bufs[nm])return cb(f.bufs[nm]);if(!f.js||!f.js[nm])return cb(null);
+ fetch(f.js[nm]).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{f.bufs[nm]=b;cb(b)}).catch(()=>cb(null))}
+/* ---- voice playback: sample if available, synth fallback ---- */
+function voice(c,dest,inst2,midi,t,dur,vel){
+ const I=INSTR[inst2],f=fonts[I.f];
+ let best=null,bd=1e9;
+ if(f&&f.bufs)for(const k in f.bufs){const mv=mVal(k);if(mv==null)continue;const d=Math.abs(mv-midi);if(d<bd){bd=d;best=f.bufs[k]}}
+ if(!best){if(f&&f.js&&!f.err){sbuf(f,nName(midi),()=>{});return}return synth(c,dest,I,midi,t,dur,vel)}
+ const src=c.createBufferSource();src.buffer=best;src.loop=!!I.loop;
+ src.playbackRate.value=Math.pow(2,bd/12);
+ const g=c.createGain(),pk=vel*I.g;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(pk,t+Math.max(I.atk,.002));
+ const end=t+dur;
+ g.gain.setValueAtTime(pk,Math.max(t,end-I.rel));
+ g.gain.linearRampToValueAtTime(0,end);
+ src.connect(g);g.connect(dest);
+ src.start(t);src.stop(end+.05)}
+function synth(c,dest,I,midi,t,dur,vel){
+ const S=I.syn,fr=440*Math.pow(2,(midi-69)/12);
+ const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=S.cut;
+ const g=c.createGain();
+ const atk=Math.max(I.atk,.005),end=t+dur;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vel*.5,t+atk);
+ g.gain.setValueAtTime(vel*.5,Math.max(t+atk,end-I.rel));
+ g.gain.linearRampToValueAtTime(0,end);
+ const o1=c.createOscillator();o1.type=S.w1;o1.frequency.value=fr;
+ const o2=c.createOscillator();o2.type=S.w2;o2.frequency.value=fr*(S.dt?Math.pow(2,S.dt/1200):1);
+ const g2=c.createGain();g2.gain.value=S.mix;o2.connect(g2);g2.connect(flt);o1.connect(flt);
+ if(S.org){const o3=c.createOscillator();o3.type='sine';o3.frequency.value=fr*2;
+  const g3=c.createGain();g3.gain.value=.3;o3.connect(g3);g3.connect(flt);o3.start(t);o3.stop(end+.05)}
+ flt.connect(g);g.connect(dest);
+ o1.start(t);o2.start(t);o1.stop(end+.05);o2.stop(end+.05)}
+/* ---------------- scheduler ---------------- */
+const spb=()=>60/bpm;
+function scheduleBar(c,dest2b,bar,t0,inst2,pat,bpmv){
+ const beat=60/bpmv,barD=beat*BEATS;
+ const base=48+oct*12;
+ if(!bar)return;
+ const notes=barNotes(bar,base);
+ if(pat==='block'){
+  notes.forEach(m=>voice(c,dest2b,inst2,m,t0,barD-.08,.8));
+ }else if(pat==='arp'){
+  const seq=[];const n=notes.length;
+  for(let i=0;i<8;i++){const m=notes[i%n]+(i>=n?12:0);seq.push(m)}
+  seq.forEach((m,i)=>voice(c,dest2b,inst2,m,t0+i*barD/8,barD/8*.92,i===0?.85:.7));
+ }else if(pat==='strum'){
+  for(let b=0;b<BEATS;b++){const tt=t0+b*beat;
+   notes.forEach((m,i)=>voice(c,dest2b,inst2,m,tt+i*.014,beat*.92,b===0?.85:.7))}
+ }else{ /* bass + chord */
+  const root=notes[0];
+  for(let b=0;b<BEATS;b++)voice(c,dest2b,inst2,root-12,t0+b*beat,beat*.85,b===0?.9:.75);
+  notes.forEach(m=>voice(c,dest2b,inst2,m,t0,barD-.08,.55));
+ }}
+function schedTick(){
+ if(!playing)return;
+ const ahead=.14,stepD=spb()/4;
+ while(nextT<ctx.currentTime+ahead){
+  if(step%(BEATS*4)===0){
+   const bi=(step/(BEATS*4))%NBAR;
+   scheduleBar(ctx,bus,bars[bi],nextT,inst,pattern,bpm);
+   setNow(bi)}
+  step++;nextT+=stepD;
+  if(step>=NBAR*BEATS*4){
+   if(loop){step=0}else{stopPlay();return}}}}
+function setNow(bi){
+ if(curBar>=0&&curBar!==bi){const el=barEls[curBar];el&&el.classList.remove('now')}
+ curBar=bi;const el=barEls[bi];el&&el.classList.add('now')}
+function startPlay(){
+ ensureCtx();
+ Object.keys(INSTR).forEach(k=>font(INSTR[k].f));
+ playing=true;step=0;nextT=ctx.currentTime+.08;startT=nextT;
+ $('#play').classList.add('on');$('#play').innerHTML='&#10074;&#10074; PAUSE';
+ $('#wav').disabled=false;
+ timer=setInterval(schedTick,25)}
+function stopPlay(){
+ playing=false;if(timer){clearInterval(timer);timer=null}
+ $('#play').classList.remove('on');$('#play').innerHTML='&#9654; PLAY';
+ setNow(-1);curBar=-1;drawWave(0)}
+/* ---------------- track UI ---------------- */
+const barEls=[];
+function chordLabel(bar){if(!bar)return '\u2014';return SHARP[(bar.r+keyRoot)%12]+SUF[bar.q]}
+function rnLabel(bar){if(!bar)return '';if(bar.diatonic==null)return '';
+ return (keyMode==='maj'?RNUM_MAJ:RNUM_MIN)[bar.diatonic]}
+function renderTrack(){
+ const tr=$('#track');tr.innerHTML='';barEls.length=0;
+ for(let i=0;i<NBAR;i++){
+  const d=document.createElement('div');d.className='bar'+(i===selBar?' sel':'');
+  d.innerHTML='<div class="bx">'+(i+1)+'</div><div class="nm">'+chordLabel(bars[i])+'</div><div class="rn">'+rnLabel(bars[i])+'</div>';
+  d.onclick=()=>{selBar=i;renderTrack();openPicker(i)};
+  tr.appendChild(d);barEls.push(d)}}
+/* ---------------- chord picker ---------------- */
+let pickBar=-1,pr=0,pq='maj';
+function openPicker(i){
+ pickBar=i;pr=bars[i]?bars[i].r:0;pq=bars[i]?bars[i].q:'maj';
+ $('#ptitle').textContent='BAR '+(i+1);
+ renderPalette();renderRoots();renderQuals();
+ $('#pkr').classList.add('show')}
+function renderPalette(){
+ const p=$('#palette');p.innerHTML='';
+ for(let i=0;i<7;i++){const d=diatonic(i);
+  const el=document.createElement('div');el.className='pch';
+  el.innerHTML='<b>'+SHARP[(d.r)%12]+SUF[d.q]+'</b><i>'+(keyMode==='maj'?RNUM_MAJ:RNUM_MIN)[i]+'</i>';
+  el.onclick=()=>{bars[pickBar]={r:d.r,q:d.q,diatonic:i};save();renderTrack();closePicker()};
+  p.appendChild(el)}}
+function renderRoots(){
+ const p=$('#roots');p.innerHTML='';
+ SHARP.forEach((nm,i)=>{const el=document.createElement('div');el.className='pch q'+(i===pr?' on':'');
+  el.textContent=nm;
+  el.onclick=()=>{pr=i;bars[pickBar]={r:(pr)%12,q:pq,diatonic:null};save();renderTrack();renderRoots()};
+  p.appendChild(el)})}
+function renderQuals(){
+ const p=$('#quals');p.innerHTML='';
+ Object.keys(QUAL).forEach(q=>{const el=document.createElement('div');el.className='pch q'+(q===pq?' on':'');
+  el.textContent=SUF[q]||'maj';
+  el.onclick=()=>{pq=q;bars[pickBar]={r:pr%12,q:q,diatonic:null};save();renderTrack();renderQuals()};
+  p.appendChild(el)})}
+function closePicker(){$('#pkr').classList.remove('show');selBar=-1;renderTrack()}
+$('#pclose').onclick=closePicker;
+$('#pkr').onclick=e=>{if(e.target===$('#pkr'))closePicker()};
+$('#pdel').onclick=()=>{if(pickBar>=0){bars[pickBar]=null;save();renderTrack()}closePicker()};
+/* ---------------- controls ---------------- */
+SHARP.forEach(nm=>{const o=document.createElement('option');o.textContent=nm;$('#kroot').appendChild(o)});
+$('#kroot').selectedIndex=keyRoot;
+$('#kroot').onchange=e=>{keyRoot=SVAL[e.target.value];renderTrack();save()};
+$('#kmode').onchange=e=>{keyMode=e.target.value;renderTrack();save()};
+$('#inst').onchange=e=>{inst=e.target.value;save();ensureCtx();font(INSTR[inst].f)};
+$('#pat').onchange=e=>{pattern=e.target.value;save()};
+$('#bpm').textContent=bpm;
+$('#bmdn').onclick=()=>{bpm=Math.max(50,bpm-5);$('#bpm').textContent=bpm;save()};
+$('#bmup').onclick=()=>{bpm=Math.min(220,bpm+5);$('#bpm').textContent=bpm;save()};
+$('#oct').textContent=(oct>0?'+':'')+oct;
+$('#ocdn').onclick=()=>{oct=Math.max(-2,oct-1);$('#oct').textContent=(oct>0?'+':'')+oct;save()};
+$('#ocup').onclick=()=>{oct=Math.min(2,oct+1);$('#oct').textContent=(oct>0?'+':'')+oct;save()};
+$('#loop').onclick=()=>{loop=!loop;$('#loop').classList.toggle('on',loop)};
+$('#play').onclick=()=>{if(playing)stopPlay();else startPlay()};
+$('#stop').onclick=stopPlay;
+addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
+  e.preventDefault();if(!e.repeat){if(playing)stopPlay();else startPlay()}}
+ if(e.code==='Escape'&&$('#pkr').classList.contains('show'))closePicker()});
+/* ---------------- dice / clear ---------------- */
+$('#dice').onclick=()=>{
+ const pop=[[0,3,4,5],[0,5,3,4],[0,4,5,3],[5,3,0,4],[0,3,5,4],[0,4,3,4]];
+ const pick=pop[Math.floor(Math.random()*pop.length)];
+ for(let i=0;i<NBAR;i++){const d=pick[i%pick.length];bars[i]=Object.assign(diatonic(d))}
+ save();renderTrack();hint('Diatonic progression rolled - click any bar to change it')};
+$('#clear').onclick=()=>{for(let i=0;i<NBAR;i++)bars[i]=null;save();renderTrack();hint('Cleared')};
+/* ---------------- wave strip ---------------- */
+const cw=$('#iwave').getContext('2d');
+function drawWave(pos){
+ cw.clearRect(0,0,1192,52);
+ cw.fillStyle='#071310';cw.fillRect(0,0,1192,52);
+ cw.fillStyle='#123830';
+ for(let i=0;i<NBAR;i++){if(i)cw.fillRect(i*149,0,1,52)}
+ if(curBar>=0){cw.fillStyle='#2fbfae33';cw.fillRect(curBar*149,0,149,52)}
+ if(pos){cw.fillStyle='#2fbfae';cw.fillRect(Math.round(pos*1192),0,2,52)}}
+/* ---------------- WAV export (offline render) ---------------- */
+function toWav(bf){
+ const nCh=2,sr=bf.sampleRate,len=bf.length,chans=[];
+ for(let ch=0;ch<nCh;ch++)chans.push(bf.getChannelData(ch));
+ const dataLen=len*nCh*2,bufLen=44+dataLen,ab=new ArrayBuffer(bufLen),v=new DataView(ab);
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,'RIFF');v.setUint32(4,bufLen-8,true);ws(8,'WAVE');ws(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,nCh,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*2,true);v.setUint16(32,nCh*2,true);
+ v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,dataLen,true);
+ let o=44;
+ for(let i=0;i<len;i++)for(let ch=0;ch<nCh;ch++){const x=Math.max(-1,Math.min(1,chans[ch][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+ return new Blob([ab],{type:'audio/wav'})}
+$('#wav').onclick=async()=>{
+ ensureCtx();
+ const btn=$('#wav');btn.disabled=true;btn.textContent='RENDERING ...';
+ hint('Rendering offline (sample-accurate) ...');
+ try{
+  const beat=60/bpm,dur=NBAR*BEATS*beat+.8;
+  const sr=ctx.sampleRate;
+  const oc=new OfflineAudioContext(2,Math.ceil(dur*sr),sr);
+  const og=oc.createGain();og.gain.value=.9;
+  const oc2=oc.createDynamicsCompressor();oc2.threshold.value=-10;oc2.ratio.value=3;
+  og.connect(oc2);oc2.connect(oc.destination);
+  for(let i=0;i<NBAR;i++)scheduleBar(oc,og,bars[i],.05+i*BEATS*beat,inst,pattern,bpm);
+  const out=await oc.startRendering();
+  const blob=toWav(out);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='pepenator-composer.wav';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  hint('Exported pepenator-composer.wav (16-bit stereo, '+dur.toFixed(1)+' s)')
+ }catch(e){hint('Export failed: '+e.message)}
+ btn.disabled=false;btn.innerHTML='&#8607; EXPORT WAV'};
+/* ---------------- init ---------------- */
+load();
+$('#kroot').selectedIndex=keyRoot;
+$('#kmode').value=keyMode;
+$('#inst').value=inst;
+$('#pat').value=pattern;
+$('#bpm').textContent=bpm;
+$('#oct').textContent=(oct>0?'+':'')+oct;
+renderTrack();
+drawWave(0);
+/* pre-decode fonts once audio can exist (browsers allow ctx after gesture; queued here too) */
+const waitIv=setInterval(()=>{if(!window.AudioContext)return;clearInterval(waitIv)},400);
+</script>
+</body>
+</html>
