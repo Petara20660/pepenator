@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPENATOR MASTER — finishing station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d0c11;color:#eee9df;font:500 14px Rajdhani,'Segoe UI',sans-serif;padding:14px 16px 46px;
+ background-image:radial-gradient(1100px 460px at 50% -90px,#241d1233,transparent)}
+a.homelnk{position:fixed;top:10px;left:10px;z-index:9999;font:700 12px Rajdhani,'Segoe UI',sans-serif;letter-spacing:1.5px;color:#d8c89a;text-decoration:none;background:#151310e8;border:1px solid #4a4030;border-radius:20px;padding:5px 14px;box-shadow:0 2px 8px #000a}
+a.homelnk:hover{color:#fff;border-color:#ffb020}
+.rack{position:relative;max-width:1240px;margin:28px auto 34px;padding:20px 24px 24px;
+ background:linear-gradient(180deg,#1b1820,#141218 55%,#0f0e13);
+ border:1px solid #3a3226;border-radius:14px;
+ box-shadow:0 24px 60px #000000b0,inset 0 1px 0 #ffffff12,inset 0 -18px 30px #00000066}
+.rack::before,.rack::after{content:'';position:absolute;top:-8px;bottom:-8px;width:26px;z-index:2;border-radius:6px;
+ border:1px solid #4a4030;background-repeat:no-repeat;
+ background:
+  radial-gradient(circle at 50% 34px,#8a7a55 0 2.5px,#241f18 4px,#171310 6px,transparent 7px),
+  radial-gradient(circle at 50% 50%,#8a7a55 0 2.5px,#241f18 4px,#171310 6px,transparent 7px),
+  radial-gradient(circle at 50% calc(100% - 34px),#8a7a55 0 2.5px,#241f18 4px,#171310 6px,transparent 7px),
+  linear-gradient(180deg,#2c2720,#1b1712 60%,#141110)}
+.rack::before{left:-32px}
+.rack::after{right:-32px}
+.scr{position:absolute;width:15px;height:15px;border-radius:50%;z-index:3;
+ background:linear-gradient(45deg,transparent 42%,#0a0805 42% 58%,transparent 58%),
+  radial-gradient(circle at 35% 30%,#a8986f 0 2px,#5a4f38 3px,#241f18 5px,#0d0b08 7px);
+ box-shadow:0 1px 2px #000,inset 0 0 0 1px #0a0805}
+.scr.tl{top:8px;left:8px}.scr.tr{top:8px;right:8px}.scr.bl{bottom:8px;left:8px}.scr.br{bottom:8px;right:8px}
+@media(max-width:1330px){.rack::before,.rack::after{display:none}}
+header{display:block;margin-bottom:12px}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:10px}
+.logo{line-height:1}
+.wm span{font:900 32px Orbitron,'Segoe UI',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 14px #ffb02055}
+.model{font:900 14px Orbitron,sans-serif;color:#191307;background:linear-gradient(#ffc247,#d99414);border-radius:4px;padding:2px 8px;margin-left:8px;vertical-align:6px;box-shadow:0 0 12px #ffb02055}
+.logo small{display:block;font:600 10px Rajdhani;letter-spacing:4px;color:#a89870;margin-top:3px}
+button{cursor:pointer;font:600 13px Rajdhani,'Segoe UI',sans-serif;color:#efe7d6;background:linear-gradient(#2b261f,#1d1913);border:1px solid #4a4030;border-radius:6px;padding:7px 12px}
+button:hover{border-color:#ffb020;color:#fff}
+button.on{background:linear-gradient(#ffc247,#d99414);color:#191307;border-color:#ffc247;box-shadow:0 0 12px #ffb02044}
+button:disabled{opacity:.45;cursor:default}
+select{background:#211d16;color:#efe7d6;border:1px solid #4a4030;border-radius:6px;padding:6px 8px;font:600 13px Rajdhani}
+label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-spacing:1px;color:#a89870}
+#hint{color:#b8a980;font:500 13px Rajdhani;min-height:18px;margin-top:2px}
+.deck{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;padding:14px 16px;margin-bottom:14px;
+ background:linear-gradient(180deg,#1d1a14,#161310);border:1px solid #3a3226;border-radius:10px}
+#seek{flex:1;min-width:220px;accent-color:#ffb020;height:6px}
+.time{font:600 13px "Courier New",monospace;color:#ffc247;min-width:104px;text-align:center}
+#fname{font:600 13px Rajdhani;color:#8f815f;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meters{display:flex;gap:14px;align-items:center}
+.mbox{width:140px;height:40px;background:#0a0908;border:1px solid #3a3226;border-radius:6px}
+.mbox canvas{display:block;width:100%;height:100%}
+.mlbl{font:700 10px Rajdhani;letter-spacing:2px;color:#a89870;text-align:center;margin-top:2px}
+.gr{width:60px;height:40px;background:#0a0908;border:1px solid #3a3226;border-radius:6px}
+.gr canvas{display:block;width:100%;height:100%}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.mod{background:linear-gradient(180deg,#1d1a14,#141118);border:1px solid #3a3226;border-radius:10px;padding:12px 10px 10px}
+.mod h3{margin:0 0 10px;font:700 11px Rajdhani;letter-spacing:2.5px;color:#ffc247;border-bottom:1px solid #3a3226;padding-bottom:6px}
+.krow{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:space-around}
+.kw{display:flex;flex-direction:column;align-items:center;width:74px;cursor:ns-resize;user-select:none}
+.knob{width:46px;height:46px;border-radius:50%;position:relative;
+ background:radial-gradient(circle at 35% 30%,#3a3428,#1b1812 70%);border:2px solid #4a4030;box-shadow:0 3px 8px #0009,inset 0 1px 0 #ffffff18}
+.knob i{position:absolute;left:50%;top:3px;width:3px;height:17px;margin-left:-1.5px;background:linear-gradient(#ffe9b0,#ffb020);border-radius:2px;transform-origin:50% 20px;transform:rotate(var(--a,0deg))}
+.kw:hover .knob{border-color:#ffb020}
+.kw label{font:700 10px Rajdhani;letter-spacing:1px;color:#a89870;margin-top:6px}
+.kw output{font:600 11px "Courier New",monospace;color:#ffc247}
+.actions{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;padding:12px 16px;
+ background:linear-gradient(180deg,#1d1a14,#161310);border:1px solid #3a3226;border-radius:10px}
+.actions .sp{flex:1}
+.btnbig{font-size:15px;padding:9px 22px}
+@media(max-width:760px){.deck{gap:10px}.mbox{width:110px}}
+</style>
+</head>
+<body>
+<a class="homelnk" href="index.html" title="Back to main page">&#8962; MAIN PAGE</a>
+<div class="rack">
+<i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
+<header>
+<div class="hrow">
+ <div class="logo"><div class="wm"><span>PEPENATOR</span><b class="model">MASTER</b></div><small>FINISHING STATION</small></div>
+ <button id="loadf">&#128193; LOAD FILE</button><input id="file" type="file" accept="audio/*" style="display:none">
+ <span id="fname">no file loaded</span>
+</div>
+</header>
+<div class="deck">
+ <button id="play" class="btnbig" disabled>&#9654; PLAY</button>
+ <button id="stop" disabled>&#9632; STOP</button>
+ <button id="loop" disabled>&#8635; LOOP</button>
+ <input id="seek" type="range" min="0" max="1000" value="0" disabled>
+ <span class="time" id="time">0:00 / 0:00</span>
+ <div class="meters">
+  <div><div class="mbox"><canvas id="min" width="300" height="80"></canvas></div><div class="mlbl">INPUT</div></div>
+  <div><div class="mbox"><canvas id="mout" width="300" height="80"></canvas></div><div class="mlbl">OUTPUT</div></div>
+  <div><div class="gr"><canvas id="mgr" width="128" height="80"></canvas></div><div class="mlbl">GR</div></div>
+ </div>
+</div>
+<div class="mods">
+ <div class="mod"><h3>EQ</h3><div class="krow">
+  <div class="kw" data-id="hp"><div class="knob"><i></i></div><label>HP</label><output></output></div>
+  <div class="kw" data-id="lsf"><div class="knob"><i></i></div><label>LOW F</label><output></output></div>
+  <div class="kw" data-id="lsg"><div class="knob"><i></i></div><label>LOW G</label><output></output></div>
+  <div class="kw" data-id="mf"><div class="knob"><i></i></div><label>MID F</label><output></output></div>
+  <div class="kw" data-id="mg"><div class="knob"><i></i></div><label>MID G</label><output></output></div>
+  <div class="kw" data-id="hsf"><div class="knob"><i></i></div><label>HIGH F</label><output></output></div>
+  <div class="kw" data-id="hsg"><div class="knob"><i></i></div><label>HIGH G</label><output></output></div>
+ </div></div>
+ <div class="mod"><h3>COMPRESSOR</h3><div class="krow">
+  <div class="kw" data-id="ct"><div class="knob"><i></i></div><label>THRESH</label><output></output></div>
+  <div class="kw" data-id="cr"><div class="knob"><i></i></div><label>RATIO</label><output></output></div>
+  <div class="kw" data-id="ca"><div class="knob"><i></i></div><label>ATTACK</label><output></output></div>
+  <div class="kw" data-id="crl"><div class="knob"><i></i></div><label>RELEASE</label><output></output></div>
+ </div></div>
+ <div class="mod"><h3>COLOR</h3><div class="krow">
+  <div class="kw" data-id="drv"><div class="knob"><i></i></div><label>DRIVE</label><output></output></div>
+  <div class="kw" data-id="wid"><div class="knob"><i></i></div><label>WIDTH</label><output></output></div>
+ </div></div>
+ <div class="mod"><h3>LIMITER &amp; OUT</h3><div class="krow">
+  <div class="kw" data-id="ceil"><div class="knob"><i></i></div><label>CEILING</label><output></output></div>
+  <div class="kw" data-id="og"><div class="knob"><i></i></div><label>OUTPUT</label><output></output></div>
+ </div></div>
+</div>
+<div class="actions">
+ <button id="ab">A/B: <b id="ablbl">PROCESSED</b></button>
+ <label class="t">PRESETS
+  <select id="preset">
+   <option value="">-- choose --</option>
+   <option value="stream">Streaming / balanced</option>
+   <option value="club">Club / loud</option>
+   <option value="glue">Glue / gentle</option>
+   <option value="podcast">Podcast / voice</option>
+   <option value="bright">Bright / air</option>
+  </select>
+ </label>
+ <span class="sp"></span>
+ <label class="t">WAV <select id="bits"><option value="16">16-bit</option><option value="24" selected>24-bit</option></select></label>
+ <button id="wav" class="btnbig" disabled>&#8607; EXPORT WAV</button>
+</div>
+<div id="hint">Load a finished mix (WAV/MP3/M4A), dial in the chain, A/B against the original, then export. Space = play/pause.</div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* ---------------- parameters ---------------- */
+const CFG={
+ hp:  {min:20,  max:400, step:1,   v:30,   fmt:v=>Math.round(v)+' Hz'},
+ lsf: {min:60,  max:320, step:2,   v:100,  fmt:v=>Math.round(v)+' Hz'},
+ lsg: {min:-12, max:12,  step:.5,  v:1,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
+ mf:  {min:300, max:6000,step:10,  v:1500, fmt:v=>v>=1000?(v/1000).toFixed(1)+' kHz':Math.round(v)+' Hz'},
+ mg:  {min:-12, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
+ hsf: {min:2000,max:14000,step:50, v:8000, fmt:v=>(v/1000).toFixed(1)+' kHz'},
+ hsg: {min:-12, max:12,  step:.5,  v:1.5,  fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'},
+ ct:  {min:-60, max:0,   step:.5,  v:-18,  fmt:v=>v.toFixed(1)+' dB'},
+ cr:  {min:1,   max:20,  step:.5,  v:2.5,  fmt:v=>v.toFixed(1)+':1'},
+ ca:  {min:1,   max:100, step:1,   v:25,   fmt:v=>Math.round(v)+' ms'},
+ crl: {min:10,  max:1000,step:10,  v:250,  fmt:v=>Math.round(v)+' ms'},
+ drv: {min:0,   max:100, step:1,   v:8,    fmt:v=>Math.round(v)+' %'},
+ wid: {min:0,   max:200, step:5,   v:105,  fmt:v=>Math.round(v)+' %'},
+ ceil:{min:-6,  max:-.1, step:.1,  v:-1,   fmt:v=>v.toFixed(1)+' dB'},
+ og:  {min:-24, max:12,  step:.5,  v:0,    fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB'}};
+const P={};Object.keys(CFG).forEach(k=>P[k]=CFG[k].v);
+const DEF=JSON.parse(JSON.stringify(P));
+/* ---------------- audio ---------------- */
+let ctx=null,buf=null,src=null,abOn=true,playing=false,loop=false,startT=0,offT=0,pausedAt=0;
+let gWet=null,gDry=null,outG=null,live=null,compN=null,inSpl=null;
+function ensureCtx(){
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==='suspended')ctx.resume();
+ return ctx}
+function driveCurve(amount){
+ const a=amount*7,n=1024,c=new Float32Array(n);
+ for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*(1+a))/Math.tanh(1+a)}
+ return c}
+function makeWidth(c){
+ const spl=c.createChannelSplitter(2),mer=c.createChannelMerger(2);
+ const mid=c.createGain(),side=c.createGain(),invL=c.createGain(),invR=c.createGain(),gL=c.createGain(),gR=c.createGain();
+ mid.gain.value=.5;side.gain.value=.525;invL.gain.value=-1;invR.gain.value=-1;
+ spl.connect(mid,0);spl.connect(mid,1);
+ spl.connect(side,0);spl.connect(invL,1);invL.connect(side);
+ mid.connect(gL);mid.connect(gR);
+ side.connect(gL);side.connect(invR);invR.connect(gR);
+ gL.connect(mer,0,0);gR.connect(mer,0,1);
+ return {input:spl,output:mer,set(w){side.gain.value=.525*w}}}
+function buildChain(c,dest,p){
+ const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=p.hp;hp.Q.value=.7;
+ const ls=c.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=p.lsf;ls.gain.value=p.lsg;
+ const pk=c.createBiquadFilter();pk.type='peaking';pk.frequency.value=p.mf;pk.gain.value=p.mg;pk.Q.value=.9;
+ const hs=c.createBiquadFilter();hs.type='highshelf';hs.frequency.value=p.hsf;hs.gain.value=p.hsg;
+ const comp=c.createDynamicsCompressor();
+ comp.threshold.value=p.ct;comp.knee.value=6;comp.ratio.value=p.cr;
+ comp.attack.value=p.ca/1000;comp.release.value=p.crl/1000;
+ const sh=c.createWaveShaper();sh.curve=driveCurve(p.drv/100);sh.oversample='2x';
+ const wd=makeWidth(c);wd.set(p.wid/100);
+ const lim=c.createDynamicsCompressor();
+ lim.threshold.value=p.ceil;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;
+ hp.connect(ls);ls.connect(pk);pk.connect(hs);hs.connect(comp);comp.connect(sh);sh.connect(wd.input);wd.output.connect(lim);
+ lim.connect(dest);
+ return {input:hp,limiter:lim,comp:comp,hp:hp,ls:ls,pk:pk,hs:hs,sh:sh,wd:wd}}
+function applyAll(){
+ if(!live)return;
+ live.hp.frequency.value=P.hp;
+ live.ls.frequency.value=P.lsf;live.ls.gain.value=P.lsg;
+ live.pk.frequency.value=P.mf;live.pk.gain.value=P.mg;
+ live.hs.frequency.value=P.hsf;live.hs.gain.value=P.hsg;
+ live.comp.threshold.value=P.ct;live.comp.ratio.value=P.cr;
+ live.comp.attack.value=P.ca/1000;live.comp.release.value=P.crl/1000;
+ live.sh.curve=driveCurve(P.drv/100);
+ live.wd.set(P.wid/100);
+ live.lim.threshold.value=P.ceil;
+ if(outG)outG.gain.value=Math.pow(10,P.og/20)}
+/* ---------------- playback wiring ---------------- */
+function wireSource(s){
+ s.connect(inSpl);          /* input meter */
+ s.connect(gWet);s.connect(gDry)}
+function stopSrc(){
+ if(src){try{src.stop()}catch(e){}src.disconnect();src=null}
+ playing=false}
+function startAt(t){
+ src=ctx.createBufferSource();src.buffer=buf;src.loop=loop;
+ wireSource(src);
+ src.onended=()=>{if(src&&playing){pausedAt=0;stopSrc();$('#play').innerHTML='&#9654; PLAY';updTime(0)}};
+ startT=ctx.currentTime;offT=t;src.start(0,t);playing=true;
+ $('#play').innerHTML='&#10074;&#10074; PAUSE'}
+function connectLive(){
+ gWet=ctx.createGain();gDry=ctx.createGain();outG=ctx.createGain();
+ outG.gain.value=Math.pow(10,P.og/20);
+ live=buildChain(ctx,outG,P);
+ compN=live.comp;
+ gWet.connect(live.input);gDry.connect(outG);
+ outG.connect(ctx.destination);
+ const ospl=ctx.createChannelSplitter(2);
+ anOutL=ctx.createAnalyser();anOutR=ctx.createAnalyser();
+ anOutL.fftSize=1024;anOutR.fftSize=1024;anOutL.smoothingTimeConstant=0;anOutR.smoothingTimeConstant=0;
+ ospl.connect(anOutL,0);ospl.connect(anOutR,1);
+ outG.connect(ospl);
+ inSpl=ctx.createChannelSplitter(2);
+ anInL=ctx.createAnalyser();anInR=ctx.createAnalyser();
+ anInL.fftSize=1024;anInR.fftSize=1024;anInL.smoothingTimeConstant=0;anInR.smoothingTimeConstant=0;
+ inSpl.connect(anInL,0);inSpl.connect(anInR,1)}
+let anInL=null,anInR=null,anOutL=null,anOutR=null;
+function play(){
+ if(!buf)return;ensureCtx();
+ if(playing){pausedAt=ctx.currentTime-startT+offT;stopSrc();$('#play').innerHTML='&#9654; PLAY';return}
+ if(!live)connectLive();
+ startAt(pausedAt)}
+function stopAll(){pausedAt=0;stopSrc();$('#play').innerHTML='&#9654; PLAY';updTime(0)}
+$('#play').onclick=play;
+$('#stop').onclick=stopAll;
+$('#loop').onclick=()=>{loop=!loop;$('#loop').classList.toggle('on',loop);if(src)src.loop=loop};
+addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
+  e.preventDefault();if(!e.repeat&&buf)play()}});
+/* seek */
+let seekDrag=false;
+$('#seek').addEventListener('mousedown',()=>seekDrag=true);
+addEventListener('mouseup',()=>seekDrag=false);
+$('#seek').oninput=e=>{
+ if(!buf)return;
+ pausedAt=e.target.value/1000*buf.duration;updTime(pausedAt)};
+$('#seek').onchange=e=>{
+ if(!buf||!ctx)return;
+ pausedAt=e.target.value/1000*buf.duration;
+ if(playing){stopSrc();startAt(pausedAt)}};
+/* ---------------- file loading ---------------- */
+$('#loadf').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ $('#fname').textContent='decoding '+f.name+' ...';
+ ensureCtx();
+ try{
+  const ab=await f.arrayBuffer();
+  buf=await new Promise((res,rej)=>{
+   const r=ctx.decodeAudioData(ab,res,rej);
+   if(r&&r.then)r.then(res,rej)});
+  $('#fname').textContent=f.name+' \u2014 '+buf.duration.toFixed(1)+' s, '+buf.sampleRate+' Hz';
+  ['#play','#stop','#loop','#seek','#wav'].forEach(s=>$(s).disabled=false);
+  pausedAt=0;updTime(0);
+  $('#hint').textContent='Loaded. PLAY to audition, A/B compares with the original, EXPORT WAV saves the master. Space = play/pause.';
+ }catch(err){
+  $('#fname').textContent='could not decode file';
+  $('#hint').textContent='Decode failed \u2014 try WAV, MP3 or M4A.'}};
+/* ---------------- A/B ---------------- */
+$('#ab').onclick=()=>{
+ abOn=!abOn;
+ $('#ablbl').textContent=abOn?'PROCESSED':'ORIGINAL';
+ if(gWet){
+  gWet.gain.setTargetAtTime(abOn?1:0,ctx.currentTime,.02);
+  gDry.gain.setTargetAtTime(abOn?0:1,ctx.currentTime,.02)}};
+/* ---------------- presets ---------------- */
+const PRESETS={
+ stream:{hp:30,lsf:100,lsg:1,mf:1500,mg:0,hsf:8000,hsg:1.5,ct:-18,cr:2.5,ca:25,crl:250,drv:8,wid:105,ceil:-1,og:0},
+ club:{hp:30,lsf:100,lsg:2,mf:3000,mg:-1,hsf:9000,hsg:2,ct:-20,cr:4,ca:20,crl:180,drv:20,wid:115,ceil:-.3,og:0},
+ glue:{hp:25,lsf:90,lsg:.5,mf:1200,mg:-.5,hsf:9000,hsg:1,ct:-24,cr:2,ca:40,crl:400,drv:5,wid:100,ceil:-1,og:0},
+ podcast:{hp:80,lsf:120,lsg:.5,mf:2500,mg:1.5,hsf:10000,hsg:1,ct:-26,cr:3,ca:15,crl:200,drv:6,wid:90,ceil:-1,og:1.5},
+ bright:{hp:30,lsf:90,lsg:0,mf:2000,mg:1,hsf:6000,hsg:3,ct:-16,cr:2,ca:20,crl:200,drv:10,wid:110,ceil:-.8,og:0}};
+$('#preset').onchange=e=>{
+ const p=PRESETS[e.target.value];if(!p)return;
+ Object.keys(p).forEach(k=>{P[k]=p[k];syncKnob(k)});
+ applyAll();
+ $('#hint').textContent='Preset loaded: '+e.target.options[e.target.selectedIndex].text};
+/* ---------------- knobs ---------------- */
+function syncKnob(k){
+ const el=document.querySelector('.kw[data-id="'+k+'"]');if(!el)return;
+ const c=CFG[k],t=(P[k]-c.min)/(c.max-c.min);
+ el.querySelector('.knob').style.setProperty('--a',(t*270-135)+'deg');
+ el.querySelector('output').textContent=c.fmt(P[k])}
+Object.keys(CFG).forEach(k=>{
+ const el=document.querySelector('.kw[data-id="'+k+'"]'),c=CFG[k];
+ let drag=null;
+ const setFromY=y=>{
+  const t=Math.max(0,Math.min(1,(drag.y0-(y-drag.y1))/150));
+  P[k]=c.min+t*(c.max-c.min);
+  if(c.step)P[k]=Math.round(P[k]/c.step)*c.step;
+  P[k]=Math.max(c.min,Math.min(c.max,P[k]));
+  syncKnob(k);applyAll()};
+ el.addEventListener('mousedown',e=>{drag={y0:e.clientY,y1:e.clientY};e.preventDefault()});
+ addEventListener('mousemove',e=>{if(drag)setFromY(e.clientY)});
+ addEventListener('mouseup',()=>drag=null);
+ el.addEventListener('wheel',e=>{
+  e.preventDefault();
+  P[k]=Math.max(c.min,Math.min(c.max,P[k]+(e.deltaY<0?1:-1)*(c.step||1)));
+  syncKnob(k);applyAll()},{passive:false});
+ el.addEventListener('dblclick',()=>{P[k]=DEF[k];syncKnob(k);applyAll()});
+ syncKnob(k)});
+/* ---------------- meters + time ---------------- */
+const cmin=$('#min').getContext('2d'),cmout=$('#mout').getContext('2d'),cmgr=$('#mgr').getContext('2d');
+const pkIn=[0,0],pkOut=[0,0];let grPk=0;
+const td=new Float32Array(1024);
+function meter(cm,anL,anR,pks){
+ cm.clearRect(0,0,300,80);
+ [anL,anR].forEach((an,ch)=>{
+  if(!an)return;
+  an.getFloatTimeDomainData(td);
+  let pk=0;
+  for(let i=0;i<td.length;i++){const v=Math.abs(td[i]);if(v>pk)pk=v}
+  pks[ch]=Math.max(pk,pks[ch]*.92);
+  const db=20*Math.log10(pks[ch]+1e-9);
+  const t=Math.max(0,Math.min(1,(db+60)/60));
+  const y=ch?42:6,h=32;
+  cm.fillStyle='#141210';cm.fillRect(0,y,300,h);
+  cm.fillStyle=cm.createLinearGradient?cm.fillStyle:'#2fbf4f';
+  const g=cm.createLinearGradient(0,0,300,0);
+  g.addColorStop(0,'#2fbf4f');g.addColorStop(.72,'#ffc247');g.addColorStop(1,'#e8482f');
+  cm.fillStyle=g;cm.fillRect(0,y,Math.round(300*t),h);
+  cm.strokeStyle='#000';cm.strokeRect(.5,y+.5,299,h-1);
+  cm.fillStyle='#fff';cm.fillRect(Math.max(0,Math.round(300*t)-2),y,2,h)})}
+function drawGR(){
+ cmgr.clearRect(0,0,128,80);
+ const r=compN?Math.abs(compN.reduction||0):0;
+ grPk=Math.max(r,grPk*.9);
+ const h=Math.round(80*Math.min(1,grPk/24));
+ cmgr.fillStyle='#141210';cmgr.fillRect(0,0,128,80);
+ cmgr.fillStyle='#e8a02f';cmgr.fillRect(0,80-h,128,h);
+ cmgr.fillStyle='#6b5c3a';cmgr.font='10px monospace';
+ cmgr.fillText('-'+grPk.toFixed(1)+'dB',8,14)}
+function fmt(t){t=Math.max(0,t||0);return Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2)}
+function updTime(t){
+ if(!buf){$('#time').textContent='0:00 / 0:00';return}
+ const cur=t!==undefined?t:(playing?ctx.currentTime-startT+offT:pausedAt);
+ $('#time').textContent=fmt(cur)+' / '+fmt(buf.duration);
+ if(!seekDrag)$('#seek').value=Math.round(1000*Math.min(1,cur/buf.duration))}
+(function raf(){
+ if(anOutL)meter(cmout,anOutL,anOutR,pkOut);
+ if(anInL)meter(cmin,anInL,anInR,pkIn);
+ drawGR();
+ if(buf)updTime();
+ requestAnimationFrame(raf)})();
+/* ---------------- WAV export ---------------- */
+function toWav(bf,bits){
+ const nCh=2,sr=bf.sampleRate,len=bf.length,bytes=bits/8;
+ const chans=[];for(let ch=0;ch<nCh;ch++)chans.push(bf.getChannelData(ch));
+ const dataLen=len*nCh*bytes,bufLen=44+dataLen;
+ const ab=new ArrayBuffer(bufLen),v=new DataView(ab);
+ const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,'RIFF');v.setUint32(4,bufLen-8,true);ws(8,'WAVE');ws(12,'fmt ');
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,nCh,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*bytes,true);v.setUint16(32,nCh*bytes,true);
+ v.setUint16(34,bits,true);ws(36,'data');v.setUint32(40,dataLen,true);
+ let o=44;
+ for(let i=0;i<len;i++)for(let ch=0;ch<nCh;ch++){
+  const s=Math.max(-1,Math.min(1,chans[ch][i]));
+  if(bits===16){v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}
+  else{const q=Math.round(s*8388607);v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}}
+ return new Blob([ab],{type:'audio/wav'})}
+$('#wav').onclick=async()=>{
+ if(!buf)return;
+ const btn=$('#wav');btn.disabled=true;btn.textContent='RENDERING ...';
+ $('#hint').textContent='Rendering offline (sample-accurate, no clock drift) ...';
+ try{
+  const oc=new OfflineAudioContext(2,buf.length,buf.sampleRate);
+  const s=oc.createBufferSource();s.buffer=buf;
+  const og=oc.createGain();og.gain.value=Math.pow(10,P.og/20);
+  const ch=buildChain(oc,og,P);
+  s.connect(ch.input);s.start(0);
+  const out=await oc.startRendering();
+  const blob=toWav(out,parseInt($('#bits').value));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='pepenator-master.wav';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $('#hint').textContent='Exported pepenator-master.wav ('+$('#bits').value+'-bit stereo, ceiling '+P.ceil.toFixed(1)+' dB).';
+ }catch(e){$('#hint').textContent='Export failed: '+e.message}
+ btn.disabled=false;btn.innerHTML='&#8607; EXPORT WAV'};
+</script>
+</body>
+</html>
