@@ -100,6 +100,32 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  .actions{padding:10px 10px}
  button{padding:8px 12px}
 }
+@media(max-width:600px){
+ body{padding:54px 8px 32px}
+ .rack{padding:14px 8px 18px}
+ a.homelnk,a.nextlnk{top:6px;font-size:9px;padding:6px 7px;letter-spacing:.5px}
+ a.homelnk{left:6px}a.nextlnk{right:6px}
+ .hrow{gap:8px}
+ #fname{flex:1 1 100%;max-width:100%}
+ .deck{align-items:stretch}
+ #seek{flex:1 1 100%;min-width:0}
+ .time{flex:1;min-width:0}
+ .meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .mbox,.gr{width:100%;max-width:none}
+ .loud{grid-column:1/-1;justify-content:space-around}
+ .mods{grid-template-columns:minmax(0,1fr)}
+ .krow{justify-content:center}
+ .kw{width:72px;min-height:44px}
+ .knob{width:48px;height:48px}
+ .actions .sp{display:none}
+ .actions button{flex:1 1 calc(50% - 10px)}
+ select,input[type=number]{font-size:16px}
+}
+@media(pointer:coarse){
+ a.homelnk,a.nextlnk{min-height:44px;display:flex;align-items:center}
+ button,select,input[type=number]{min-height:44px;touch-action:manipulation}
+ input[type=range]{min-height:36px}
+}
 </style>
 </head>
 <body>
@@ -424,7 +450,7 @@ Object.keys(CFG).forEach(k=>{
    P[k]=Math.max(c.min,Math.min(c.max,P[k]));
    syncKnob(k);applyAll()};
   el.onpointermove=mv;
-  el.onpointerup=()=>el.onpointermove=null;
+  el.onpointerup=el.onpointercancel=()=>el.onpointermove=null;
   e.preventDefault()});
  el.addEventListener('wheel',e=>{
   e.preventDefault();

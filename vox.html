@@ -56,6 +56,38 @@ a.homelnk{position:fixed;top:10px;left:10px;z-index:9999;font:700 12px Rajdhani,
 a.homelnk:hover{color:#fff;border-color:#00e5ff}
 a.nextlnk{position:fixed;top:10px;right:10px;z-index:9999;font:700 12px Rajdhani,"Segoe UI",sans-serif;letter-spacing:1.5px;color:#ffd28f;text-decoration:none;background:#0e1226e8;border:1px solid #6f5a31;border-radius:20px;padding:5px 14px;box-shadow:0 2px 8px #000a;backdrop-filter:blur(3px)}
 a.nextlnk:hover{color:#fff;border-color:#f4a028}
+#downloads[hidden]{display:none}
+#downloadlinks{display:flex;flex-direction:column;gap:8px}
+#downloadlinks a{display:block;padding:12px;border:1px solid var(--y);border-radius:6px;color:var(--y);overflow-wrap:anywhere;touch-action:manipulation}
+@media(max-width:600px){
+ body{padding:54px 8px 14px}
+ .rig{padding:10px 8px 14px;border-width:2px}
+ .top{gap:8px}
+ .logo span{font-size:24px}
+ #lcd{flex:1 1 100%;min-width:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+ #meter{flex:0 1 120px;max-width:100%}
+ .row{gap:7px}
+ .row>button{flex:1 1 calc(50% - 7px);min-width:0}
+ .sec{padding:10px 8px}
+ #presets,#sigpresets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .knobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}
+ .knob{width:48px;height:48px}
+ .kwrap label{overflow-wrap:anywhere}
+ .kwrap select,#kwd{width:100%;min-height:44px;font-size:16px}
+ .mixrow{gap:10px}
+ .mixrow label{flex:1 1 calc(50% - 10px);min-width:0}
+ .mixrow input[type=range]{width:100%;min-height:36px}
+ .wavrow{flex-wrap:wrap}
+ a.homelnk,a.nextlnk{top:6px;font-size:9px;padding:6px 7px;letter-spacing:.5px}
+ a.homelnk{left:6px}a.nextlnk{right:6px}
+}
+@media(max-width:360px){.knobs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(pointer:coarse){
+ a.homelnk,a.nextlnk{min-height:44px;display:flex;align-items:center}
+ button{min-height:44px;touch-action:manipulation}
+ select,input[type=range]{font-size:16px}
+ #downloadlinks a{min-height:44px}
+}
 </style></head><body>
 <a class="homelnk" href="index.html" title="Back to main page">&#8962; MAIN PAGE</a>
 <a class="nextlnk" href="master.html" title="Next stage for your song: master your finished mix in Pepenator Master">NEXT STAGE: MASTER &#9654;</a>
@@ -78,8 +110,9 @@ a.nextlnk:hover{color:#fff;border-color:#f4a028}
   <input type="file" id="bfile" accept="audio/*" hidden>
   <label class="note" style="display:flex;align-items:center;gap:6px">Monitor <input type="checkbox" id="mon" checked></label>
  </div>
+ <div id="downloads" class="sec" hidden><h3>DOWNLOADS</h3><div id="downloadlinks"></div></div>
  <p class="note warn">⚠ Use headphones! Without them the microphone hears the speakers and the effect feeds back.</p>
- <p class="note">Sing or speak through a USB mic, a headset or an audio interface input. Pick an effect, tweak the knobs, record takes and download them.</p>
+ <p class="note">Sing or speak through a USB mic, headset, audio interface or phone microphone. On phones, allow microphone access and use headphones; wired headphones give the lowest latency. If audio stops after a call or app switch, press Mic off and then Start Mic again. Pick an effect, tweak the knobs, record takes and download them.</p>
 
  <div class="sec"><h3>VOCAL MIXER</h3><canvas id="wave"></canvas><canvas id="eqc" width="320" height="90"></canvas><div class="mixrow">
   <label>VOL<input type="range" id="vmix" min="0" max="1.5" step="0.01" value="1"><b id="vmixv">1.00</b></label>
@@ -116,6 +149,7 @@ a.nextlnk:hover{color:#fff;border-color:#f4a028}
 </div>
 <script>
 const $=s=>document.querySelector(s);
+const MOBILE=matchMedia('(pointer:coarse)').matches,IO_BUFFER=MOBILE?1024:512;
 let ctx=null,src=null,stream=null,panic=0,bkBuf=null,bkSrc=null,clipT=0,ph=0;
 const RA={on:false,bufs:[]},RB={on:false,bufs:[]};
 const P={kft:$('#kft'),khs:$('#khs')};
@@ -126,7 +160,7 @@ let vocAmt=0,mdAmt=0,mdQv=1,crOv=0,hpF=75;
 const N=()=>ctx.sampleRate;
 const mkDet=()=>{const b=new Float32Array(1024);return i=>{const n=Math.min(i.length,1024);b.copyWithin(0,n);b.set(i.subarray(i.length-n),1024-n);return b}};
 function shifter(r0){
- const node=ctx.createScriptProcessor(512,1,1);
+ const node=ctx.createScriptProcessor(IO_BUFFER,1,1);
  const len=N(),buf=new Float32Array(len);let w=0,phase=0;
  const G=Math.round(.09*N());
  const read=(base,d)=>{let p=(base-d)%len;if(p<0)p+=len;const i0=p|0,fr=p-i0;const a=buf[i0],b=buf[(i0+1)%len];return a+(b-a)*fr};
@@ -163,7 +197,7 @@ function detectF0(d,sr){
  return sr/ds/bl;
 }
 function vocoder(){
- const node=ctx.createScriptProcessor(512,1,1);
+ const node=ctx.createScriptProcessor(IO_BUFFER,1,1);
  const sr=N(),Q=6,centers=[200,420,860,1700,3000,4400];
  const mkc=f=>{const w=2*Math.PI*f/sr,al=Math.sin(w)/(2*Q),a0=1+al;return[al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0]};
  const bd=centers.map(f=>({c:mkc(f),m:{x1:0,x2:0,y1:0,y2:0},s:{x1:0,x2:0,y1:0,y2:0},e:0}));
@@ -424,19 +458,23 @@ document.querySelectorAll('.kwrap[data-id]').forEach(w=>{
  V[id]=+w.dataset.v;DEF[id]=+w.dataset.v;
  P[id]={get value(){return V[id]},set value(v){setK(v)}};
  setK(V[id]);
- kn.onpointerdown=e=>{kn.setPointerCapture(e.pointerId);const y0=e.clientY,v0=V[id];kn.onpointermove=m=>setK(v0+(y0-m.clientY)/(m.shiftKey?600:150)*(b-a));kn.onpointerup=()=>{kn.onpointermove=null}};
+ kn.onpointerdown=e=>{e.preventDefault();kn.setPointerCapture(e.pointerId);const y0=e.clientY,v0=V[id],end=()=>{kn.onpointermove=null};kn.onpointermove=m=>setK(v0+(y0-m.clientY)/(m.shiftKey?600:150)*(b-a));kn.onpointerup=end;kn.onpointercancel=end};
  kn.onwheel=e=>{e.preventDefault();setK(V[id]-Math.sign(e.deltaY)*(b-a)/50)};
  kn.ondblclick=()=>setK(DEF[id]);
 });
 $('#kft').addEventListener('change',applyAll);
-function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+function dl(b,n){
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.textContent='⬇ '+n;
+ if(MOBILE){$('#downloadlinks').appendChild(a);$('#downloads').hidden=false;return a}
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return a;
+}
 $('#mon').onchange=()=>{applyAll();lcd($('#mon').checked?'MONITOR ON':'MONITOR OFF - BACKING STILL PLAYS')};
 ['vmix','vlow','vmid','vhigh','vdess'].forEach(id=>{const el=$('#'+id),lab=$('#'+id+'v');el.oninput=()=>{const v=+el.value;lab.textContent=id==='vmix'?v.toFixed(2):(id==='vdess'?Math.round(v)+'%':(v>0?'+':'')+(v%1?v.toFixed(1):v)+' dB');applyAll();drawEq()};});
 $('#bload').onclick=()=>$('#bfile').click();
 $('#bfile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  if(!ctx)buildGraph();
- if(ctx.state==='suspended')await ctx.resume();
+ if(ctx.state!=='running')try{await ctx.resume()}catch(e){lcd('AUDIO RESUME FAILED - TRY AGAIN');return}
  try{bkBuf=await ctx.decodeAudioData(await f.arrayBuffer())}catch(err){lcd('CANNOT DECODE THIS FILE');return}
  $('#bplay').disabled=false;
  lcd('BACKING LOADED - '+f.name.slice(0,22).toUpperCase()+' ('+bkBuf.duration.toFixed(1)+'S)');
@@ -444,8 +482,9 @@ $('#bfile').onchange=async e=>{
 };
 $('#bloop').onclick=()=>{$('#bloop').classList.toggle('on');lcd('BACKING LOOP '+($('#bloop').classList.contains('on')?'ON':'OFF'))};
 function bkStop(){if(bkSrc){try{bkSrc.stop()}catch(err){}bkSrc=null}$('#bplay').textContent='\u25b6 Play backing'}
-$('#bplay').onclick=()=>{
+$('#bplay').onclick=async()=>{
  if(!bkBuf)return;
+ if(ctx.state!=='running')try{await ctx.resume()}catch(e){lcd('AUDIO RESUME FAILED - TRY AGAIN');return}
  if(bkSrc){bkStop();lcd('BACKING STOPPED');return}
  bkSrc=ctx.createBufferSource();bkSrc.buffer=bkBuf;bkSrc.loop=$('#bloop').classList.contains('on');
  bkSrc.onended=()=>{bkSrc=null;$('#bplay').textContent='\u25b6 Play backing'};
@@ -455,16 +494,27 @@ $('#bplay').onclick=()=>{
 };
 
 $('#start').onclick=async()=>{
- if(!ctx)buildGraph();
- if(ctx.state==='suspended')await ctx.resume();
- if(stream){lcd('MIC ALREADY ON');return}
+ const btn=$('#start');btn.disabled=true;
  try{
+  if(window.isSecureContext===false){lcd('MIC REQUIRES HTTPS');return}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){lcd('WEB AUDIO NOT SUPPORTED');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){lcd('MIC NOT SUPPORTED IN THIS BROWSER');return}
+  if(!ctx)buildGraph();
+  if(ctx.state!=='running')await ctx.resume();
+  if(stream){lcd('MIC ALREADY ON');return}
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
- }catch(e){lcd('MIC PERMISSION DENIED');return}
- src=ctx.createMediaStreamSource(stream);src.connect(inG);
- $('#start').disabled=true;$('#stopmic').disabled=false;$('#rec').disabled=false;
- const la=Math.round(((ctx.outputLatency||ctx.baseLatency||0)+512/N())*1000);
- lcd((curPreset||'CLEAN').toUpperCase()+' - MIC LIVE - OUT ~'+la+' MS');
+  src=ctx.createMediaStreamSource(stream);src.connect(inG);
+  $('#stopmic').disabled=false;$('#rec').disabled=false;
+  const la=Math.round(((ctx.outputLatency||ctx.baseLatency||0)+IO_BUFFER/N())*1000);
+  lcd((curPreset||'CLEAN').toUpperCase()+' - MIC LIVE - OUT ~'+la+' MS');
+ }catch(e){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(src){src.disconnect();src=null}
+  $('#stopmic').disabled=true;$('#rec').disabled=true;
+  const name=e&&e.name||'ERROR';
+  lcd(name==='NotAllowedError'||name==='SecurityError'?'MIC PERMISSION DENIED - CHECK SETTINGS':'MIC/AUDIO START FAILED - '+name);
+ }finally{btn.disabled=!!stream}
 };
 $('#stopmic').onclick=()=>{
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;if(src){src.disconnect();src=null}}
@@ -482,11 +532,12 @@ $('#rec').onclick=()=>{
    const bits=$('#kwd').value==='24-bit'?24:16;
    dl(toWav(ba,N(),bits),'pepenator-vox-take.wav');
    if(bb.length)dl(toWav(bb,N(),bits),'pepenator-vox-voice.wav');
-   lcd('TAKE SAVED ('+bits+'-BIT STEREO)'+(bb.length?' - TAKE + VOICE':'')+' - '+(curPreset||'CLEAN').toUpperCase());
+   lcd((MOBILE?'TAKE READY - USE DOWNLOAD LINKS':'TAKE SAVED')+' ('+bits+'-BIT STEREO)'+(bb.length?' - TAKE + VOICE':'')+' - '+(curPreset||'CLEAN').toUpperCase());
    if(RA.bufs===ba)RA.bufs=[];if(RB.bufs===bb)RB.bufs=[];
   },150);
   return;
  }
+ $('#downloadlinks').querySelectorAll('a').forEach(a=>URL.revokeObjectURL(a.href));$('#downloadlinks').innerHTML='';$('#downloads').hidden=true;
  RA.bufs=[];RB.bufs=[];RA.on=true;RB.on=!!bkBuf;
  $('#rec').classList.add('on');$('#rec').textContent='■ Stop rec';
  lcd('RECORDING ('+$('#kwd').value.toUpperCase()+' STEREO) - '+(curPreset||'CLEAN').toUpperCase()+(bkBuf?' (TAKE + VOICE)':''));
