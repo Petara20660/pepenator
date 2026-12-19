@@ -232,6 +232,35 @@
     border-radius: 4px; padding: 1px 5px; font-size: .8rem; color: var(--text);
   }
   @media (max-width: 640px) { .lcd { flex-direction: column; gap: 6px; } }
+@media(max-width:640px){
+ .wrap{padding:16px 8px 32px}
+ .device{padding:14px 10px 18px;border-radius:12px}
+ .plate{flex-wrap:wrap;gap:8px}
+ .logo{flex-wrap:wrap;transform:none}
+ .logo span{font-size:24px}
+ .logo b{font-size:26px}
+ .lcd{flex-basis:100%;padding:8px;gap:8px}
+ .lcd-it{min-width:calc(50% - 8px);flex:1}
+ .lv{font-size:1rem;white-space:normal;overflow-wrap:anywhere}
+ .selrow,.krow{gap:10px 8px}
+ .rowcap{margin-right:0}
+ .kwrap{min-width:64px}
+ .mch{flex:1 1 calc(50% - 8px);min-width:0}
+ .fader,.mch .vu,.mch .pan{width:100%;max-width:96px}
+ fieldset.hwpanel{padding:10px 8px 12px;min-width:0}
+ #backName{max-width:100%}
+ .hint{overflow-wrap:anywhere}
+ #infotip{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}
+ select,input[type="number"],input[type="text"]{font-size:16px}
+}
+@media(pointer:coarse){
+ button.hw,select,input[type="number"],input[type="text"]{min-height:44px}
+ button.hw{touch-action:manipulation}
+ .sw{width:44px;height:28px}
+ .sw i::after{width:20px;height:20px}
+ .sw input:checked + i::after{left:22px}
+ input[type="number"],input[type="text"],select{font-size:16px}
+}
 </style>
 </head>
 <body>

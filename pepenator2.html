@@ -190,6 +190,52 @@ button.on,.tog.on,.sec .on{background:linear-gradient(#ff2bd6,#a1138f);color:#ff
 .v2row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
 a.homelnk{position:fixed;top:10px;left:10px;z-index:9999;font:700 12px Rajdhani,"Segoe UI",sans-serif;letter-spacing:1.5px;color:#9fd8ff;text-decoration:none;background:#0e1226e8;border:1px solid #31406f;border-radius:20px;padding:5px 14px;box-shadow:0 2px 8px #000a;backdrop-filter:blur(3px)}
 a.homelnk:hover{color:#fff;border-color:#00e5ff}
+@media(max-width:700px){
+ body{padding-top:54px}
+ .rig{min-height:calc(100vh - 54px)}
+ .wood{display:none}
+ main{padding:10px 8px 16px}
+ header{gap:10px}
+ .logo span{font-size:36px}
+ .logo svg{width:min(200px,70vw)}
+ #scope{flex:1 1 100%;min-width:0;height:64px;order:3}
+ .tools{flex:1 1 100%;min-width:0;order:4}
+ #disp{min-width:0;max-width:100%;flex:1;font-size:18px}
+ #pname{max-width:100%}
+ #secs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .sec{width:100%;min-width:0;padding:10px 8px 14px}
+ .ctl{width:72px;min-height:44px}
+ .ctl.k{width:64px}
+ .knob{width:48px;height:48px}
+ #steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .step button,.step select{min-height:36px}
+ .deck{position:relative;bottom:auto;flex-direction:column;overflow:hidden}
+ .lhs{flex:0 0 auto;width:100%;flex-direction:row;justify-content:space-around;border-right:0;border-bottom:3px solid var(--ink);padding:8px}
+ .whl{align-items:center}
+ .wheel{height:80px}
+ .sndnav{width:min(180px,55vw)}
+ .deck .kb{flex:0 0 160px;width:100%;height:160px;min-width:0}
+ a.homelnk,a.nextlnk{top:5px;font-size:9px;padding:5px 7px;letter-spacing:.5px}
+ a.homelnk{left:5px}a.nextlnk{right:5px}
+ #jammer{left:4px!important;right:4px;top:54px!important;width:auto!important;max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px);overflow-y:auto;overscroll-behavior:contain}
+ #jammer .jh{position:sticky;top:0;z-index:8;background:#16365f;cursor:default}
+ #jammer .jrow{gap:4px;margin:6px}
+ #jammer .jb,#jammer .jb.sm{flex:1 1 calc(33% - 4px);min-width:0;min-height:40px;padding:6px 3px;font-size:10px}
+ #jbpm{flex:1 1 100%!important;margin-left:0!important}
+ #jtr{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #jtl{grid-template-columns:minmax(0,1fr)!important}
+ #jhd{display:none}
+ #jcv{max-width:100%}
+ #jsong h4 .jz{margin-left:0;flex-wrap:wrap}
+ #jrs{display:none}
+ #infotip{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}
+}
+@media(pointer:coarse){
+ a.homelnk,a.nextlnk{min-height:44px;display:flex;align-items:center}
+ button,select{min-height:44px;touch-action:manipulation}
+ .knob,.wheel{min-width:44px;min-height:44px}
+ input[type=number],input[type=text],select{font-size:16px}
+}
 </style></head><body>
 <a class="homelnk" href="index.html" title="Back to main page">&#8962; MAIN PAGE</a>
 
@@ -250,7 +296,7 @@ const gn=v=>{const g=ctx.createGain();g.gain.value=v;return g};
 function fmt(c,v){const f=c[6];return f=='hz'?Math.round(hz(v))+' Hz':f=='ct'?v+' ct':f=='s'?(+v).toFixed(2)+' s':f=='%'?v+'%':f=='Hz'?(+v).toFixed(1)+' Hz':f=='bpm'?v:f=='dB'?(+v).toFixed(1)+' dB':(+v).toFixed(2)}
 function ctl(c){const [id,lb,ty,a,b,st]=c;SP[id]=c;const d=document.createElement('div');d.className='ctl'+(ty=='r'?' k':'');d.dataset.id=id;
  d.innerHTML=`<div class="h"><span>${lb}</span><i class="badge" hidden></i><b></b></div>`;let i;
- if(ty=='r'){i=document.createElement('div');i.className='knob';i.tabIndex=0;const set=v=>setP(id,+Math.min(b,Math.max(a,Math.round(v/st)*st)).toFixed(4));i.onpointerdown=e=>{i.setPointerCapture(e.pointerId);const y0=e.clientY,v0=+S[id];i.onpointermove=m=>set(v0+(y0-m.clientY)/(m.shiftKey?600:150)*(b-a));i.onpointerup=()=>{i.onpointermove=null}};i.onwheel=e=>{e.preventDefault();set(+S[id]-Math.sign(e.deltaY)*(b-a)/50)};i.ondblclick=()=>setP(id,D[id])}
+ if(ty=='r'){i=document.createElement('div');i.className='knob';i.tabIndex=0;const set=v=>setP(id,+Math.min(b,Math.max(a,Math.round(v/st)*st)).toFixed(4));i.onpointerdown=e=>{i.setPointerCapture(e.pointerId);const y0=e.clientY,v0=+S[id];i.onpointermove=m=>set(v0+(y0-m.clientY)/(m.shiftKey?600:150)*(b-a));i.onpointerup=i.onpointercancel=()=>{i.onpointermove=null}};i.onwheel=e=>{e.preventDefault();set(+S[id]-Math.sign(e.deltaY)*(b-a)/50)};i.ondblclick=()=>setP(id,D[id])}
  else if(ty=='s'){i=document.createElement('select');a.forEach(o=>i.add(new Option(o)));i.onchange=()=>{setP(id,i.value);i.blur()}}
  else{i=document.createElement('button');i.className='tog';i.onclick=()=>setP(id,S[id]?0:1)}
  els[id]=i;d.append(i);return d}
@@ -572,7 +618,7 @@ function wheel(el,fn,spring){const th=el.firstChild;let v=spring?.5:0;
  const draw=()=>th.style.top=(1-v)*(el.clientHeight-26)+2+'px',
  mv=e=>{const r=el.getBoundingClientRect();v=Math.min(1,Math.max(0,1-(e.clientY-r.top-13)/(r.height-26)));if(spring&&Math.abs(v-.5)<.03)v=.5;draw();fn(v)};
  draw();el.onpointerdown=e=>{start();el.setPointerCapture(e.pointerId);mv(e);el.onpointermove=mv};
- el.onpointerup=()=>{el.onpointermove=null;if(spring){v=.5;draw();fn(v)}}}
+ el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;if(spring){v=.5;draw();fn(v)}}}
 wheel($('#pw'),v=>{if(bendSrc)bendSrc.offset.value=(v-.5)*400},1);
 wheel($('#mw'),v=>{mod=v;ap('ld')},0);
 // ---- keyboard
@@ -753,6 +799,7 @@ function jamStop(){if(seqJR){seqJR=0;$('#seqjrec').classList.remove('on');playin
   if(d.t==='r'&&!d.mv){const p=snapv((x/tl.zoom+tl.scroll)*16,4),was=jam.run;if(was)jamStop();jam.stopPos=p;if(was)jamStart()}
   if(d.t==='c'&&d.mv){jam.undo={add:[],rm:[],mv:[{c:d.c,s:d.s0,k:d.k0}]};jamKill(s=>s.c===d.c);jamMsg('CLIP MOVED')}
   if(d.t==='t'&&d.mv){jam.undo={add:[],rm:[],tr:[{c:d.c,v:{start:d.s0,off:d.o0,steps:d.n0}}]};jamKill(s=>s.c===d.c);jamMsg('CLIP TRIMMED')}});
+ cv.addEventListener('pointercancel',()=>{if(!drag)return;const d=drag;drag=null;if(d.t==='c'&&d.mv){d.c.start=d.s0;d.c.k=d.k0}else if(d.t==='t'&&d.mv){d.c.start=d.s0;d.c.off=d.o0;d.c.steps=d.n0}});
  cv.addEventListener('dblclick',e=>{const[x,y]=xy(e);if(y<tl.RH)return;const hit=hitAt(x,y);if(!hit)return;const inp=document.createElement('input'),x0=(hit.start/16-tl.scroll)*tl.zoom;inp.value=hit.name||'';inp.maxLength=24;inp.className='jren';
   inp.style.cssText='position:absolute;z-index:5;left:'+(cv.offsetLeft+Math.max(0,x0))+'px;top:'+(cv.offsetTop+tl.RH+hit.k*tl.LH+2)+'px;width:'+Math.max(100,Math.min(180,hit.steps/16*tl.zoom))+'px';g('#jtl').appendChild(inp);inp.focus();inp.select();
   let fin=0;const done=ok=>{if(fin)return;fin=1;if(ok)hit.name=inp.value.trim();inp.remove()};inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')done(1);if(ev.key==='Escape')done(0)};inp.onblur=()=>done(1)});
@@ -774,13 +821,13 @@ function jamStop(){if(seqJR){seqJR=0;$('#seqjrec').classList.remove('on');playin
  g('#jmon').onclick=e=>{jam.mon=jam.mon?0:1;e.currentTarget.classList.toggle('on',!!jam.mon);if(jam.monG)jam.monG.gain.value=jam.mon?1:0;if(jam.mon)jamMsg('MONITOR ON - USE HEADPHONES')};
  g('#jclose').onclick=()=>el.classList.remove('open');$('#jopen').onclick=()=>{el.classList.toggle('open');jamRefresh()};
  const h=g('#jhead');let dx=0,dy=0,dr=0;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dr=1;const r=el.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;h.setPointerCapture(e.pointerId)});
- h.addEventListener('pointermove',e=>{if(!dr)return;el.style.left=Math.max(0,Math.min(innerWidth-Math.min(el.offsetWidth,innerWidth)-4,e.clientX-dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-70,e.clientY-dy))+'px';ui.x=parseFloat(el.style.left);ui.y=parseFloat(el.style.top)});h.addEventListener('pointerup',()=>{dr=0;store()});
+ h.addEventListener('pointermove',e=>{if(!dr)return;el.style.left=Math.max(0,Math.min(innerWidth-Math.min(el.offsetWidth,innerWidth)-4,e.clientX-dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-70,e.clientY-dy))+'px';ui.x=parseFloat(el.style.left);ui.y=parseFloat(el.style.top)});h.addEventListener('pointerup',()=>{dr=0;store()});h.addEventListener('pointercancel',()=>{dr=0;store()});
  let ui={w:560,tlh:232,more:0,mini:0,x:null,y:118};try{Object.assign(ui,JSON.parse(localStorage.getItem('pepenator.jammer.ui')||'{}'))}catch(e){}
  const store=()=>{try{localStorage.setItem('pepenator.jammer.ui',JSON.stringify(ui))}catch(e){}};
- const lay=()=>{ui.w=Math.max(460,Math.min(Math.min(1300,innerWidth-16),ui.w));ui.tlh=Math.max(30+8*22,Math.min(30+8*72,ui.tlh));el.style.width=ui.w+'px';const big=ui.w>=760,LH=(ui.tlh-30)/8;tl.RH=30;tl.LH=LH;cv.style.height=ui.tlh+'px';el.style.setProperty('--lh',LH+'px');el.style.setProperty('--hw',big?'200px':'150px');
+ const lay=()=>{ui.w=Math.max(280,Math.min(Math.min(1300,innerWidth-16),ui.w));ui.tlh=Math.max(30+8*22,Math.min(30+8*72,ui.tlh));el.style.width=ui.w+'px';const big=ui.w>=760,LH=(ui.tlh-30)/8;tl.RH=30;tl.LH=LH;cv.style.height=ui.tlh+'px';el.style.setProperty('--lh',LH+'px');el.style.setProperty('--hw',big?'200px':'150px');
   el.classList.toggle('more',!!ui.more);el.classList.toggle('mini',!!ui.mini);el.classList.toggle('tsm',LH<36);g('#jmore').textContent=ui.more?'Less':'More';
   if(ui.x===null)ui.x=Math.max(8,innerWidth-ui.w-20);const ww=Math.min(ui.w,innerWidth-8);el.style.left=Math.max(0,Math.min(innerWidth-ww-4,ui.x))+'px';el.style.top=Math.max(0,Math.min(innerHeight-70,ui.y))+'px'};
- const rs=g('#jrs');let rz=null;rs.addEventListener('pointerdown',e=>{rz={x:e.clientX,y:e.clientY,w:ui.w,t:ui.tlh};rs.setPointerCapture(e.pointerId);e.stopPropagation()});rs.addEventListener('pointermove',e=>{if(!rz)return;ui.w=rz.w+e.clientX-rz.x;ui.tlh=rz.t+e.clientY-rz.y;lay()});rs.addEventListener('pointerup',()=>{rz=null;store()});
+ const rs=g('#jrs');let rz=null;rs.addEventListener('pointerdown',e=>{rz={x:e.clientX,y:e.clientY,w:ui.w,t:ui.tlh};rs.setPointerCapture(e.pointerId);e.stopPropagation()});rs.addEventListener('pointermove',e=>{if(!rz)return;ui.w=rz.w+e.clientX-rz.x;ui.tlh=rz.t+e.clientY-rz.y;lay()});rs.addEventListener('pointerup',()=>{rz=null;store()});rs.addEventListener('pointercancel',()=>{rz=null;store()});
  g('#jmore').onclick=()=>{ui.more=ui.more?0:1;lay();store()};g('#jmin').onclick=()=>{ui.mini=ui.mini?0:1;lay();store()};window.addEventListener('resize',lay);lay();
  const view=()=>{const d=60/S.bpm/4,maxB=Math.ceil(600/(d*16)),vis=cv.clientWidth/tl.zoom;if(jam.run){const pb=jamPos()/16;if(pb>tl.scroll+vis*.9||pb<tl.scroll)tl.scroll=Math.max(0,pb-vis*.1)}
   tl.scroll=Math.max(0,Math.min(Math.max(0,maxB-vis),tl.scroll));scr.max=Math.max(0,maxB-vis);if(document.activeElement!==scr)scr.value=tl.scroll;jamDraw(cv);
