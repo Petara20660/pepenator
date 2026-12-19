@@ -115,12 +115,12 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
  <p class="tag">A complete music studio that runs entirely in your browser — no install, no plugins, no downloads. Play the retro synthesizer, build beats with the groove sequencer, load your beat into the 8-track Jammer and record your tracks over it, sing through the Vox vocal effects, and master your finished song — with your mouse, keyboard, USB/MIDI keyboard or microphone.</p>
  <div class="btns">
   <a class="btn" href="#play">Play now</a>
-  <a class="btn ghost" href="#how">How it works</a>
+  <a class="btn ghost" href="#how">Production flow</a>
  </div>
 </div></header>
 
 <section id="instruments"><div class="wrap">
- <h2>Instruments</h2>
+ <h2>Instruments &amp; tools</h2>
  <p class="lead">The Pepenator family grows over time. Every instrument is a single HTML file that runs offline in any modern browser.</p>
  <div class="cards">
   <div class="card">
@@ -167,18 +167,34 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
  </div>
 </div></section>
 
-<section id="play"><div class="wrap">
- <h2>Play right here</h2>
- <p class="lead">Open the instrument, press <b>Start Audio</b>, pick a sound from the library and play with your mouse or keyboard. Everything runs locally in your browser.</p><p class="lead" style="font-size:15px">Tip: press the <b>Info</b> button in the top row of the instrument, then hover over any knob, switch or section — a tooltip explains what every control does. It is the easiest way to walk through all the settings while you play.</p>
+<section id="playing"><div class="wrap">
+ <h2>Playing &amp; controls</h2>
+ <p class="lead">Three ways to play — pick whichever suits you, or combine them.</p>
+ <div class="grid">
+  <div class="blk"><h4>Mouse &amp; touch</h4><p>Click or tap the on-screen keyboard (49 keys, C2–C6). Drag across the keys to glissando. The pitch and mod wheels respond to dragging, just like the real thing.</p></div>
+  <div class="blk"><h4>Computer keyboard</h4><p>Two octaves at your fingertips. Press <b>Escape</b> at any time to silence everything (panic).</p></div>
+  <div class="blk"><h4>USB / MIDI keyboard</h4><p>Connect any MIDI keyboard — Chrome and Edge support Web MIDI directly. Pitch bend, sustain pedal (CC64) and mod wheel (CC1) work out of the box.</p></div>
+ </div>
+ <table>
+  <tr><th>Keys</th><th>Notes</th></tr>
+  <tr><td class="k">Z S X D C V G B H N J M</td><td>Lower octave: C3 … B3</td></tr>
+  <tr><td class="k">Q 2 W 3 E R 5 T 6 Y 7 U</td><td>Upper octave: C4 … B4</td></tr>
+  <tr><td class="k">I 9 O 0 P</td><td>Upper extensions: C5 … E5</td></tr>
+  <tr><td class="k">Escape</td><td>Panic — stop all sound</td></tr>
+ </table>
+ <h3>MIDI Learn</h3>
+ <p class="lead" style="font-size:15px">Click <b>MIDI Learn</b>, click any knob on the panel, then move a knob or fader on your MIDI keyboard — the two are linked and the link is remembered. Clear the whole map with one button whenever you like.</p>
+</div></section>
+
+<section id="retro"><div class="wrap" id="play">
+ <h2>Pepenator Retro</h2>
+ <p class="lead">A complete subtractive synthesizer, faithful to the classics: oscillators into a filter, shaped by envelopes, dressed with effects. Every control on the panel is real and immediately audible.</p>
+ <p class="lead">Open the instrument, press <b>Start Audio</b>, pick a sound from the library and play with your mouse or keyboard. Everything runs locally in your browser.</p>
+ <p class="lead" style="font-size:15px">Tip: press the <b>Info</b> button in the top row of the instrument, then hover over any knob, switch or section — a tooltip explains what every control does. It is the easiest way to walk through all the settings while you play.</p>
  <div class="embed">
   <img src="device-retro.png" alt="Pepenator Retro synthesizer">
   <div class="openrow"><a class="openbtn" href="pepenator.html">OPEN DEVICE &#9656;</a><span class="opentip">opens in its own window &mdash; best experience full screen</span></div>
  </div>
-</div></section>
-
-<section id="retro"><div class="wrap">
- <h2>Pepenator Retro — how it works</h2>
- <p class="lead">A complete subtractive synthesizer, faithful to the classics: oscillators into a filter, shaped by envelopes, dressed with effects. Every control on the panel is real and immediately audible.</p>
 
  <h3>Sound engine</h3>
  <div class="grid">
@@ -213,7 +229,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
 </div></section>
 
 <section id="jammer"><div class="wrap">
- <h2>Jammer — how it works</h2>
+ <h2>Jammer — recording &amp; arranging</h2>
  <p class="lead">The Jammer is an 8-track loop recorder that lives inside Pepenator Retro. It records what you play, keeps everything on one synced clock and turns your improvisations into finished songs.</p>
  <div class="grid">
   <div class="blk"><h4>Recording</h4><p>Arm a track and the Jammer waits for the next bar start, then records. Record the synth, a microphone or line input, or both. Overdub mode stacks new takes on top of the track; Replace mode swaps the track for the new take. A count-in of one bar of clicks can lead you in, and the metronome is never recorded. <b>Punch</b> mode records only inside the loop region you draw on the ruler, and <b>Auto-stop</b> ends each take exactly one loop length after it starts.</p></div>
@@ -236,7 +252,7 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
 </div></section>
 
 <section id="vox"><div class="wrap">
- <h2>Pepenator Vox &mdash; sing through the effects</h2>
+ <h2>Pepenator Vox &mdash; vocal effects</h2>
  <p class="lead">A vocal effects processor in the browser: pick one of 24 presets or dial in your own sound, then record your take and download it. Load a backing track to sing over, watch the live waveform, and take home both the full mix and a voice-only track. Sing or speak through a USB microphone, a headset or the input of an audio interface. Full instructions: read the <a href="vox-manual.html">Pepenator Vox user guide</a>.</p>
  <div class="embed">
   <img src="device-vox.png" alt="Pepenator Vox vocal effects processor">
@@ -248,25 +264,6 @@ footer{padding:34px 0 50px;color:var(--dim);font-size:13.5px;border-top:1px soli
   <div class="blk"><h4>Recording takes</h4><p>Press <b>Rec take</b> to record your performance with the effect applied, then press again to stop &mdash; the take downloads automatically as a <b>stereo WAV</b> audio file (16 or 24-bit), ready to drop into the Jammer, Logic or any editor. Load your own song or sample as a <b>backing track</b> and sing over it: when a backing is loaded, every take is saved twice &mdash; as the full mix with the backing and as a <b>voice-only</b> track you can drop into your own production. The <b>Mute</b> button silences output instantly without stopping the recording, and a live waveform window shows your level with a <b>CLIP</b> warning before the sound breaks up. A dedicated <b>Vocal mixer</b> adds a volume fader, an easy three-band EQ (Low / Mid / High) and a <b>De-Esser</b> that automatically softens harsh s and t sounds — all baked into the recorded WAV.</p></div>
   <div class="blk"><h4>Local &amp; private</h4><p>Everything runs locally in your browser &mdash; your voice is never uploaded or stored anywhere. No install, no plugins, no account.</p></div>
  </div>
-</div></section>
-
-<section id="playing"><div class="wrap">
- <h2>Playing the instruments</h2>
- <p class="lead">Three ways to play — pick whichever suits you, or combine them.</p>
- <div class="grid">
-  <div class="blk"><h4>Mouse &amp; touch</h4><p>Click or tap the on-screen keyboard (49 keys, C2–C6). Drag across the keys to glissando. The pitch and mod wheels respond to dragging, just like the real thing.</p></div>
-  <div class="blk"><h4>Computer keyboard</h4><p>Two octaves at your fingertips. Press <b>Escape</b> at any time to silence everything (panic).</p></div>
-  <div class="blk"><h4>USB / MIDI keyboard</h4><p>Connect any MIDI keyboard — Chrome and Edge support Web MIDI directly. Pitch bend, sustain pedal (CC64) and mod wheel (CC1) work out of the box.</p></div>
- </div>
- <table>
-  <tr><th>Keys</th><th>Notes</th></tr>
-  <tr><td class="k">Z S X D C V G B H N J M</td><td>Lower octave: C3 … B3</td></tr>
-  <tr><td class="k">Q 2 W 3 E R 5 T 6 Y 7 U</td><td>Upper octave: C4 … B4</td></tr>
-  <tr><td class="k">I 9 O 0 P</td><td>Upper extensions: C5 … E5</td></tr>
-  <tr><td class="k">Escape</td><td>Panic — stop all sound</td></tr>
- </table>
- <h3>MIDI Learn</h3>
- <p class="lead" style="font-size:15px">Click <b>MIDI Learn</b>, click any knob on the panel, then move a knob or fader on your MIDI keyboard — the two are linked and the link is remembered. Clear the whole map with one button whenever you like.</p>
 </div></section>
 
 <section id="roadmap"><div class="wrap">
