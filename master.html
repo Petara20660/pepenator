@@ -64,7 +64,7 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
 .mod{background:linear-gradient(180deg,#20130a,#150c06);border:1px solid #4a2e14;border-radius:10px;padding:12px 10px 10px}
 .mod h3{margin:0 0 10px;font:700 11px Rajdhani;letter-spacing:2.5px;color:#ff9c33;border-bottom:1px solid #4a2e14;padding-bottom:6px}
 .krow{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:space-around}
-.kw{display:flex;flex-direction:column;align-items:center;width:74px;cursor:ns-resize;user-select:none}
+.kw{display:flex;flex-direction:column;align-items:center;width:74px;cursor:ns-resize;user-select:none;touch-action:none}
 .knob{width:46px;height:46px;border-radius:50%;position:relative;
  background:radial-gradient(circle at 35% 30%,#3a2410,#1a0f06 70%);border:2px solid #5f3d18;box-shadow:0 3px 8px #0009,inset 0 1px 0 #ffffff18}
 .knob i{position:absolute;left:50%;top:3px;width:3px;height:17px;margin-left:-1.5px;background:linear-gradient(#ffd9a0,#ff7a1a);border-radius:2px;transform-origin:50% 20px;transform:rotate(var(--a,0deg))}
@@ -75,7 +75,31 @@ label.t{display:flex;gap:6px;align-items:center;font:700 11px Rajdhani;letter-sp
  background:linear-gradient(180deg,#221408,#160d06);border:1px solid #4a2e14;border-radius:10px}
 .actions .sp{flex:1}
 .btnbig{font-size:15px;padding:9px 22px}
-@media(max-width:760px){.deck{gap:10px}.mbox{width:110px}}
+@media(max-width:760px){
+ body{padding:54px 10px 40px}
+ .rack{margin:0 auto 20px;padding:16px 12px 18px}
+ .wm span{font-size:34px}
+ .model{font-size:11px;padding:2px 6px;vertical-align:4px}
+ a.homelnk,a.nextlnk{font-size:10px;padding:4px 10px;letter-spacing:1px}
+ .hrow{gap:8px 12px}
+ #fname{max-width:150px;font-size:12px}
+ .deck{gap:10px;padding:12px 10px}
+ #seek{min-width:130px}
+ .time{min-width:86px;font-size:12px}
+ .meters{flex-wrap:wrap;gap:8px;width:100%}
+ .mbox{width:calc(46vw - 30px);max-width:150px;height:auto;aspect-ratio:300/80}
+ .gr{width:calc(30vw - 20px);max-width:64px;height:auto;aspect-ratio:128/80}
+ .loud{margin-left:0;gap:6px}
+ .lbox{width:70px;height:46px}
+ .lbox b{font-size:15px}
+ .mods{grid-template-columns:1fr}
+ .krow{gap:6px 4px}
+ .kw{width:64px}
+ .knob{width:42px;height:42px}
+ .knob i{transform-origin:50% 18px;height:15px}
+ .actions{padding:10px 10px}
+ button{padding:8px 12px}
+}
 </style>
 </head>
 <body>
