@@ -92,7 +92,7 @@ a.nextlnk:hover{color:#fff;border-color:#f4a028}
  <button id="clear">Clear</button><button id="rand">Random</button>
  <button id="save">Save</button><button id="load">Load</button>
  <button id="ibtn">ℹ INFO</button>
- <button id="wav">⤓ WAV</button><select id="loops"><option value="1">1 loop</option><option value="2" selected>2 loops</option><option value="4">4 loops</option></select>
+ <button id="wav">⤓ WAV</button><button id="send" title="Render the current groove and open it in Retro Jammer with BPM and loop ready">Send to Retro</button><select id="loops"><option value="1">1 loop</option><option value="2" selected>2 loops</option><option value="4">4 loops</option></select>
 </div>
 <div id="info"><div class="ig">
  <div><b>▶ PLAY / ■ STOP</b> — käynnistää ja pysäyttää grooven. Myös välilyönti toimii play/stop-näppäimenä.</div>
@@ -269,20 +269,45 @@ function toWav(buf){const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.g
  v.setUint32(24,sr,1);v.setUint32(28,sr*4,1);v.setUint16(32,4,1);v.setUint16(34,16,1);ws(36,'data');v.setUint32(40,n*4,1);
  let o=44;for(let i=0;i<n;i++){v.setInt16(o,Math.max(-1,Math.min(1,L[i]))*32767,1);v.setInt16(o+2,Math.max(-1,Math.min(1,R[i]))*32767,1);o+=4}
  return new Blob([ab],{type:'audio/wav'})}
-$('#wav').onclick=async()=>{
- const loops=+$('#loops').value,sd=60/bpmV/4,sws=swPct/100*sd,dur=loops*len*sd+1.2;
+async function renderGroove(loops,handoff=false){
+ const sd=60/bpmV/4,sws=swPct/100*sd,dur=loops*len*sd+(handoff?0:1.2),offset=handoff?0:.05;
  const c=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);
  const mst=c.createGain();mst.gain.value=mvol;
  const drv=c.createWaveShaper();drv.curve=driveCurve(drvAmt);drv.oversample='2x';
  const cm2=c.createDynamicsCompressor();cm2.threshold.value=-12;cm2.knee.value=20;cm2.ratio.value=3;cm2.attack.value=.004;cm2.release.value=.18;
  mst.connect(drv);drv.connect(cm2);cm2.connect(c.destination);
  const K=KITS[kit]||KITS.basic;
- for(let L=0;L<loops;L++)for(let i=0;i<len;i++){const t=.05+(L*len+i)*sd+(i%2?sws:0);
+ for(let L=0;L<loops;L++)for(let i=0;i<len;i++){const t=offset+(L*len+i)*sd+(i%2?sws:0);
   for(const ln of LANES){const s=ln.steps[i];if(s&&!ln.mute)drumHit(c,cm2,ln.id,K,(s==2?1:.72)*ln.vol,t)}}
- hint('Rendering WAV ('+loops+' loop'+(loops>1?'s':'')+') ...');
+ hint(handoff?'Preparing Retro handoff ...':'Rendering WAV ('+loops+' loop'+(loops>1?'s':'')+') ...');
  const buf=await c.startRendering();
- const url=URL.createObjectURL(toWav(buf)),a=document.createElement('a');a.href=url;a.download='pepenator-beats.wav';a.click();
+ if(handoff){const fade=Math.min(256,buf.length);for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);for(let i=0;i<fade;i++){const gain=i/fade;d[i]*=gain;d[d.length-1-i]*=gain}}}
+ return {blob:toWav(buf),bpm:bpmV,steps:len,sampleRate:buf.sampleRate,duration:buf.duration};
+}
+function openHandoffDB(){
+ return new Promise((resolve,reject)=>{const req=indexedDB.open('pepenator-handoff',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('beats'))db.createObjectStore('beats')};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open handoff database'))});
+}
+async function saveHandoff(record){
+ const db=await openHandoffDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction('beats','readwrite'),store=tx.objectStore('beats'),cutoff=Date.now()-86400000;
+  store.put(record,record.id);
+  store.openCursor().onsuccess=e=>{const cursor=e.target.result;if(!cursor)return;if(!cursor.value.createdAt||cursor.value.createdAt<cutoff)cursor.delete();cursor.continue()};
+  const fail=()=>{db.close();reject(tx.error||new Error('Could not save Retro handoff'))};
+  tx.oncomplete=()=>{db.close();resolve(record)};tx.onerror=fail;tx.onabort=fail});
+}
+$('#wav').onclick=async()=>{
+ const loops=+$('#loops').value,result=await renderGroove(loops,false);
+ const url=URL.createObjectURL(result.blob),a=document.createElement('a');a.href=url;a.download='pepenator-beats.wav';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),5000);hint('WAV exported: pepenator-beats.wav')};
+$('#send').onclick=async()=>{
+ const btn=$('#send');btn.disabled=true;btn.textContent='PREPARING ...';
+ try{
+  const result=await renderGroove(1,true),id=window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+  await saveHandoff({id:id,version:1,name:(grSel.value||'Custom groove').slice(0,80),blob:result.blob,bpm:result.bpm,steps:result.steps,sampleRate:result.sampleRate,duration:result.duration,createdAt:Date.now()});
+  location.href='pepenator.html?jam=1&handoff='+encodeURIComponent(id);
+ }catch(e){hint('Retro handoff failed: '+e.message);btn.disabled=false;btn.textContent='Send to Retro'}};
 /* ================= init ================= */
 applyGroove(GROOVES['House 124']);grSel.value='House 124';
 </script>

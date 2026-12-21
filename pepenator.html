@@ -255,12 +255,12 @@ var fx={},RS={Room:.7,Hall:2.4,Cathedral:5};function ap(id){
  case'flf':fx.ffb.gain.value=S.flf;break;
  case'cmp':fx.comp.threshold.value=-24*S.cmp;fx.comp.ratio.value=1+11*S.cmp;break;}}
 SEC.forEach(([t,cs,cl])=>{const s=document.createElement('section');s.className='sec'+(cl?' '+cl:'');s.innerHTML=`<h3><span>${t}</span></h3>`;cs.forEach(c=>s.append(ctl(c)));$('#secs').append(s)});
-$('#bpmhost').append(ctl(['bpm','BPM (Arp + Sequencer)','r',60,200,1,'bpm']));$('#bpmhost').append(ctl(['slen','Length','s',['4','6','8','12','16']]),ctl(['swg','Swing','r',0,.5,.01]));
+$('#bpmhost').append(ctl(['bpm','BPM (Arp + Sequencer)','r',50,200,1,'bpm']));$('#bpmhost').append(ctl(['slen','Length','s',['4','6','8','12','16']]),ctl(['swg','Swing','r',0,.5,.01]));
 Object.keys(D).filter(k=>k!=='kit').forEach(k=>setP(k,D[k]));
 if(MV!==null)setP('mvol',MV);
 // ---- audio engine
 function start(){
- if(ctx){if(ctx.state!='running')ctx.resume();return}
+ if(ctx){if(ctx.state!='running')ctx.resume();if(window.applyHandoff)window.applyHandoff();return}
  ctx=new(window.AudioContext||window.webkitAudioContext)();
  master=gn(S.vol*levelTrim);outG=gn(S.mvol);const comp=ctx.createDynamicsCompressor();an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);
  bus=gn(1);pre=gn(1);tg=gn(1);pn=ctx.createStereoPanner();bus.connect(tg);tg.connect(pn);
@@ -284,7 +284,7 @@ function start(){
  lfo=ctx.createOscillator();lfoP=gn(0);lfoF=gn(0);lfoT=gn(0);lfoN=gn(0);fx.vo=ctx.createOscillator();fx.to=ctx.createOscillator();fx.vo.connect(lfoP);lfo.connect(lfoF);fx.to.connect(lfoT);lfo.connect(lfoN);lfoT.connect(tg.gain);lfoN.connect(pn.pan);lfo.start();fx.vo.start();fx.to.start();
  bendSrc=ctx.createConstantSource();bendSrc.offset.value=0;bendSrc.start();
  ['vol','mvol','lr','ld','dt','fb','dm','rev','dis','crb','eqL','eqM','eqH','fl','flr','flf','cmp','vib','vbr','trm','trr'].forEach(ap);
- $('#start').textContent='Audio on';$('#start').classList.add('on');setInterval(tick,25);}
+ $('#start').textContent='Audio on';$('#start').classList.add('on');setInterval(tick,25);if(window.applyHandoff)window.applyHandoff();}
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,start,{once:true}));
 $('#start').onclick=start;
 const lvl=(v,t)=>{const dt=t-v.t0;return dt<=0?0:dt<v.A?v.pk*dt/v.A:v.pk*(v.S+(1-v.S)*Math.exp(-(dt-v.A)/(v.D/3+.001)))};
@@ -714,7 +714,7 @@ function jamRecEnd(r){if(!r||!jam.recs.includes(r))return;jam.recs=jam.recs.filt
  if(jam.replace){const e=c.start+c.steps;jam.clips=jam.clips.filter(x=>{const hit=x.k===c.k&&x.start<e&&x.start+x.steps>c.start;if(hit){u.rm.push(x);jamKill(s=>s.c===x)}return !hit})}
  jam.clips.push(c);jam.undo=u;let lk='';if(!jam.lock){jam.lock=1;jam.songBpm=r.bpm;lk=' - TEMPO LOCKED';if(jam.lockUI)jam.lockUI()}jamMsg('TRK '+(c.k+1)+(u.rm.length?' TAKE REPLACED':' TAKE SAVED')+lk)}
 function jamPlayClip(c,when,off){const d0=60/c.bpm/4,s=ctx.createBufferSource();s.buffer=c.buf;s.playbackRate.value=S.bpm/c.bpm;s.connect(jam.tracks[c.k].g);s.c=c;s.onended=()=>{jam.srcs=jam.srcs.filter(x=>x!==s)};s.start(when,((c.off||0)+off)*d0,(c.steps-off)*d0);jam.srcs.push(s)}
-function jamStart(){if(jam.run)return;start();if(!ctx)return;jamInit();jamKill(()=>true);jam.q=[];jam.pos0=Math.max(0,Math.round(jam.stopPos||0));const ci=jam.cin&&jam.armed?16:0;jam.step=jam.pos0-ci;jam.next=playing?seqNext:ctx.currentTime+.06;jam.curTot=jam.step;jam.curT=jam.next;jam.cnt=0;jam.run=1}
+function jamStart(){if(jam.run||($('#jplay')&&$('#jplay').disabled))return;start();if(!ctx)return;jamInit();jamKill(()=>true);jam.q=[];jam.pos0=Math.max(0,Math.round(jam.stopPos||0));const ci=jam.cin&&jam.armed?16:0;jam.step=jam.pos0-ci;jam.next=playing?seqNext:ctx.currentTime+.06;jam.curTot=jam.step;jam.curT=jam.next;jam.cnt=0;jam.run=1}
 function jamTick(now,la){if(!jam.run)return;const d=60/S.bpm/4;if(jam.next<now-.05){jam.next=now+.02;if(playing){seqNext=jam.next;seqI=((jam.step%(+S.slen))+ +S.slen)%(+S.slen)}}
  while(jam.next<la){let st=jam.step,wr=0;
   if(jam.loop&&jam.loopE>jam.loopS&&st>=jam.loopE&&jam.pos0<jam.loopE){wr=1;st=jam.step=jam.loopS;jam.pos0=Math.min(jam.pos0,st);jam.srcs.forEach(s=>{try{s.stop(jam.next)}catch(e){}});if(jam.recs.length)jamRecStop(jam.next)}
@@ -725,7 +725,7 @@ function jamTick(now,la){if(!jam.run)return;const d=60/S.bpm/4;if(jam.next<now-.
 function jamHome(){const p=jam.loop&&jam.loopE>jam.loopS?jam.loopS:0,was=jam.run;if(was)jamStop();jam.stopPos=p;if(was)jamStart();jamMsg(p?'LOOP START':'SONG START')}
 function jamStop(){if(seqJR){seqJR=0;$('#seqjrec').classList.remove('on');playing=0;q=[];led(-1)}jam.stopPos=jam.run?Math.max(0,Math.round(jamPos())):0;jamRecStop();jam.armed=0;if(jam.recBtn)jam.recBtn.classList.remove('on');jam.run=0;jam.q=[];jam.cur=-1;jam.cnt=0;jamKill(()=>true)}
 (()=>{const el=document.createElement('div');el.id='jammer';
- el.innerHTML=`<div class='jh' id='jhead'><div class='jlogo'><small>PEPENATOR</small>Jammer</div><span id='jtime'></span><div class='jhb'><button class='jx' id='jmore' title='Show or hide extra controls'>More</button><button class='jx' id='jmin' title='Minimize / restore'>–</button><button class='jx' id='jclose'>×</button></div></div><div id='jlcd'></div><div id='jmeter'></div><div class='jrow'><button class='jb' id='jhome' title='To start (Enter)'>⏮ Start</button><button class='jb' id='jplay'>Play</button><button class='jb' id='jstop'>Stop</button><button class='jb rec' id='jrec'>Rec</button><button class='jb' id='jmode' title='Overdub: a new take is added on top of the track. Replace: a new take replaces the track.'>Overdub</button><button class='jb sm' id='jpunch' title='Punch in/out: record only inside the loop region (yellow area). Drag the region on the ruler.'>Punch</button><button class='jb sm' id='jauto' title='Auto-stop: the take ends automatically after exactly one loop length (16 or 32 steps, or the loop region)'>Auto-stop</button><label id='jbpm'>BPM <input type='number' id='jbpmi' min='60' max='200' step='1' title='Tempo of the Jammer, sequencer and arpeggiator'></label><button class='jb sm' id='jlock' title='Lock tempo'>Lock</button></div><div class='jrow jmore'><label style='display:none'>Loop <select id='jlen'><option value='16'>16 steps · 1 bar</option><option value='32'>32 steps · 2 bars</option></select></label><button class='jb sm on' id='jclick'>Click</button><button class='jb sm' id='jclear'>Clear</button><button class='jb sm' id='jbeat' title='Load a backing beat (WAV/MP3, e.g. exported from Pepenator Beats). It plays in sync with the Jammer clock - set the BPM to match the beat.'>Load beat</button><label>Beat <input type='range' id='jbeatv' min='0' max='1' step='.01' value='.9' style='width:56px'></label></div><div class='jrow jmore'><button class='jb sm' id='jcopy' title='Copy the selected clip'>Copy</button><button class='jb sm' id='jpaste' title='Paste at the playhead'>Paste</button><button class='jb sm' id='jdup' title='Duplicate after the clip'>Dup</button><button class='jb sm' id='jundo'>Undo</button><button class='jb sm' id='jcin'>Count-in</button><label>Latency <input type='range' id='jlat' min='0' max='250' step='5' value='40' style='width:64px'> <b id='jlatv'>40</b> ms</label><button class='jb sm' id='jcal' title='Measure the input delay with 8 test clicks. Stay quiet while it runs. Run once before recording with the mic.'>Cal</button><label>Master <input type='range' id='jmst' min='0' max='1' step='.01' value='.9' style='width:64px'></label></div><div class='jrow jmore'><label>Input <select id='jsrc' title='What to record'><option value='synth'>Synth</option><option value='mic'>Mic / line in</option><option value='both'>Synth + mic</option></select></label><select id='jdev' style='display:none' title='Input device'></select><button class='jb sm' id='jmon' title='Hear the input while recording (use headphones)'>Monitor</button></div><div id='jsong'><h4>SONG RECORDER<span class='jz'><button class='jb sm' id='jsplit' title='Split clip at playhead'>Split</button><button class='jb sm' id='jdel' title='Delete selected clip'>Delete</button><select id='jsnap' title='Snap'><option value='1'>Step</option><option value='4' selected>Beat</option><option value='16'>Bar</option></select><button class='jb sm' id='jloop' title='Cycle (loop) region'>Loop</button><button class='jb sm' id='jcolor' title='Clip color'>Color</button><button class='jb sm' id='jzo' title='Zoom out'>−</button><button class='jb sm' id='jzi' title='Zoom in'>+</button></span></h4><div id='jpal'></div><div id='jtl'><div id='jhd'><div class='jrul'>TRACKS</div><div id='jtr'></div></div><canvas id='jcv'></canvas></div><input type='range' id='jscr' min='0' max='0' step='0.01'></div><div class='jrow jmore'><input id='jsname' placeholder='Song name' maxlength='30'><button class='jb sm' id='jsave' title='Save song in this browser'>Save</button><select id='jslot' title='Saved songs'></select><button class='jb sm' id='jload' title='Load the selected song'>Load</button><button class='jb sm' id='jdelslot' title='Delete the selected song'>Del</button><button class='jb sm' id='jwav'>Export WAV</button><button class='jb sm' id='jfsave' title='Save the song as a file'>Save file</button><button class='jb sm' id='jfopen' title='Open a song file'>Open file</button><select id='jexl' style='display:none'><option value='1'>1 loop</option><option value='2'>2 loops</option><option value='4' selected>4 loops</option><option value='8'>8 loops</option></select></div>`;
+ el.innerHTML=`<div class='jh' id='jhead'><div class='jlogo'><small>PEPENATOR</small>Jammer</div><span id='jtime'></span><div class='jhb'><button class='jx' id='jmore' title='Show or hide extra controls'>More</button><button class='jx' id='jmin' title='Minimize / restore'>–</button><button class='jx' id='jclose'>×</button></div></div><div id='jlcd'></div><div id='jmeter'></div><div class='jrow'><button class='jb' id='jhome' title='To start (Enter)'>⏮ Start</button><button class='jb' id='jplay'>Play</button><button class='jb' id='jstop'>Stop</button><button class='jb rec' id='jrec'>Rec</button><button class='jb' id='jmode' title='Overdub: a new take is added on top of the track. Replace: a new take replaces the track.'>Overdub</button><button class='jb sm' id='jpunch' title='Punch in/out: record only inside the loop region (yellow area). Drag the region on the ruler.'>Punch</button><button class='jb sm' id='jauto' title='Auto-stop: the take ends automatically after exactly one loop length (16 or 32 steps, or the loop region)'>Auto-stop</button><label id='jbpm'>BPM <input type='number' id='jbpmi' min='50' max='200' step='1' title='Tempo of the Jammer, sequencer and arpeggiator'></label><button class='jb sm' id='jlock' title='Lock tempo'>Lock</button></div><div class='jrow jmore'><label style='display:none'>Loop <select id='jlen'><option value='16'>16 steps · 1 bar</option><option value='32'>32 steps · 2 bars</option></select></label><button class='jb sm on' id='jclick'>Click</button><button class='jb sm' id='jclear'>Clear</button><button class='jb sm' id='jbeat' title='Load a backing beat (WAV/MP3, e.g. exported from Pepenator Beats). It plays in sync with the Jammer clock - set the BPM to match the beat.'>Load beat</button><label>Beat <input type='range' id='jbeatv' min='0' max='1' step='.01' value='.9' style='width:56px'></label></div><div class='jrow jmore'><button class='jb sm' id='jcopy' title='Copy the selected clip'>Copy</button><button class='jb sm' id='jpaste' title='Paste at the playhead'>Paste</button><button class='jb sm' id='jdup' title='Duplicate after the clip'>Dup</button><button class='jb sm' id='jundo'>Undo</button><button class='jb sm' id='jcin'>Count-in</button><label>Latency <input type='range' id='jlat' min='0' max='250' step='5' value='40' style='width:64px'> <b id='jlatv'>40</b> ms</label><button class='jb sm' id='jcal' title='Measure the input delay with 8 test clicks. Stay quiet while it runs. Run once before recording with the mic.'>Cal</button><label>Master <input type='range' id='jmst' min='0' max='1' step='.01' value='.9' style='width:64px'></label></div><div class='jrow jmore'><label>Input <select id='jsrc' title='What to record'><option value='synth'>Synth</option><option value='mic'>Mic / line in</option><option value='both'>Synth + mic</option></select></label><select id='jdev' style='display:none' title='Input device'></select><button class='jb sm' id='jmon' title='Hear the input while recording (use headphones)'>Monitor</button></div><div id='jsong'><h4>SONG RECORDER<span class='jz'><button class='jb sm' id='jsplit' title='Split clip at playhead'>Split</button><button class='jb sm' id='jdel' title='Delete selected clip'>Delete</button><select id='jsnap' title='Snap'><option value='1'>Step</option><option value='4' selected>Beat</option><option value='16'>Bar</option></select><button class='jb sm' id='jloop' title='Cycle (loop) region'>Loop</button><button class='jb sm' id='jcolor' title='Clip color'>Color</button><button class='jb sm' id='jzo' title='Zoom out'>−</button><button class='jb sm' id='jzi' title='Zoom in'>+</button></span></h4><div id='jpal'></div><div id='jtl'><div id='jhd'><div class='jrul'>TRACKS</div><div id='jtr'></div></div><canvas id='jcv'></canvas></div><input type='range' id='jscr' min='0' max='0' step='0.01'></div><div class='jrow jmore'><input id='jsname' placeholder='Song name' maxlength='30'><button class='jb sm' id='jsave' title='Save song in this browser'>Save</button><select id='jslot' title='Saved songs'></select><button class='jb sm' id='jload' title='Load the selected song'>Load</button><button class='jb sm' id='jdelslot' title='Delete the selected song'>Del</button><button class='jb sm' id='jwav'>Export WAV</button><button class='jb sm' id='jfsave' title='Save the song as a file'>Save file</button><button class='jb sm' id='jfopen' title='Open a song file'>Open file</button><select id='jexl' style='display:none'><option value='1'>1 loop</option><option value='2'>2 loops</option><option value='4' selected>4 loops</option><option value='8'>8 loops</option></select></div>`;
  document.body.appendChild(el);el.insertAdjacentHTML('beforeend',"<div id='jrs' title='Drag to resize'></div>");const g=s=>el.querySelector(s),meter=g('#jmeter'),lcd=g('#jlcd'),cv=g('#jcv'),scr=g('#jscr'),jt=g('#jtime');let leds=[],lastCur=-2,lastTxt='';
  const build=()=>{meter.innerHTML='';leds=[];for(let k=0;k<jam.len;k++){const i=document.createElement('i');if(k%4==0)i.className='b';meter.appendChild(i);leds.push(i)}lastCur=-2};build();
  const trEl=g('#jtr'),tui=[];jam.tracks.forEach((T,k)=>{const c=document.createElement('div');c.className='jt';c.style.borderLeft='6px solid '+COL[k];c.innerHTML=`<button class='tn' title='Select track (record target)'>${k+1}</button><div class='fr'><em class='tname'></em><i class='mt'><b></b></i><input type='range' min='0' max='1' step='0.01' value='${T.vol}' title='Track ${k+1} volume'></div><input type='range' class='pn' min='-1' max='1' step='0.05' value='${T.pan}' title='Pan (double-click = center)'><button class='m' title='Mute'>M</button><button class='s' title='Solo'>S</button>`;trEl.appendChild(c);
@@ -744,7 +744,7 @@ function jamStop(){if(seqJR){seqJR=0;$('#seqjrec').classList.remove('on');playin
  jam.latEl=()=>{g('#jlat').value=jam.latMs;g('#jlatv').textContent=jam.latMs};g('#jlat').oninput=e=>{jam.latMs=+e.target.value;g('#jlatv').textContent=jam.latMs};g('#jcal').onclick=jamCalibrate;
  g('#jmst').oninput=e=>{jam.mst=+e.target.value;if(jam.tg)jam.tg.gain.value=jam.mst};
  g('#jwav').onclick=()=>jamExport(+g('#jexl').value);
- g('#jbpmi').onchange=e=>{const v=Math.max(60,Math.min(200,Math.round(+e.target.value||120)));e.target.value=v;setP('bpm',v);if(jam.tracks.some(T=>T.buf&&T.bpm!=v))jamMsg('LOOPS FOLLOW TEMPO (PITCH SHIFTS)')};
+ g('#jbpmi').onchange=e=>{const v=Math.max(50,Math.min(200,Math.round(+e.target.value||120)));e.target.value=v;setP('bpm',v);if(jam.tracks.some(T=>T.buf&&T.bpm!=v))jamMsg('LOOPS FOLLOW TEMPO (PITCH SHIFTS)')};
  const zoomBy=f=>{const mid=tl.scroll+cv.clientWidth/tl.zoom/2;tl.zoom=Math.max(3,Math.min(200,tl.zoom*f));tl.scroll=Math.max(0,mid-cv.clientWidth/tl.zoom/2)};
  g('#jzi').onclick=()=>zoomBy(1.4);g('#jzo').onclick=()=>zoomBy(1/1.4);g('#jscr').oninput=e=>{tl.scroll=+e.target.value};
  cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomBy(e.deltaY<0?1.15:1/1.15);else tl.scroll+=(e.deltaX||e.deltaY)/tl.zoom},{passive:false});
@@ -812,6 +812,53 @@ function jamStop(){if(seqJR){seqJR=0;$('#seqjrec').classList.remove('on');playin
   if(ui.x===null)ui.x=Math.max(8,innerWidth-ui.w-20);const ww=Math.min(ui.w,innerWidth-8);el.style.left=Math.max(0,Math.min(innerWidth-ww-4,ui.x))+'px';el.style.top=Math.max(0,Math.min(innerHeight-70,ui.y))+'px'};
  const rs=g('#jrs');let rz=null;rs.addEventListener('pointerdown',e=>{rz={x:e.clientX,y:e.clientY,w:ui.w,t:ui.tlh};rs.setPointerCapture(e.pointerId);e.stopPropagation()});rs.addEventListener('pointermove',e=>{if(!rz)return;ui.w=rz.w+e.clientX-rz.x;ui.tlh=rz.t+e.clientY-rz.y;lay()});rs.addEventListener('pointerup',()=>{rz=null;store()});
  g('#jmore').onclick=()=>{ui.more=ui.more?0:1;lay();store()};g('#jmin').onclick=()=>{ui.mini=ui.mini?0:1;lay();store()};window.addEventListener('resize',lay);lay();
+ const handoffId=new URLSearchParams(location.search).get('handoff');
+ if(handoffId){
+  const handoffPlay=g('#jplay');handoffPlay.disabled=true;
+  let handoffPromise=null;
+  const openHandoffDB=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('pepenator-handoff',1);
+   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('beats'))db.createObjectStore('beats')};
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open handoff database'))});
+  const readHandoff=async id=>{
+   const db=await openHandoffDB();
+   return new Promise((resolve,reject)=>{const req=db.transaction('beats','readonly').objectStore('beats').get(id);
+    req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error||new Error('Could not read handoff'))}});
+  };
+  window.applyHandoff=()=>{
+   const bb=g('#jbeat');
+   if(!handoffPromise){
+    bb.classList.add('on');bb.textContent='Loading…';
+    handoffPromise=(async()=>{
+     const record=await readHandoff(handoffId);
+     if(!record||record.version!==1||!record.blob)throw new Error('Handoff not found');
+     const bpm=Math.max(50,Math.min(200,Math.round(+record.bpm||120))),steps=record.steps===32?32:16;
+     const decodeCtx=ctx||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
+     const buf=await decodeCtx.decodeAudioData(await record.blob.arrayBuffer());
+     if(jam.run)jamStop();
+     playing=0;q=[];led(-1);
+     jam.beat={buf:buf,name:record.name||'Beats groove'};
+     setP('bpm',bpm);setP('slen','16');
+     jam.len=steps;jam.loop=1;jam.loopS=0;jam.loopE=steps;jam.stopPos=0;jam.pos0=0;jam.step=0;jam.i=0;jam.cur=-1;
+     jam.sync();loopBtn.classList.add('on');
+     const name=record.name||'Beats groove',short=name.length>14?name.slice(0,13)+'…':name;
+     bb.textContent='Beat: '+short;bb.title=name;el.classList.add('open');
+     jamMsg('BEAT READY - '+bpm+' BPM - LOOP 1-'+steps+' - PRESS PLAY');
+     return {record:record,buf:buf,bpm:bpm,steps:steps};
+    })();
+   }
+   return handoffPromise.then(data=>{
+    if(ctx&&data){
+     jamInit();
+     if(!jam.beatG){jam.beatG=ctx.createGain();jam.beatG.connect(jam.tg||ctx.destination)}
+     jam.beatG.gain.value=+g('#jbeatv').value;
+    }
+    handoffPlay.disabled=false;
+    return data;
+   }).catch(e=>{handoffPlay.disabled=false;bb.classList.remove('on');bb.textContent='Load beat';bb.title=e.message||'Handoff failed';jamMsg('HANDOFF FAILED - USE LOAD BEAT');return null});
+  };
+  jamMsg('LOADING BEAT FROM BEATS...');
+  window.applyHandoff();
+ }
  const view=()=>{const d=60/S.bpm/4,maxB=Math.ceil(600/(d*16)),vis=cv.clientWidth/tl.zoom;if(jam.run){const pb=jamPos()/16;if(pb>tl.scroll+vis*.9||pb<tl.scroll)tl.scroll=Math.max(0,pb-vis*.1)}
   tl.scroll=Math.max(0,Math.min(Math.max(0,maxB-vis),tl.scroll));scr.max=Math.max(0,maxB-vis);if(document.activeElement!==scr)scr.value=tl.scroll;jamDraw(cv);
   const ps=jamPos(),sec=ps*d,mn=Math.floor(sec/60),sc2=sec-mn*60,t=String(Math.floor(ps/16)+1).padStart(3,'0')+'.'+(Math.floor(ps%16/4)+1)+'.'+(Math.floor(ps%4)+1)+'   '+String(mn).padStart(2,'0')+':'+sc2.toFixed(1).padStart(4,'0')+' / 10:00';if(t!==jt.textContent)jt.textContent=t};
