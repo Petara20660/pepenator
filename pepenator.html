@@ -24,6 +24,7 @@ button.on,.tog.on{background:var(--ink);color:var(--y)}
 #led{width:11px;height:11px;border-radius:50%;background:#7a1a12;border:1px solid var(--ink)}
 #led.ok{background:#25d13a;box-shadow:0 0 6px #25d13a}
 #secs{display:flex;flex-wrap:wrap;gap:8px}
+.sec-row{display:contents}
 .sec{display:flex;flex-wrap:wrap;gap:4px 6px;align-content:flex-start;border:2px solid #111;border-radius:5px;padding:8px 10px 10px;background:linear-gradient(#3d3d43,#2d2d32);color:#eee;box-shadow:inset 0 1px 0 #fff2,0 2px 3px #0006}.sec select,.sec button{background:#58585f;color:#fff;border-color:#1c1c1f}.sec .on{background:#ffc400;color:var(--ink)}
 .sec h3{flex:1 1 100%;margin:0 0 4px;font-size:11px;letter-spacing:1.5px;color:#fff;border-bottom:2px solid #ffc400;padding-bottom:3px}.sec>.seqbar,.sec>#steps,.sec>.libbar,.sec>#chips{flex:1 1 100%}
 .lib{margin-bottom:10px}.libbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -152,6 +153,25 @@ a.homelnk{position:fixed;top:10px;left:10px;z-index:9999;font:700 12px Rajdhani,
 a.homelnk:hover{color:#fff;border-color:#00e5ff}
 a.nextlnk{position:fixed;top:10px;right:10px;z-index:9999;font:700 12px Rajdhani,"Segoe UI",sans-serif;letter-spacing:1.5px;color:#ffd28f;text-decoration:none;background:#0e1226e8;border:1px solid #6f5a31;border-radius:20px;padding:5px 14px;box-shadow:0 2px 8px #000a;backdrop-filter:blur(3px)}
 a.nextlnk:hover{color:#fff;border-color:#f4a028}
+@media(min-width:1100px){
+ #secs{display:grid;grid-template-rows:repeat(3,auto);gap:6px;align-items:start}
+ .sec-row{display:grid;gap:6px;min-width:0;align-items:start}
+ .sec-row:nth-child(1){grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+ .sec-row:nth-child(2){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sec-row:nth-child(3){grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+ body.advon .sec-row:nth-child(3){grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+ .sec-row>.sec{min-width:0;margin:0;padding:7px 8px 12px;gap:3px 4px}
+ .sec-row .wide{margin-top:0}
+ .sec-row .sec h3{margin-bottom:3px}
+ .sec-row .sec h3 span{padding:2px 8px;font-size:10px;letter-spacing:1px}
+ .sec-row .ctl{flex:0 0 auto;width:76px;margin:0;padding:2px;gap:2px}
+ .sec-row .ctl.k{width:54px}
+ .sec-row .knob{width:34px;height:34px}
+ .sec-row .knob::after{height:10px}
+ .sec-row .ctl .h span{font-size:8px;letter-spacing:1px}
+ .sec-row .ctl .h b{font-size:9px;min-width:40px;min-height:10px}
+ .sec-row .ctl select,.sec-row .ctl .tog{font-size:9px;padding:2px 4px}
+}
 </style></head><body>
 <a class="homelnk" href="index.html" title="Back to main page">&#8962; MAIN PAGE</a>
 <a class="nextlnk" href="vox.html" title="Next stage for your song: add your vocals in Pepenator Vox">NEXT STAGE: VOCALS &#9654;</a>
@@ -254,7 +274,18 @@ var fx={},RS={Room:.7,Hall:2.4,Cathedral:5};function ap(id){
  case'flr':fx.fl.frequency.value=S.flr;break;
  case'flf':fx.ffb.gain.value=S.flf;break;
  case'cmp':fx.comp.threshold.value=-24*S.cmp;fx.comp.ratio.value=1+11*S.cmp;break;}}
-SEC.forEach(([t,cs,cl])=>{const s=document.createElement('section');s.className='sec'+(cl?' '+cl:'');s.innerHTML=`<h3><span>${t}</span></h3>`;cs.forEach(c=>s.append(ctl(c)));$('#secs').append(s)});
+const SEC_ROWS=[
+ ['Mixer','Oscillator 1','Oscillator 2'],
+ ['Filter','Filter envelope','Amp envelope','LFO'],
+ ['FX','EQ','Arpeggiator','Harmonics']
+];
+SEC_ROWS.forEach(names=>{
+ const row=document.createElement('div');row.className='sec-row';$('#secs').append(row);
+ names.forEach(name=>{
+  const def=SEC.find(s=>s[0]===name);if(!def)throw new Error('Unknown synth section: '+name);
+  const [t,cs,cl]=def,s=document.createElement('section');s.className='sec'+(cl?' '+cl:'');s.innerHTML=`<h3><span>${t}</span></h3>`;cs.forEach(c=>s.append(ctl(c)));row.append(s);
+ });
+});
 $('#bpmhost').append(ctl(['bpm','BPM (Arp + Sequencer)','r',50,200,1,'bpm']));$('#bpmhost').append(ctl(['slen','Length','s',['4','6','8','12','16']]),ctl(['swg','Swing','r',0,.5,.01]));
 Object.keys(D).filter(k=>k!=='kit').forEach(k=>setP(k,D[k]));
 if(MV!==null)setP('mvol',MV);
