@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEPENATOR SONAR v2 — Space Radio Synth</title>
-<meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, neljällä rytmillä, syntetisaattorilla, rumpukoneella, REC-tallennuksella, tutkalla, askel-LED:illä, preseteillä, URL-jaolla ja Web MIDI -ulostulolla.">
+<meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, syntetisaattorilla, rumpukoneella, REC-tallennuksella, omilla preset-paikoilla, MIDI Learn -toiminnolla, URL-jaolla ja mobiili-/esitystilalla.">
 <style>
 :root{--accent:#38f2ff;--accent2:#ff3385;--green:#7cf048;--red:#ff3b3b;--amber:#ff9900;--sub:#00e5ff;--metal:#25282c;--text:#e8edf0;--muted:#9ba1a6}
 *{box-sizing:border-box}
@@ -173,6 +173,103 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
  .keyboard-header{font-size:.75cqw}
  #keyboardStatus{font-size:.7cqw}
 }
+.view-toolbar{position:fixed;right:12px;bottom:12px;z-index:100;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(100vw - 24px);padding:8px;background:#11181dde;border:1px solid #38f2ff55;border-radius:8px;box-shadow:0 8px 24px #000a;backdrop-filter:blur(8px)}
+.view-toolbar button,.mobile-actions button,.studio-actions button,.studio-header button,.midi-learn-row button,.user-preset-row button,.midi-mapping-row button{min-height:44px;padding:9px 12px;background:linear-gradient(#303537,#17191b);border:1px solid #38f2ff66;border-radius:5px;color:var(--accent);font-weight:bold;cursor:pointer;touch-action:manipulation}
+.view-toolbar button:hover,.mobile-actions button:hover,.studio-actions button:hover,.studio-header button:hover,.midi-learn-row button:hover,.user-preset-row button:hover,.midi-mapping-row button:hover{filter:brightness(1.2)}
+.view-toolbar button.active,.mobile-actions button.active,.midi-learn-row button.active{background:var(--accent);color:#07293c}
+.toolbar-status{max-width:340px;color:var(--muted);font-size:11px;line-height:1.35;user-select:text}
+.mobile-view{width:min(760px,100%);margin:0 auto;padding:0 0 90px;color:var(--text)}
+.mobile-view[hidden],.studio-drawer[hidden]{display:none!important}
+.mobile-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px;background:#11181d;border:1px solid #38f2ff55;border-radius:8px}
+.mobile-heading h2{margin:0;color:var(--accent);font-size:1.25rem;letter-spacing:.12em;text-shadow:0 0 10px #38f2ff55}
+.mobile-heading p{margin:6px 0 0;color:var(--amber);font-size:.85rem;line-height:1.4}
+.mobile-heading p.landscape{color:var(--green)}
+#mobileMidiStatus{max-width:100%;color:var(--accent);font-size:.8rem;line-height:1.4;user-select:text}
+.mobile-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.mobile-actions button{min-height:54px;font-size:.85rem}
+.mobile-actions button.recording{background:var(--red);color:#fff;border-color:#ffb0b0}
+.mobile-status,.mobile-rec-status{min-height:24px;margin:8px 0;padding:8px 10px;background:#050708;border:1px solid #272e32;border-radius:5px;color:var(--muted);font-size:.8rem;line-height:1.45;user-select:text}
+.mobile-panel,.mobile-keyboard-panel,.studio-panel{margin:10px 0;background:#151b20;border:1px solid #34414a;border-radius:8px;overflow:hidden}
+.mobile-panel>summary,.mobile-keyboard-panel>summary,.studio-panel>summary{min-height:52px;display:flex;align-items:center;padding:12px 14px;background:linear-gradient(#303537,#1b1f23);color:var(--accent);font-weight:bold;letter-spacing:.06em;cursor:pointer;user-select:none}
+.mobile-panel>summary::after,.mobile-keyboard-panel>summary::after,.studio-panel>summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:1.2rem}
+.mobile-panel[open]>summary::after,.mobile-keyboard-panel[open]>summary::after,.studio-panel[open]>summary::after{content:"−"}
+.mobile-panel-content,.studio-panel-content{display:grid;gap:12px;padding:14px}
+.mobile-panel:not([open])>.mobile-panel-content,.mobile-keyboard-panel:not([open])>.mobile-keyboard,.mobile-keyboard-panel:not([open])>#mobileKeyboardStatus,.studio-panel:not([open])>.studio-panel-content{display:none}
+.mobile-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mobile-preset-grid button{min-height:52px;padding:10px;background:#202930;border:1px solid #ff3b3b88;border-radius:5px;color:#e8edf0;font-weight:bold;cursor:pointer}
+.mobile-select-grid,.midi-select-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mobile-select-grid label,.midi-select-grid label,.mobile-record-format{display:grid;gap:6px;color:var(--muted);font-size:.75rem;font-weight:bold;text-transform:uppercase}
+.mobile-view select,.studio-drawer select,.studio-drawer input[type="text"]{width:100%;height:auto;min-height:46px;padding:8px;background:#c7cccf;border:1px solid #111517;border-radius:5px;color:#111;font-size:1rem}
+.mobile-control-list{gap:8px}
+.mobile-control{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(140px,1.5fr) 82px;align-items:center;gap:12px;min-height:64px;padding:8px 10px;background:#0e1214;border:1px solid #272e32;border-radius:6px}
+.mobile-control>span{color:#e8edf0;font-size:.8rem;font-weight:bold}
+.mobile-control input[type="range"]{width:100%;min-height:44px;margin:0;accent-color:var(--accent);cursor:pointer;touch-action:pan-x}
+.mobile-control output{color:var(--accent);font-size:.85rem;font-weight:bold;text-align:right}
+.mobile-trigger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mobile-trigger{min-height:84px;padding:12px 8px;background:#202528;border:2px solid;border-radius:8px;font-weight:bold;cursor:pointer;touch-action:none}
+.mobile-trigger small{display:block;margin-top:8px;color:var(--muted);font-size:.75rem}
+.mobile-trigger.meteor,.mobile-performance-key.meteor{color:var(--amber);border-color:var(--amber)}
+.mobile-trigger.solar,.mobile-performance-key.solar{color:var(--accent2);border-color:var(--accent2)}
+.mobile-trigger.sub,.mobile-performance-key.sub{color:var(--sub);border-color:var(--sub)}
+.mobile-trigger.active,.mobile-performance-key.active{background:currentColor;box-shadow:0 0 18px currentColor}
+.mobile-trigger.active{color:#101216}
+.mobile-trigger.meteor.active,.mobile-performance-key.meteor.active{background:var(--amber);box-shadow:0 0 18px var(--amber)}
+.mobile-trigger.solar.active,.mobile-performance-key.solar.active{background:var(--accent2);box-shadow:0 0 18px var(--accent2)}
+.mobile-trigger.sub.active,.mobile-performance-key.sub.active{background:var(--sub);box-shadow:0 0 18px var(--sub)}
+.mobile-keyboard-panel>summary{font-size:.8rem}
+.mobile-keyboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px}
+.mobile-performance-key{min-height:58px;padding:6px 2px;background:#202528;border:1px solid;border-radius:5px;font-size:.75rem;font-weight:bold;cursor:pointer;touch-action:none}
+.mobile-performance-key.active{color:#101216}
+#mobileKeyboardStatus{margin:0;padding:0 12px 12px;color:var(--muted);font-size:.75rem;line-height:1.4}
+.mobile-record-format{max-width:320px}
+.mobile-nav{display:flex;flex-wrap:wrap;gap:10px}
+.mobile-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #38f2ff55;border-radius:5px;text-decoration:none}
+.studio-drawer{position:fixed;inset:12px;z-index:120;max-width:780px;max-height:calc(100vh - 24px);margin:auto;padding:14px;overflow:auto;background:#101216f5;border:1px solid #38f2ff88;border-radius:10px;box-shadow:0 0 0 20px #0009,0 20px 60px #000;color:var(--text)}
+.studio-header{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-14px -14px 10px;padding:14px;background:#1b1f23;border-bottom:1px solid #38f2ff55}
+.studio-header h2{margin:0;color:var(--accent);font-size:1.1rem;letter-spacing:.1em}
+.studio-help{margin:0;color:var(--muted);font-size:.8rem;line-height:1.5;user-select:text}
+.user-preset-slots{display:grid;gap:8px}
+.user-preset-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(140px,1.2fr) auto auto;gap:8px;align-items:center}
+.user-preset-row input{min-width:0;user-select:text}
+.user-preset-row button{padding:8px 10px;font-size:.75rem}
+.user-preset-row button:disabled{opacity:.45;cursor:not-allowed}
+.studio-actions,.midi-learn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.file-button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:9px 12px overflow:hidden;background:linear-gradient(#303537,#17191b);border:1px solid #38f2ff66;border-radius:5px;color:var(--accent);font-weight:bold;cursor:pointer}
+.file-button input{position:absolute;width:1px;height:1px;opacity:0}
+#presetStatus,#midiLearnStatus{min-height:22px;margin:0;color:var(--muted);font-size:.8rem;line-height:1.45;user-select:text}
+#midiStudioStatus{color:var(--accent);font-size:.8rem;line-height:1.4;user-select:text}
+.midi-select-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.midi-learn-row select{flex:1;min-width:220px}
+.midi-mapping-list{display:grid;gap:8px}
+.midi-mapping-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#0e1214;border:1px solid #272e32;border-radius:5px;color:var(--muted);font-size:.8rem}
+.midi-mapping-row button{min-height:36px;padding:5px 9px;color:var(--red);border-color:#ff3b3b66}
+body.performance-mode{display:block;height:auto;min-height:100vh;padding:0 10px 24px;overflow:auto;background:#0b0f13}
+html:has(body.performance-mode){height:auto;overflow:auto}
+body.performance-mode #starfield,body.performance-mode .instrument-shell{display:none}
+body.performance-mode .view-toolbar{position:sticky;top:0;right:auto;bottom:auto;justify-content:center;max-width:none;margin:0 -10px 8px;border-radius:0}
+body.performance-mode .mobile-view{display:block}
+@media(max-width:640px){
+ .view-toolbar{right:6px;bottom:6px;max-width:calc(100vw - 12px);padding:6px;gap:6px}
+ .view-toolbar button{min-height:44px;padding:8px;font-size:.75rem}
+ .toolbar-status{flex-basis:100%;max-width:none;text-align:center}
+ .studio-drawer{inset:6px;max-height:calc(100vh - 12px);padding:10px}
+ .studio-header{top:-10px;margin:-10px -10px 8px;padding:10px}
+ .mobile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-select-grid,.midi-select-grid{grid-template-columns:1fr}
+ .mobile-control{grid-template-columns:1fr 76px;gap:6px 10px}
+ .mobile-control>span{grid-column:1/-1}
+ .mobile-control input[type="range"]{grid-column:1}
+ .mobile-control output{grid-column:2;grid-row:2}
+ .mobile-trigger-grid{grid-template-columns:1fr}
+ .mobile-trigger{min-height:72px}
+ .user-preset-row{grid-template-columns:1fr 1fr}
+ .user-preset-row input{grid-column:1/-1;grid-row:2}
+ .user-preset-row button{min-height:44px}
+ .midi-learn-row select{min-width:100%}
+}
+@media(min-width:700px){
+ .mobile-keyboard{grid-template-columns:repeat(13,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -337,6 +434,110 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
   </div>
 </section>
 </div>
+<nav id="viewToolbar" class="view-toolbar" aria-label="Näkymä ja studio">
+ <button id="studioToggle" type="button" aria-expanded="false" aria-controls="studioDrawer">STUDIO</button>
+ <button id="performanceToggle" type="button" aria-pressed="false">MOBIILI / ESITYS</button>
+ <button id="fullscreenBtn" type="button" aria-pressed="false">KOKO NÄYTTÖ</button>
+ <span id="midiGlobalStatus" class="toolbar-status" role="status">MIDI: OFF</span>
+</nav>
+<section id="mobileView" class="mobile-view" aria-label="Mobiili- ja esitystila" hidden>
+ <div class="mobile-heading">
+  <div><h2>PEPENATOR SONAR</h2><p id="orientationHint">KÄÄNNÄ LAITE VAAKASUUNTAAN · pystyssä avaa vain tarvitsemasi paneelit</p></div>
+  <span id="mobileMidiStatus" role="status">MIDI: OFF</span>
+ </div>
+ <div class="mobile-actions">
+  <button id="mobilePowerBtn" type="button" data-mobile-action="power" aria-pressed="false">POWER</button>
+  <button id="mobileDrumsBtn" type="button" data-mobile-action="drums" aria-pressed="true">DRUMS ON</button>
+  <button id="mobileRecordBtn" type="button" data-mobile-action="record" aria-pressed="false">REC.WAV</button>
+  <button type="button" data-mobile-action="share">SHARE LINK</button>
+  <button type="button" data-mobile-action="studio">OMAT PRESETIT / MIDI</button>
+  <button type="button" data-mobile-action="rack">RÄKKINÄKYMÄ</button>
+ </div>
+ <p id="mobileDataStatus" class="mobile-status" role="status">Valmiina yhdistämään avaruusdataan…</p>
+ <details class="mobile-panel" open>
+  <summary>PRESETIT JA TELEMETRIA</summary>
+  <div class="mobile-panel-content">
+   <div class="mobile-preset-grid">
+    <button type="button" data-mobile-preset="jupiter">JUPITER STORM</button>
+    <button type="button" data-mobile-preset="ambient">DEEP SPACE AMBIENT</button>
+    <button type="button" data-mobile-preset="pulsar">PULSAR TECHNO</button>
+    <button type="button" data-mobile-action="studio">OMAT PRESETIT</button>
+   </div>
+   <div class="mobile-select-grid">
+    <label>SOURCE<select id="mobileSourceSelect"><option value="mag">NOAA SOLAR WIND</option><option value="plasma">NOAA PLASMA</option><option value="pulsar">VELA PULSAR (SIM)</option></select></label>
+    <label>SCALE<select id="mobileScaleSelect"><option value="pentatonic">C-MINOR PENTATONIC</option><option value="dorian">DORIAN</option><option value="ambient">SPACE AMBIENT (LYDIAN)</option></select></label>
+    <label>RHYTHM<select id="mobileRhythmSelect"><option value="pulse">4/4 PULSE</option><option value="breakbeat">SCI-FI BREAKBEAT</option><option value="dub">AMBIENT DUB</option><option value="chaos">TELEMETRY CHAOS</option></select></label>
+   </div>
+  </div>
+ </details>
+ <details class="mobile-panel" open>
+  <summary>SÄÄTIMET · SUURET KOSKETUSPINNAT</summary>
+  <div class="mobile-panel-content mobile-control-list">
+   <label class="mobile-control"><span>TEMPO</span><input type="range" data-mobile-param="tempo" min="60" max="165" step="1" value="115" aria-label="Tempo"><output data-mobile-value="tempo">115 BPM</output></label>
+   <label class="mobile-control"><span>CUTOFF</span><input type="range" data-mobile-param="filter" min="120" max="4500" step="10" value="1420" aria-label="Cutoff"><output data-mobile-value="filter">1420 Hz</output></label>
+   <label class="mobile-control"><span>SIGNAL GAIN</span><input type="range" data-mobile-param="sensitivity" min="0.5" max="8" step="0.1" value="2.5" aria-label="Signal gain"><output data-mobile-value="sensitivity">2.5x</output></label>
+   <label class="mobile-control"><span>DRUM MIX</span><input type="range" data-mobile-param="drumVol" min="0" max="1" step="0.01" value="0.75" aria-label="Drum mix"><output data-mobile-value="drumVol">75%</output></label>
+   <label class="mobile-control"><span>SPACE DELAY</span><input type="range" data-mobile-param="delayMix" min="0" max="0.85" step="0.01" value="0.45" aria-label="Space delay"><output data-mobile-value="delayMix">45%</output></label>
+   <label class="mobile-control"><span>COSMIC NOISE</span><input type="range" data-mobile-param="noise" min="0" max="1" step="0.01" value="0.18" aria-label="Cosmic noise"><output data-mobile-value="noise">18%</output></label>
+   <label class="mobile-control"><span>MASTER VOLUME</span><input type="range" data-mobile-param="masterVol" min="0" max="1.5" step="0.01" value="0.65" aria-label="Master volume"><output data-mobile-value="masterVol">65%</output></label>
+  </div>
+ </details>
+ <details class="mobile-panel" open>
+  <summary>TRIGGER-PADIT JA KOSKETTIMISTO</summary>
+  <div class="mobile-panel-content">
+   <div class="mobile-trigger-grid">
+    <button class="mobile-trigger meteor" type="button" data-mobile-trigger="meteor">METEOR STRIKE<small>NÄPPÄIN 1</small></button>
+    <button class="mobile-trigger solar" type="button" data-mobile-trigger="solar">SOLAR FLARE<small>NÄPPÄIN 2</small></button>
+    <button class="mobile-trigger sub" type="button" data-mobile-trigger="sub">SUB DROP<small>NÄPPÄIN 3</small></button>
+   </div>
+   <details class="mobile-keyboard-panel">
+    <summary>25-KEY PERFORMANCE</summary>
+    <div id="mobileKeyboard" class="mobile-keyboard"></div>
+    <p id="mobileKeyboardStatus" role="status">PAINA POWER · 1–8 METEOR · 9–16 SOLAR · 17–25 SUB</p>
+   </details>
+  </div>
+ </details>
+ <details class="mobile-panel">
+  <summary>TALLENNUS JA NAVIGOINTI</summary>
+  <div class="mobile-panel-content">
+   <label class="mobile-record-format">REC FORMAT<select id="mobileRecordFormat"><option value="wav">WAV (16-bit PCM)</option><option value="webm">WEBM (Opus)</option></select></label>
+   <span id="mobileRecStatus" class="mobile-rec-status" role="status">REC: valmis · käynnistä Sonar ensin</span>
+   <div class="mobile-nav"><a href="index.html">← MAIN PAGE</a><a href="pepenator.html">NEXT: RETRO →</a></div>
+  </div>
+ </details>
+</section>
+<section id="studioDrawer" class="studio-drawer" role="dialog" aria-modal="true" aria-labelledby="studioTitle" hidden>
+ <div class="studio-header"><h2 id="studioTitle">SONAR STUDIO</h2><button id="studioClose" type="button">SULJE ×</button></div>
+ <details class="studio-panel" open>
+  <summary>OMAT PRESETIT · 6 PAIKKAA</summary>
+  <div class="studio-panel-content">
+   <p class="studio-help">Nimeä paikka ja tallenna nykyiset potikat, lähde, asteikko, rytmi ja rumpujen tila. Paikka säilyy selaimen localStoragessa. JSON-vienti ja -tuonti siirtävät kaikki kuusi paikkaa.</p>
+   <div id="userPresetSlots" class="user-preset-slots"></div>
+   <div class="studio-actions">
+    <button id="exportPresetsBtn" type="button">VIE JSON</button>
+    <label class="file-button">TUO JSON<input id="importPresetsFile" type="file" accept="application/json,.json"></label>
+    <button id="clearPresetsBtn" type="button">TYHJENNÄ KAIKKI</button>
+   </div>
+   <p id="presetStatus" role="status" aria-live="polite"></p>
+  </div>
+ </details>
+ <details class="studio-panel" open>
+  <summary>MIDI LEARN JA KANAVAT</summary>
+  <div class="studio-panel-content">
+   <div class="studio-actions"><button id="midiStudioToggle" type="button" aria-pressed="false">OTA MIDI KÄYTTÖÖN</button><span id="midiStudioStatus" role="status">MIDI: OFF</span></div>
+   <div class="midi-select-grid">
+    <label>MIDI IN<select id="midiInputSelect" disabled><option value="">Ei MIDI-sisääntuloa</option></select></label>
+    <label>MIDI OUT<select id="midiStudioOutput" disabled><option value="">Ei MIDI-ulostuloa</option></select></label>
+    <label>KANAVAT 1–16<select id="midiChannelSelect" aria-label="MIDI-kanava"></select></label>
+   </div>
+   <p class="studio-help">Potikat oppivat CC-viestejä ja painikkeet Note On -viestejä. Valitse kohde, paina MIDI LEARN ja liikuta ulkoista säädintä tai paina padia. Sama kanava koskee sisään- ja ulostuloa.</p>
+   <div class="midi-learn-row"><select id="midiLearnTarget" aria-label="MIDI Learn -kohde"></select><button id="midiLearnBtn" type="button" aria-pressed="false">MIDI LEARN</button></div>
+   <p id="midiLearnStatus" role="status" aria-live="polite">MIDI Learn pois päältä</p>
+   <div id="midiMappingList" class="midi-mapping-list"></div>
+   <div class="studio-actions"><button id="clearMidiMappingsBtn" type="button">TYHJENNÄ LINKITYKSET</button></div>
+  </div>
+ </details>
+</section>
 <script>
 const $=id=>document.getElementById(id);
 const SCALES={
@@ -367,20 +568,23 @@ let cosmicNoiseBuffer=null,cosmicNoiseSource=null,cosmicNoiseFilter=null,cosmicN
 let radarAngle=0,starEnergy=0,solarSpeed=0,radarBlips=[],shareTooltipTimer=null;
 const stars=Array.from({length:90},(_,i)=>({x:(i*37%100)/100,y:(i*61%100)/100,size:1+(i%3)*.5,speed:.3+(i%5)*.15,phase:i*.37}));
 const activeSources=new Set(),knobSetters={},midiNoteTimers=new Map(),triggerButtons={},stepLedTimers=new Set();
-let stepLedElements=[],recording=null,isRecording=false,midiAccess=null,midiOutput=null,midiEnabled=false;
+let stepLedElements=[],recording=null,isRecording=false,midiAccess=null,midiOutput=null,midiEnabled=false,midiChannel=1,midiInput=null;
 function setStatus(text,tone=''){
  const el=$('dataStatus');el.textContent=text;
  el.style.color=tone==='live'?'#00f0ff':tone==='offline'?'#ffaa00':tone==='pulsar'?'#ff0055':'#8899a6';
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
-function setRecStatus(text){$('recStatus').textContent=text}
-function setMidiStatus(text){$('midiStatus').textContent=text}
+function setRecStatus(text){$('recStatus').textContent=text;if(typeof syncMobileUI==='function')syncMobileUI()}
+function setMidiStatus(text){$('midiStatus').textContent=text;if(typeof syncMobileUI==='function')syncMobileUI()}
 function setDrumsUI(){
  const button=$('drumsBtn');button.classList.toggle('active',drumsEnabled);button.setAttribute('aria-pressed',String(drumsEnabled));
  $('drumsLabel').textContent=drumsEnabled?'DRUMS ON':'DRUMS OFF';
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function setRhythm(rhythm){
  if(rhythm!=='chaos'&&!RHYTHMS[rhythm])return;
  currentRhythm=rhythm;$('rhythmSelect').value=rhythm;
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function initialiseStepLeds(){
  const container=$('stepLeds');container.innerHTML='';stepLedElements=[];
@@ -478,6 +682,7 @@ function updateKnobVisual(knob,val){
  $(`val-${knob.dataset.param}`).textContent=formatParamValue(knob.dataset.param,val);
 }
 function applyParam(param){
+ if(typeof syncMobileParam==='function')syncMobileParam(param);
  if(!audioCtx)return;
  const now=audioCtx.currentTime;
  if(param==='masterVol'&&masterGain)masterGain.gain.setTargetAtTime(isPlaying?params.masterVol:0,now,.02);
@@ -663,6 +868,7 @@ function updateRecordUI(){
  const button=$('recordBtn'),extension=$('recordFormat').value==='webm'?'WEBM':'WAV';
  button.classList.toggle('recording',isRecording);button.setAttribute('aria-pressed',String(isRecording));
  button.textContent=isRecording?`STOP.${extension}`:`REC.${extension}`;$('recordFormat').disabled=isRecording;
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function downloadBlob(blob,extension){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`pepenator-sonar-${Date.now()}.${extension}`;
@@ -731,6 +937,7 @@ function fadeMaster(value){
 }
 function setPlayingUI(){
  const button=$('powerBtn');button.classList.toggle('active',isPlaying);button.setAttribute('aria-pressed',String(isPlaying));button.textContent='POWER';
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function resizeCanvas(canvas){const rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width));canvas.height=Math.max(1,Math.round(rect.height))}
 function resizeScope(){
@@ -791,6 +998,7 @@ function applyPreset(name){
  Object.keys(preset.params).forEach(param=>{if(knobSetters[param])knobSetters[param](preset.params[param])});
  currentScale=SCALES[preset.scale]||SCALES.pentatonic;$('scaleSelect').value=preset.scale;setRhythm(preset.rhythm);
  currentSource=preset.source;$('sourceSelect').value=preset.source;fetchSpaceData(preset.source);addRadarBlip(.8);setRecStatus(`PRESET: ${preset.label}`);
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function makeSettingsLink(){
  const url=new URL(location.href);url.search='';url.hash='';
@@ -816,37 +1024,41 @@ function loadSettingsFromURL(){
  const source=query.get('source');if(source&&SOURCE_INFO[source]){currentSource=source;$('sourceSelect').value=source}
  const rhythm=query.get('rhythm');if(rhythm)setRhythm(rhythm);
  if(query.has('drums')){drumsEnabled=!['0','false','off'].includes((query.get('drums')||'').toLowerCase());setDrumsUI()}
+ if(typeof syncMobileUI==='function')syncMobileUI();
 }
 function sendMidiNote(note,velocity=100,duration=180){
  if(!midiEnabled||!midiOutput)return;
- const n=Math.max(0,Math.min(127,Math.round(note))),v=Math.max(1,Math.min(127,Math.round(velocity))),output=midiOutput;
+ const n=Math.max(0,Math.min(127,Math.round(note))),v=Math.max(1,Math.min(127,Math.round(velocity))),output=midiOutput,channel=midiChannel-1;
  try{
-  output.send([0x90,n,v]);const previous=midiNoteTimers.get(n);
-  if(previous){clearTimeout(previous.timer);try{previous.output.send([0x80,n,0])}catch(error){}}
-  const timer=setTimeout(()=>{try{output.send([0x80,n,0])}catch(error){}midiNoteTimers.delete(n)},Math.max(30,duration));midiNoteTimers.set(n,{timer,output});
+  output.send([0x90|channel,n,v]);const previous=midiNoteTimers.get(n);
+  if(previous){clearTimeout(previous.timer);try{previous.output.send([0x80|previous.channel,n,0])}catch(error){}}
+  const timer=setTimeout(()=>{try{output.send([0x80|channel,n,0])}catch(error){}midiNoteTimers.delete(n)},Math.max(30,duration));midiNoteTimers.set(n,{timer,output,channel});
  }catch(error){setMidiStatus(`MIDI-VIRHE: ${error.message}`)}
 }
 function stopMidiNotes(){
- midiNoteTimers.forEach((entry,note)=>{clearTimeout(entry.timer);try{entry.output.send([0x80,note,0])}catch(error){}});midiNoteTimers.clear();
+ midiNoteTimers.forEach((entry,note)=>{clearTimeout(entry.timer);try{entry.output.send([0x80|entry.channel,note,0])}catch(error){}});midiNoteTimers.clear();
 }
 function populateMidiOutputs(){
  const select=$('midiOutput'),outputs=midiAccess?Array.from(midiAccess.outputs.values()):[];select.innerHTML='';
  outputs.forEach(output=>{const option=document.createElement('option');option.value=output.id;option.textContent=output.name||output.id;select.appendChild(option)});
- midiOutput=outputs[0]||null;select.disabled=!outputs.length;if(midiOutput)select.value=midiOutput.id;
+ midiOutput=midiEnabled?outputs[0]||null:null;select.disabled=!midiEnabled||!outputs.length;if(midiOutput)select.value=midiOutput.id;
  setMidiStatus(outputs.length?`MIDI: ${outputs.length} ulostuloa`:'MIDI: ei ulostuloja');
+ if(typeof refreshMidiStudio==='function')refreshMidiStudio();
 }
 async function toggleMidi(){
- const button=$('midiBtn');
+ const button=$('midiBtn'),studioButton=$('midiStudioToggle');
  if(midiEnabled){
-  midiEnabled=false;stopMidiNotes();button.textContent='OTA MIDI OUT KÄYTTÖÖN';button.classList.remove('active');button.setAttribute('aria-pressed','false');$('midiOutput').disabled=true;setMidiStatus('MIDI: pois päältä');return;
+  midiEnabled=false;stopMidiNotes();button.textContent='OTA MIDI OUT KÄYTTÖÖN';button.classList.remove('active');button.setAttribute('aria-pressed','false');$('midiOutput').disabled=true;setMidiStatus('MIDI: pois päältä');
+  if(typeof refreshMidiStudio==='function')refreshMidiStudio();
+  return;
  }
  if(!navigator.requestMIDIAccess){setMidiStatus('MIDI: selain ei tue Web MIDIä');return}
- button.disabled=true;
+ button.disabled=true;if(studioButton)studioButton.disabled=true;
  try{
-  midiAccess=await navigator.requestMIDIAccess();midiAccess.onstatechange=populateMidiOutputs;populateMidiOutputs();midiEnabled=true;
+  midiAccess=await navigator.requestMIDIAccess();midiEnabled=true;midiAccess.onstatechange=populateMidiOutputs;populateMidiOutputs();
   button.textContent='MIDI OUT: ON';button.classList.add('active');button.setAttribute('aria-pressed','true');
  }catch(error){setMidiStatus(`MIDI: ${error.message||'lupa evätty'}`)}
- finally{button.disabled=false}
+ finally{button.disabled=false;if(studioButton)studioButton.disabled=false}
 }
 document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.preset)));
 document.querySelectorAll('[data-trigger]').forEach(button=>{
@@ -869,6 +1081,7 @@ $('midiBtn').addEventListener('click',toggleMidi);
 $('midiOutput').addEventListener('change',event=>{
  midiOutput=midiAccess?midiAccess.outputs.get(event.target.value)||null:null;
  setMidiStatus(midiOutput?`MIDI: ${midiOutput.name||midiOutput.id}`:'MIDI: valitse ulostulo');
+ if(typeof refreshMidiStudio==='function')refreshMidiStudio();
 });
 $('sourceSelect').addEventListener('change',event=>fetchSpaceData(event.target.value));
 $('scaleSelect').addEventListener('change',event=>{currentScale=SCALES[event.target.value]||SCALES.pentatonic});
@@ -928,6 +1141,350 @@ initialiseStepLeds();setDrumsUI();setRhythm(currentRhythm);setPlayingUI();update
   press(button,event);
  });
 })();
+</script>
+<script>
+const STUDIO_PARAM_DEFS={
+ tempo:{label:'TEMPO',min:60,max:165},
+ filter:{label:'CUTOFF',min:120,max:4500},
+ sensitivity:{label:'SIGNAL GAIN',min:.5,max:8},
+ drumVol:{label:'DRUM MIX',min:0,max:1},
+ delayMix:{label:'SPACE DELAY',min:0,max:.85},
+ noise:{label:'COSMIC NOISE',min:0,max:1},
+ masterVol:{label:'MASTER VOLUME',min:0,max:1.5}
+};
+const STUDIO_PRESET_KEY='pepenator-sonar-user-presets-v1';
+const STUDIO_MIDI_KEY='pepenator-sonar-midi-mappings-v1';
+const STUDIO_SLOT_COUNT=6;
+let studioUserPresets=Array(STUDIO_SLOT_COUNT).fill(null);
+let studioMidiMappings=[];
+let studioMidiLearn=false;
+let studioReturnFocus=null;
+function studioSetPresetStatus(text){$('presetStatus').textContent=text}
+function studioSetLearnStatus(text){$('midiLearnStatus').textContent=text}
+function studioReadStorage(key){
+ try{if(typeof localStorage==='undefined')return null;const value=localStorage.getItem(key);return value?JSON.parse(value):null}catch(error){return null}
+}
+function studioWriteStorage(key,value){
+ try{if(typeof localStorage==='undefined')return false;localStorage.setItem(key,JSON.stringify(value));return true}catch(error){return false}
+}
+function studioCleanName(value,fallback){
+ const name=String(value??'').trim().replace(/\s+/g,' ').slice(0,40);return name||fallback;
+}
+function studioSanitizeParams(raw){
+ if(!raw||typeof raw!=='object')throw new Error('Presetistä puuttuvat potikka-asetukset');
+ const clean={};
+ Object.entries(STUDIO_PARAM_DEFS).forEach(([param,def])=>{
+  const value=Number(raw[param]);
+  if(raw[param]===null||raw[param]===''||!Number.isFinite(value))throw new Error(`Virheellinen asetus: ${def.label}`);
+  clean[param]=Math.max(def.min,Math.min(def.max,value));
+ });
+ return clean;
+}
+function studioSanitizePreset(raw,index){
+ if(raw===null)return null;
+ if(!raw||typeof raw!=='object')throw new Error(`Virheellinen preset-paikka ${index+1}`);
+ if(!SOURCE_INFO[raw.source]||!SCALES[raw.scale]||(raw.rhythm!=='chaos'&&!RHYTHMS[raw.rhythm]))throw new Error(`Tuntematon lähde, asteikko tai rytmi paikassa ${index+1}`);
+ return{
+  name:studioCleanName(raw.name,`Preset ${index+1}`),source:raw.source,scale:raw.scale,rhythm:raw.rhythm,
+  drums:typeof raw.drums==='boolean'?raw.drums:true,params:studioSanitizeParams(raw.params)
+ };
+}
+function studioCapturePreset(name){
+ const scale=Object.keys(SCALES).find(key=>SCALES[key]===currentScale)||'pentatonic',values={};
+ Object.keys(STUDIO_PARAM_DEFS).forEach(param=>{values[param]=params[param]});
+ return{name:studioCleanName(name,'Preset'),source:currentSource,scale,rhythm:currentRhythm,drums:drumsEnabled,params:values};
+}
+function studioPersistPresets(){
+ if(!studioWriteStorage(STUDIO_PRESET_KEY,studioUserPresets))studioSetPresetStatus('LocalStorage ei ole käytettävissä; presetit säilyvät vain tämän sivun ajan');
+}
+function studioApplyPreset(index){
+ const preset=studioUserPresets[index];if(!preset){studioSetPresetStatus(`Paikka ${index+1} on tyhjä`);return}
+ Object.entries(preset.params).forEach(([param,value])=>{if(knobSetters[param])knobSetters[param](value)});
+ currentScale=SCALES[preset.scale];$('scaleSelect').value=preset.scale;setRhythm(preset.rhythm);
+ drumsEnabled=preset.drums;setDrumsUI();currentSource=preset.source;$('sourceSelect').value=preset.source;fetchSpaceData(preset.source);
+ addRadarBlip(.8);setRecStatus(`PRESET: ${preset.name}`);studioSetPresetStatus(`LADATTIIN PAIKKA ${index+1}: ${preset.name}`);syncMobileUI();
+}
+function studioRenderPresets(){
+ const container=$('userPresetSlots');container.innerHTML='';
+ studioUserPresets.forEach((preset,index)=>{
+  const row=document.createElement('div');row.className='user-preset-row';
+  const load=document.createElement('button');load.type='button';load.dataset.userPresetLoad=String(index);load.textContent=preset?`${index+1}: ${preset.name}`:`${index+1}: TYHJÄ`;load.disabled=!preset;load.setAttribute('aria-label',`Lataa preset-paikka ${index+1}`);
+  const input=document.createElement('input');input.type='text';input.dataset.userPresetName=String(index);input.maxLength=40;input.value=preset?preset.name:'';input.placeholder=`Preset ${index+1} nimi`;input.setAttribute('aria-label',`Preset-paikan ${index+1} nimi`);
+  const save=document.createElement('button');save.type='button';save.dataset.userPresetSave=String(index);save.textContent='TALLENNA';
+  const clear=document.createElement('button');clear.type='button';clear.dataset.userPresetClear=String(index);clear.textContent='TYHJENNÄ';clear.disabled=!preset;
+  load.addEventListener('click',()=>studioApplyPreset(index));
+  save.addEventListener('click',()=>{
+   studioUserPresets[index]=studioCapturePreset(input.value||`Preset ${index+1}`);studioPersistPresets();studioRenderPresets();studioSetPresetStatus(`TALLENNETTU PAIKKAAN ${index+1}: ${studioUserPresets[index].name}`);
+  });
+  clear.addEventListener('click',()=>{studioUserPresets[index]=null;studioPersistPresets();studioRenderPresets();studioSetPresetStatus(`Paikka ${index+1} tyhjennetty`)});
+  input.addEventListener('input',()=>{
+   if(!studioUserPresets[index])return;
+   studioUserPresets[index].name=studioCleanName(input.value,`Preset ${index+1}`);load.textContent=`${index+1}: ${studioUserPresets[index].name}`;studioPersistPresets();
+  });
+  row.appendChild(load);row.appendChild(input);row.appendChild(save);row.appendChild(clear);container.appendChild(row);
+ });
+}
+function studioExportPresets(){
+ const payload={format:'pepenator-sonar-presets',version:1,exportedAt:new Date().toISOString(),presets:studioUserPresets};
+ downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'json');studioSetPresetStatus('Kaikki kuusi preset-paikkaa viety JSON-tiedostoon');
+}
+async function studioImportPresets(file){
+ if(!file)return;
+ try{
+  if(file.size>1000000)throw new Error('Tiedosto on liian suuri');
+  const data=JSON.parse(await file.text());
+  if(!data||data.format!=='pepenator-sonar-presets'||data.version!==1||!Array.isArray(data.presets)||data.presets.length>STUDIO_SLOT_COUNT)throw new Error('Tiedosto ei ole tuettu Sonar-presettiedosto');
+  const imported=Array(STUDIO_SLOT_COUNT).fill(null);
+  data.presets.forEach((raw,index)=>{imported[index]=studioSanitizePreset(raw,index)});
+  studioUserPresets=imported;studioPersistPresets();studioRenderPresets();studioSetPresetStatus(`TUOTIIN ${data.presets.length} preset-paikkaa`);
+ }catch(error){studioSetPresetStatus(`TUONTI EPÄONNISTUI: ${error.message}`)}
+}
+function runStudioTrigger(type){
+ if(!triggerPad(type))return false;flashTrigger(type);return true;
+}
+const STUDIO_MIDI_ACTIONS={
+ power:{label:'POWER',kind:'note',run:()=>$('powerBtn').click()},
+ drums:{label:'DRUMS ON/OFF',kind:'note',run:()=>$('drumsBtn').click()},
+ record:{label:'REC START/STOP',kind:'note',run:()=>$('recordBtn').click()},
+ share:{label:'SHARE LINK',kind:'note',run:()=>$('shareBtn').click()},
+ meteor:{label:'METEOR STRIKE',kind:'note',run:()=>runStudioTrigger('meteor')},
+ solar:{label:'SOLAR FLARE',kind:'note',run:()=>runStudioTrigger('solar')},
+ sub:{label:'SUB DROP',kind:'note',run:()=>runStudioTrigger('sub')},
+ jupiter:{label:'PRESET: JUPITER STORM',kind:'note',run:()=>applyPreset('jupiter')},
+ ambient:{label:'PRESET: DEEP SPACE AMBIENT',kind:'note',run:()=>applyPreset('ambient')},
+ pulsar:{label:'PRESET: PULSAR TECHNO',kind:'note',run:()=>applyPreset('pulsar')}
+};
+const STUDIO_MIDI_TARGETS=[
+ ...Object.entries(STUDIO_PARAM_DEFS).map(([id,def])=>({id:`param:${id}`,label:def.label,kind:'cc'})),
+ ...Object.entries(STUDIO_MIDI_ACTIONS).map(([id,def])=>({id:`action:${id}`,label:def.label,kind:'note'})),
+ ...Array.from({length:STUDIO_SLOT_COUNT},(_,index)=>({id:`user:${index}`,label:`USER PRESET ${index+1}`,kind:'note'}))
+];
+function studioGetTarget(id){return STUDIO_MIDI_TARGETS.find(target=>target.id===id)}
+function studioRunTarget(id){
+ if(id.startsWith('user:')){studioApplyPreset(Number(id.slice(5)));return}
+ if(id.startsWith('action:')){const action=STUDIO_MIDI_ACTIONS[id.slice(7)];if(action)action.run()}
+}
+function studioPopulateTargets(){
+ const select=$('midiLearnTarget'),groups={cc:document.createElement('optgroup'),note:document.createElement('optgroup')};
+ groups.cc.label='POTIKAT · CC';groups.note.label='PAINIKKEET · NOTE ON';select.innerHTML='';
+ STUDIO_MIDI_TARGETS.forEach(target=>{
+  const option=document.createElement('option');option.value=target.id;option.textContent=target.label;groups[target.kind].appendChild(option);
+ });
+ select.appendChild(groups.cc);select.appendChild(groups.note);select.value='param:tempo';
+}
+function studioPopulateChannels(){
+ const select=$('midiChannelSelect');select.innerHTML='';
+ for(let channel=1;channel<=16;channel++){const option=document.createElement('option');option.value=String(channel);option.textContent=`CH ${channel}`;select.appendChild(option)}
+ select.value=String(midiChannel);
+}
+function studioSanitizeMapping(raw){
+ if(!raw||typeof raw!=='object')return null;
+ const target=studioGetTarget(raw.target),channel=Number(raw.channel);
+ if(!target||raw.kind!==target.kind||!Number.isInteger(channel)||channel<1||channel>16)return null;
+ if(raw.kind==='cc'){
+  const controller=Number(raw.controller);if(!Number.isInteger(controller)||controller<0||controller>127)return null;
+  return{target:raw.target,kind:'cc',channel,controller};
+ }
+ const note=Number(raw.note);if(!Number.isInteger(note)||note<0||note>127)return null;
+ return{target:raw.target,kind:'note',channel,note};
+}
+function studioPersistMidiMappings(){
+ if(!studioWriteStorage(STUDIO_MIDI_KEY,studioMidiMappings))studioSetLearnStatus('MIDI-linkityksiä ei voitu tallentaa localStorageen');
+}
+function studioMappingText(mapping){
+ const target=studioGetTarget(mapping.target);
+ return`${target?target.label:mapping.target} · CH ${mapping.channel} · ${mapping.kind==='cc'?`CC ${mapping.controller}`:`NOTE ${mapping.note}`}`;
+}
+function studioRenderMidiMappings(){
+ const container=$('midiMappingList');container.innerHTML='';
+ studioMidiMappings.forEach((mapping,index)=>{
+  const row=document.createElement('div');row.className='midi-mapping-row';
+  const label=document.createElement('span');label.textContent=studioMappingText(mapping);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='POISTA';remove.setAttribute('aria-label',`Poista MIDI-linkitys ${studioMappingText(mapping)}`);
+  remove.addEventListener('click',()=>{studioMidiMappings.splice(index,1);studioPersistMidiMappings();studioRenderMidiMappings()});
+  row.appendChild(label);row.appendChild(remove);container.appendChild(row);
+ });
+}
+function studioAddMapping(mapping){
+ studioMidiMappings=studioMidiMappings.filter(existing=>{
+  if(existing.target===mapping.target)return false;
+  if(existing.kind!==mapping.kind||existing.channel!==mapping.channel)return true;
+  return mapping.kind==='cc'?existing.controller!==mapping.controller:existing.note!==mapping.note;
+ });
+ studioMidiMappings.push(mapping);studioPersistMidiMappings();studioRenderMidiMappings();
+}
+function studioSetLearnArmed(armed){
+ if(armed&&(!midiEnabled||!midiInput)){studioSetLearnStatus('Ota MIDI käyttöön ja valitse MIDI IN ensin');return}
+ studioMidiLearn=armed;
+ const button=$('midiLearnBtn');button.classList.toggle('active',armed);button.setAttribute('aria-pressed',String(armed));button.textContent=armed?'MIDI LEARN: ON':'MIDI LEARN';
+ if(!armed){studioSetLearnStatus('MIDI Learn pois päältä');return}
+ const target=studioGetTarget($('midiLearnTarget').value);
+ studioSetLearnStatus(`ODOTTAA ${target.kind==='cc'?'CC-SÄÄDINTÄ':'NOTE ON -PADIA'} · ${target.label} · CH ${midiChannel}`);
+}
+function handleStudioMidiMessage(event){
+ const data=event.data;if(!data||data.length<2)return;
+ const command=data[0]&0xf0,channel=(data[0]&0x0f)+1;if(channel!==midiChannel)return;
+ const value=data.length>2?data[2]:0;
+ if(studioMidiLearn){
+  const target=studioGetTarget($('midiLearnTarget').value);
+  if(target.kind==='cc'&&command===0xb0){
+   const mapping={target:target.id,kind:'cc',channel,controller:data[1]};studioAddMapping(mapping);studioSetLearnArmed(false);studioSetLearnStatus(`OPITTU: ${studioMappingText(mapping)}`);return;
+  }
+  if(target.kind==='note'&&command===0x90&&value>0){
+   const mapping={target:target.id,kind:'note',channel,note:data[1]};studioAddMapping(mapping);studioSetLearnArmed(false);studioSetLearnStatus(`OPITTU: ${studioMappingText(mapping)}`);return;
+  }
+  if(command===0xb0||command===0x90)studioSetLearnStatus(target.kind==='cc'?'Käytä potikan oppimiseen CC-viestiä':'Käytä painikkeen oppimiseen Note On -viestiä');
+  return;
+ }
+ if(command===0xb0){
+  const mapping=studioMidiMappings.find(item=>item.kind==='cc'&&item.channel===channel&&item.controller===data[1]);if(!mapping)return;
+  const param=mapping.target.slice(6),def=STUDIO_PARAM_DEFS[param];if(!def||!knobSetters[param])return;
+  knobSetters[param](def.min+(value/127)*(def.max-def.min));studioSetLearnStatus(`${def.label} · CC ${data[1]} · ${value}/127`);return;
+ }
+ if(command===0x90&&value>0){
+  const mapping=studioMidiMappings.find(item=>item.kind==='note'&&item.channel===channel&&item.note===data[1]);if(!mapping)return;
+  studioRunTarget(mapping.target);studioSetLearnStatus(`${studioMappingText(mapping)} · ${value}/127`);
+ }
+}
+function disconnectStudioMidiInputs(){
+ if(!midiAccess||!midiAccess.inputs)return;
+ Array.from(midiAccess.inputs.values()).forEach(input=>{if(input.onmidimessage===handleStudioMidiMessage)input.onmidimessage=null});
+}
+function updateMidiStatus(){
+ if(!midiEnabled){setMidiStatus('MIDI: OFF');return}
+ const inputName=midiInput?(midiInput.name||midiInput.id):'EI INPUT',outputName=midiOutput?(midiOutput.name||midiOutput.id):'EI OUTPUT';
+ setMidiStatus(`MIDI CH ${midiChannel} · IN: ${inputName} · OUT: ${outputName}`);
+}
+function refreshMidiStudio(){
+ const inputSelect=$('midiInputSelect');if(!inputSelect)return;
+ disconnectStudioMidiInputs();
+ const inputs=midiAccess&&midiAccess.inputs?Array.from(midiAccess.inputs.values()):[],previousId=midiInput?midiInput.id:'';
+ inputSelect.innerHTML='';
+ if(!midiEnabled||!inputs.length){
+  const option=document.createElement('option');option.value='';option.textContent='Ei MIDI-sisääntuloa';inputSelect.appendChild(option);midiInput=null;inputSelect.disabled=true;
+ }else{
+  inputs.forEach(input=>{const option=document.createElement('option');option.value=input.id;option.textContent=input.name||input.id;inputSelect.appendChild(option)});
+  midiInput=inputs.find(input=>input.id===previousId)||inputs[0];inputSelect.value=midiInput.id;inputSelect.disabled=false;midiInput.onmidimessage=handleStudioMidiMessage;
+ }
+ const outputSelect=$('midiStudioOutput'),outputs=midiAccess&&midiAccess.outputs?Array.from(midiAccess.outputs.values()):[];outputSelect.innerHTML='';
+ if(!midiEnabled||!outputs.length){
+  const option=document.createElement('option');option.value='';option.textContent='Ei MIDI-ulostuloa';outputSelect.appendChild(option);midiOutput=null;outputSelect.disabled=true;
+ }else{
+  outputs.forEach(output=>{const option=document.createElement('option');option.value=output.id;option.textContent=output.name||output.id;outputSelect.appendChild(option)});
+  if(!midiOutput||!outputs.some(output=>output.id===midiOutput.id))midiOutput=outputs[0];
+  outputSelect.value=midiOutput.id;outputSelect.disabled=false;$('midiOutput').value=midiOutput.id;
+ }
+ updateMidiStatus();
+}
+function syncMobileParam(param){
+ const input=document.querySelector(`[data-mobile-param="${param}"]`),output=document.querySelector(`[data-mobile-value="${param}"]`);
+ if(input)input.value=String(params[param]);if(output)output.textContent=formatParamValue(param,params[param]);
+}
+function syncMobileUI(){
+ if(!$('mobileView'))return;
+ const scale=Object.keys(SCALES).find(key=>SCALES[key]===currentScale)||'pentatonic';
+ const values={mobileSourceSelect:currentSource,mobileScaleSelect:scale,mobileRhythmSelect:currentRhythm,mobileRecordFormat:$('recordFormat').value};
+ Object.entries(values).forEach(([id,value])=>{const element=$(id);if(element)element.value=value});
+ const power=$('mobilePowerBtn');power.classList.toggle('active',isPlaying);power.setAttribute('aria-pressed',String(isPlaying));power.textContent=isPlaying?'POWER ON':'POWER';
+ const drums=$('mobileDrumsBtn');drums.classList.toggle('active',drumsEnabled);drums.setAttribute('aria-pressed',String(drumsEnabled));drums.textContent=drumsEnabled?'DRUMS ON':'DRUMS OFF';
+ const record=$('mobileRecordBtn');record.classList.toggle('recording',isRecording);record.setAttribute('aria-pressed',String(isRecording));record.textContent=$('recordBtn').textContent;
+ $('mobileRecordFormat').disabled=isRecording;
+ $('mobileDataStatus').textContent=$('dataStatus').textContent;$('mobileDataStatus').style.color=$('dataStatus').style.color;
+ $('mobileRecStatus').textContent=$('recStatus').textContent;
+ const midiText=$('midiStatus').textContent;['midiGlobalStatus','mobileMidiStatus','midiStudioStatus'].forEach(id=>{const element=$(id);if(element)element.textContent=midiText});
+ const midiToggle=$('midiStudioToggle');midiToggle.classList.toggle('active',midiEnabled);midiToggle.setAttribute('aria-pressed',String(midiEnabled));midiToggle.textContent=midiEnabled?'MIDI ON':'OTA MIDI KÄYTTÖÖN';
+ Object.keys(STUDIO_PARAM_DEFS).forEach(syncMobileParam);
+}
+function updateOrientationHint(){
+ const width=window.innerWidth||document.documentElement.clientWidth||800,height=window.innerHeight||document.documentElement.clientHeight||600,portrait=height>width,hint=$('orientationHint');
+ hint.textContent=portrait?'PYSTYSUUNTA · avaa vain tarvitsemasi paneelit. Käännä laite vaakasuuntaan suurempia kosketuspintoja varten':'VAAKASUUNTA · esitystila on käytössä. Paneelit voi avata ja sulkea otsikoista';
+ hint.classList.toggle('landscape',!portrait);
+}
+function updateFullscreenUI(){
+ const active=Boolean(document.fullscreenElement||document.webkitFullscreenElement),button=$('fullscreenBtn');button.textContent=active?'POISTU KOKO NÄYTÖSTÄ':'KOKO NÄYTTÖ';button.setAttribute('aria-pressed',String(active));
+}
+async function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document)}else{
+   const root=document.documentElement,request=root.requestFullscreen||root.webkitRequestFullscreen;if(!request)throw new Error('Selain ei tue Fullscreen APIa');await request.call(root);
+  }
+ }catch(error){setRecStatus(`KOKO NÄYTTÖ EI ONNISTUNUT: ${error.message}`)}
+ updateFullscreenUI();
+}
+function setPerformanceMode(enabled){
+ document.body.classList.toggle('performance-mode',enabled);$('mobileView').hidden=!enabled;
+ const toggle=$('performanceToggle');toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'RÄKKINÄKYMÄ':'MOBIILI / ESITYS';
+ if(enabled){updateOrientationHint();syncMobileUI()}else resizeScope();
+}
+function openStudio(){
+ studioReturnFocus=document.activeElement;$('studioDrawer').hidden=false;$('studioToggle').setAttribute('aria-expanded','true');$('studioClose').focus();
+}
+function closeStudio(){
+ $('studioDrawer').hidden=true;$('studioToggle').setAttribute('aria-expanded','false');if(studioReturnFocus&&studioReturnFocus.focus)studioReturnFocus.focus();
+}
+function flashStudioButton(button){button.classList.add('active');setTimeout(()=>button.classList.remove('active'),180)}
+function runMobileAction(action){
+ if(action==='power')$('powerBtn').click();
+ else if(action==='drums')$('drumsBtn').click();
+ else if(action==='record')$('recordBtn').click();
+ else if(action==='share')$('shareBtn').click();
+ else if(action==='fullscreen')toggleFullscreen();
+ else if(action==='studio')openStudio();
+ else if(action==='rack')setPerformanceMode(false);
+}
+function buildMobileKeyboard(){
+ const container=$('mobileKeyboard');container.innerHTML='';
+ document.querySelectorAll('[data-performance-key]').forEach(source=>{
+  const button=document.createElement('button');button.type='button';button.className=`mobile-performance-key ${source.dataset.effectKey}`;button.textContent=`${source.dataset.keyNumber} · ${source.dataset.binding}`;button.setAttribute('aria-label',source.getAttribute('aria-label'));
+  const press=event=>{
+   if(event)event.preventDefault();
+   if(!runStudioTrigger(source.dataset.effectKey)){$('mobileKeyboardStatus').textContent='PAINA POWER ENSIN';return}
+   flashStudioButton(button);$('mobileKeyboardStatus').textContent=`${source.dataset.keyNumber} · ${source.dataset.effectName} · ${source.dataset.binding}`;
+  };
+  button.addEventListener('pointerdown',press);button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')press(event)});container.appendChild(button);
+ });
+}
+studioPopulateTargets();studioPopulateChannels();
+const storedStudioPresets=studioReadStorage(STUDIO_PRESET_KEY);
+if(Array.isArray(storedStudioPresets))storedStudioPresets.slice(0,STUDIO_SLOT_COUNT).forEach((raw,index)=>{try{studioUserPresets[index]=studioSanitizePreset(raw,index)}catch(error){}});
+const storedStudioMappings=studioReadStorage(STUDIO_MIDI_KEY);
+if(Array.isArray(storedStudioMappings))studioMidiMappings=storedStudioMappings.map(studioSanitizeMapping).filter(Boolean);
+studioRenderPresets();studioRenderMidiMappings();buildMobileKeyboard();
+$('exportPresetsBtn').addEventListener('click',studioExportPresets);
+$('importPresetsFile').addEventListener('change',async event=>{const file=event.target.files&&event.target.files[0];await studioImportPresets(file);event.target.value=''});
+$('clearPresetsBtn').addEventListener('click',()=>{studioUserPresets=Array(STUDIO_SLOT_COUNT).fill(null);studioPersistPresets();studioRenderPresets();studioSetPresetStatus('Kaikki preset-paikat tyhjennetty')});
+$('midiStudioToggle').addEventListener('click',toggleMidi);
+$('midiLearnBtn').addEventListener('click',()=>studioSetLearnArmed(!studioMidiLearn));
+$('midiLearnTarget').addEventListener('change',()=>{if(studioMidiLearn)studioSetLearnArmed(true)});
+$('midiInputSelect').addEventListener('change',event=>{
+ disconnectStudioMidiInputs();midiInput=midiAccess&&midiAccess.inputs?midiAccess.inputs.get(event.target.value)||null:null;if(midiInput)midiInput.onmidimessage=handleStudioMidiMessage;updateMidiStatus();
+});
+$('midiStudioOutput').addEventListener('change',event=>{
+ midiOutput=midiAccess&&midiAccess.outputs?midiAccess.outputs.get(event.target.value)||null:null;$('midiOutput').value=event.target.value;updateMidiStatus();
+});
+$('midiChannelSelect').addEventListener('change',event=>{midiChannel=Number(event.target.value);stopMidiNotes();updateMidiStatus();if(studioMidiLearn)studioSetLearnArmed(true)});
+$('clearMidiMappingsBtn').addEventListener('click',()=>{studioMidiMappings=[];studioPersistMidiMappings();studioRenderMidiMappings();studioSetLearnStatus('Kaikki MIDI-linkitykset poistettu')});
+$('studioToggle').addEventListener('click',()=>{$('studioDrawer').hidden?openStudio():closeStudio()});
+$('studioClose').addEventListener('click',closeStudio);
+$('performanceToggle').addEventListener('click',()=>setPerformanceMode($('mobileView').hidden));
+$('fullscreenBtn').addEventListener('click',toggleFullscreen);
+document.querySelectorAll('[data-mobile-action]').forEach(button=>button.addEventListener('click',()=>runMobileAction(button.dataset.mobileAction)));
+document.querySelectorAll('[data-mobile-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.mobilePreset)));
+document.querySelectorAll('[data-mobile-param]').forEach(input=>input.addEventListener('input',()=>{if(knobSetters[input.dataset.mobileParam])knobSetters[input.dataset.mobileParam](Number(input.value))}));
+document.querySelectorAll('[data-mobile-trigger]').forEach(button=>{
+ const press=event=>{if(event)event.preventDefault();if(runStudioTrigger(button.dataset.mobileTrigger))flashStudioButton(button)};
+ button.addEventListener('pointerdown',press);button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')press(event)});
+});
+$('mobileSourceSelect').addEventListener('change',event=>{$('sourceSelect').value=event.target.value;fetchSpaceData(event.target.value)});
+$('mobileScaleSelect').addEventListener('change',event=>{currentScale=SCALES[event.target.value]||SCALES.pentatonic;$('scaleSelect').value=event.target.value;syncMobileUI()});
+$('mobileRhythmSelect').addEventListener('change',event=>setRhythm(event.target.value));
+$('mobileRecordFormat').addEventListener('change',event=>{$('recordFormat').value=event.target.value;updateRecordUI()});
+window.addEventListener('resize',updateOrientationHint);window.addEventListener('orientationchange',updateOrientationHint);
+document.addEventListener('fullscreenchange',updateFullscreenUI);document.addEventListener('webkitfullscreenchange',updateFullscreenUI);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('studioDrawer').hidden)closeStudio();if(studioMidiLearn)studioSetLearnArmed(false)}});
+window.addEventListener('pagehide',disconnectStudioMidiInputs);
+syncMobileUI();updateOrientationHint();updateFullscreenUI();refreshMidiStudio();
+
 </script>
 </body>
 </html>
