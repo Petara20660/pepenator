@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPENATOR SONAR v2 — Space Radio Synth</title>
+<meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, syntetisaattorilla, rumpukoneella ja offline-varatelemetrialla.">
+<style>
+:root{--bg:#080a0f;--panel:#131822;--panel-dark:#0c1017;--accent:#00f0ff;--accent2:#ff0055;--text:#e0e6ed;--metal:#222a38;--muted:#8899a6}
+*{box-sizing:border-box}
+body{margin:0;padding:54px 16px 30px;background:var(--bg);color:var(--text);font-family:"Courier New",Courier,monospace;user-select:none}
+a{color:var(--accent)}
+.home-link,.next-link{position:fixed;top:10px;z-index:10;padding:6px 12px;border:1px solid #32415c;border-radius:20px;background:#0c1017e8;color:var(--accent);font-size:11px;font-weight:bold;letter-spacing:1px;text-decoration:none}
+.home-link{left:10px}.next-link{right:10px;color:#ffd28f;border-color:#6f5a31}
+.home-link:hover,.next-link:hover{color:#fff;border-color:var(--accent)}
+.synth-chassis{max-width:960px;margin:0 auto;padding:25px;background:linear-gradient(145deg,#161c28,#0f131c);border:2px solid #2b374e;border-radius:14px;box-shadow:0 15px 40px #000b,0 0 25px #00f0ff14}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #232d40}
+h1{margin:0;color:var(--accent);font-size:1.6rem;letter-spacing:3px;text-shadow:0 0 10px #00f0ff66}
+.status{margin-top:6px;color:var(--muted);font-size:.75rem;line-height:1.4}
+.selectors-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:20px;padding:15px;background:var(--panel-dark);border:1px solid #222c3d;border-radius:8px}
+.select-group{display:flex;flex-direction:column;gap:6px}
+.select-group label{color:var(--muted);font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
+select{width:100%;padding:8px 10px;background:#18202c;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.85rem;cursor:pointer;outline:none}
+select:focus{border-color:var(--accent)}
+.visualizer-box{position:relative;overflow:hidden;margin-bottom:20px;background:#05070a;border:2px solid #222c3d;border-radius:8px}
+canvas{display:block;width:100%;height:150px}
+.telemetry-readout{position:absolute;top:8px;left:12px;max-width:calc(100% - 24px);padding:3px 6px;background:#05070ab3;color:var(--accent);border-radius:4px;font-size:.7rem;line-height:1.4;pointer-events:none}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.knob-group{display:flex;flex-direction:column;align-items:center;padding:15px 8px;text-align:center;background:var(--panel-dark);border:1px solid #222c3d;border-radius:10px}
+.knob-group label{margin-bottom:12px;color:#a0b0c0;font-size:.7rem;letter-spacing:1px;text-transform:uppercase}
+.knob-group.master{border-color:#00f0ff88;box-shadow:inset 0 0 14px #00f0ff0b}
+.knob-group.master label{color:var(--accent);font-weight:bold}
+.knob-ring{padding:5px;border:2px dashed #2a364d;border-radius:50%}
+.rotary-knob{position:relative;width:64px;height:64px;background:radial-gradient(circle at 30% 30%,#3a465c,#161b24);border:3px solid #0b0e14;border-radius:50%;box-shadow:0 6px 12px #0009,inset 0 1px 2px #ffffff33;cursor:ns-resize;touch-action:none;outline:none}
+.rotary-knob::after{content:"";position:absolute;top:6px;left:50%;width:4px;height:18px;background:var(--accent);border-radius:2px;box-shadow:0 0 8px var(--accent);transform:translateX(-50%)}
+.rotary-knob:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.master .rotary-knob{box-shadow:0 0 0 2px #00f0ff55,0 0 14px #00f0ff44,0 6px 12px #0009}
+.val-display{margin-top:10px;color:var(--accent);font-size:.8rem;font-weight:bold}
+#powerBtn{padding:12px 24px;background:transparent;color:var(--accent);border:2px solid var(--accent);border-radius:6px;font:inherit;font-size:.9rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+#powerBtn:hover{background:var(--accent);color:var(--bg);box-shadow:0 0 15px #00f0ff88}
+#powerBtn.active{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 0 15px #ff005588}
+#powerBtn:disabled{opacity:.5;cursor:wait}
+.note{margin:18px 0 0;color:var(--muted);font-size:.7rem;line-height:1.6;text-align:center;user-select:text}
+@media(max-width:600px){
+ body{padding:52px 8px 20px}
+ .synth-chassis{padding:16px 10px}
+ h1{font-size:1.2rem;letter-spacing:2px}
+ header{align-items:flex-start}
+ #powerBtn{padding:10px 14px;font-size:.75rem}
+ .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .knob-group{padding:12px 5px}
+ .home-link,.next-link{padding:5px 8px;font-size:9px}
+ .telemetry-readout{font-size:.6rem}
+}
+</style>
+</head>
+<body>
+<a class="home-link" href="index.html">← MAIN PAGE</a>
+<a class="next-link" href="pepenator.html">NEXT: RETRO →</a>
+<main class="synth-chassis">
+<header>
+ <div>
+  <h1>PEPENATOR SONAR <span>v2</span></h1>
+  <div class="status" id="dataStatus" role="status" aria-live="polite">Valmiina yhdistämään avaruusdataan…</div>
+ </div>
+ <button id="powerBtn" type="button" aria-pressed="false">KÄYNNISTÄ SONAR</button>
+</header>
+<div class="selectors-bar">
+ <div class="select-group">
+  <label for="sourceSelect">Avaruussignaalin lähde</label>
+  <select id="sourceSelect">
+   <option value="mag">NOAA Magneettikenttä (Bt / Bz)</option>
+   <option value="plasma">NOAA Aurinkotuuli (Nopeus &amp; Tiheys)</option>
+   <option value="pulsar">Vela Pulsar PSR B0833-45 (Simuloitu syke)</option>
+  </select>
+ </div>
+ <div class="select-group">
+  <label for="scaleSelect">Musiikillinen asteikko</label>
+  <select id="scaleSelect">
+   <option value="pentatonic">C-molli pentatoninen (Harmoninen)</option>
+   <option value="dorian">Doriaaninen (Sci-Fi / Mystinen)</option>
+   <option value="ambient">Avaruus-Ambient (Lydian / Etäinen)</option>
+  </select>
+ </div>
+</div>
+<div class="visualizer-box">
+ <div class="telemetry-readout" id="telemetryText">TELEMETRIA: ODOTTAA KÄYNNISTYSTÄ</div>
+ <canvas id="scope" aria-label="Sonar-aaltomuodon oscilloskooppi"></canvas>
+</div>
+<div class="controls-grid">
+ <div class="knob-group">
+  <label for="knob-tempo">Tempo (BPM)</label>
+  <div class="knob-ring"><div id="knob-tempo" class="rotary-knob" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="60" aria-valuemax="165" aria-valuenow="115" data-param="tempo" data-min="60" data-max="165" data-val="115"></div></div>
+  <div class="val-display" id="val-tempo">115 BPM</div>
+ </div>
+ <div class="knob-group">
+  <label for="knob-filter">Suodin (Cutoff)</label>
+  <div class="knob-ring"><div id="knob-filter" class="rotary-knob" role="slider" tabindex="0" aria-label="Suodin" aria-valuemin="120" aria-valuemax="4500" aria-valuenow="1400" data-param="filter" data-min="120" data-max="4500" data-val="1400"></div></div>
+  <div class="val-display" id="val-filter">1400 Hz</div>
+ </div>
+ <div class="knob-group">
+  <label for="knob-sensitivity">Signaali-Gain</label>
+  <div class="knob-ring"><div id="knob-sensitivity" class="rotary-knob" role="slider" tabindex="0" aria-label="Signaali-gain" aria-valuemin="0.5" aria-valuemax="8" aria-valuenow="2.5" data-param="sensitivity" data-min="0.5" data-max="8" data-val="2.5"></div></div>
+  <div class="val-display" id="val-sensitivity">2.5x</div>
+ </div>
+ <div class="knob-group">
+  <label for="knob-drumVol">Rumpukone</label>
+  <div class="knob-ring"><div id="knob-drumVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Rumpukoneen voimakkuus" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.75" data-param="drumVol" data-min="0" data-max="1" data-val="0.75"></div></div>
+  <div class="val-display" id="val-drumVol">75%</div>
+ </div>
+ <div class="knob-group">
+  <label for="knob-delayMix">Avaruuskaiku</label>
+  <div class="knob-ring"><div id="knob-delayMix" class="rotary-knob" role="slider" tabindex="0" aria-label="Avaruuskaiku" aria-valuemin="0" aria-valuemax="0.85" aria-valuenow="0.45" data-param="delayMix" data-min="0" data-max="0.85" data-val="0.45"></div></div>
+  <div class="val-display" id="val-delayMix">45%</div>
+ </div>
+ <div class="knob-group master">
+  <label for="knob-masterVol">Master Volume</label>
+  <div class="knob-ring"><div id="knob-masterVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0.65" data-param="masterVol" data-min="0" data-max="1.5" data-val="0.65"></div></div>
+  <div class="val-display" id="val-masterVol">65%</div>
+ </div>
+</div>
+<p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. NOAA-live-data on valinnainen; ilman verkkoyhteyttä tai CORS-sallintaa käytetään simuloitua varatelemetriaa. Ääni käynnistyy vain painikkeesta.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SCALES={
+ pentatonic:[130.81,155.56,174.61,196.00,233.08,261.63,311.13,349.23,392.00,466.16,523.25],
+ dorian:[130.81,146.83,155.56,174.61,196.00,220.00,233.08,261.63,293.66,311.13,349.23],
+ ambient:[130.81,164.81,196.00,246.94,293.66,369.99,392.00,493.88,587.33]
+};
+const SOURCE_INFO={
+ mag:{name:'NOAA Magneettikenttä',url:'https://services.swpc.noaa.gov/products/solar-wind/mag-1-day.json'},
+ plasma:{name:'NOAA Aurinkotuuli',url:'https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json'},
+ pulsar:{name:'Vela Pulsar PSR B0833-45',url:''}
+};
+const params={tempo:115,filter:1400,sensitivity:2.5,drumVol:.75,delayMix:.45,masterVol:.65};
+let currentScale=SCALES.pentatonic,currentSource='mag',spaceDataStream=[],dataIndex=0,fetchSerial=0;
+let audioCtx=null,isPlaying=false,schedulerTimer=null,scopeFrame=null,nextStepTime=0,step=0;
+let analyser=null,masterGain=null,delayNode=null,delayFeedback=null,delayWet=null,noiseBuffer=null,scopeData=null;
+const activeSources=new Set();
+function setStatus(text,tone=''){
+ const el=$('dataStatus');el.textContent=text;
+ el.style.color=tone==='live'?'#00f0ff':tone==='offline'?'#ffaa00':tone==='pulsar'?'#ff0055':'#8899a6';
+}
+function simulatedData(sourceType){
+ const length=sourceType==='pulsar'?128:100;
+ return Array.from({length},(_,i)=>{
+  if(sourceType==='pulsar')return{label1:'FLUX',val1:i%8===0?14.5:i%8===1?6:(Math.sin(i*2.3)+1)*.9,label2:'PHASE',val2:(i%8)*1.2-3};
+  if(sourceType==='plasma')return{label1:'SPEED',val1:8+Math.sin(i*.17)*2+Math.sin(i*.037),label2:'DENS',val2:Math.cos(i*.23)*2};
+  return{label1:'Bt',val1:5+Math.sin(i*.25)*4,label2:'Bz',val2:Math.cos(i*.4)*3.5};
+ });
+}
+function useSimulated(sourceType,announce=true){
+ spaceDataStream=simulatedData(sourceType);dataIndex=0;
+ if(announce)setStatus(`OFFLINE: ${SOURCE_INFO[sourceType].name} — simuloitu varatelemetria`,'offline');
+}
+function parseNOAA(json,sourceType){
+ if(!Array.isArray(json)||json.length<2||!Array.isArray(json[0]))return[];
+ const headers=json[0].map(h=>String(h).toLowerCase());
+ const column=(names,fallback)=>{const index=headers.findIndex(h=>names.some(name=>h===name||h.includes(name)));return index>=0?index:fallback};
+ const read=(row,index)=>{const value=Number(row[index]);return Number.isFinite(value)?value:null};
+ return json.slice(1).map(row=>{
+  if(!Array.isArray(row))return null;
+  if(sourceType==='mag'){
+   const bt=read(row,column(['bt','b_t'],1)),bz=read(row,column(['bz_gsm','b_z_gsm','bz'],2));
+   return bt===null||bz===null?null:{label1:'Bt',val1:bt,label2:'Bz',val2:bz};
+  }
+  const density=read(row,column(['density','proton_density'],1)),speed=read(row,column(['speed','wind_speed'],2));
+  return density===null||speed===null?null:{label1:'SPEED',val1:speed/50,label2:'DENS',val2:density-4};
+ }).filter(Boolean);
+}
+async function fetchSpaceData(sourceType){
+ const info=SOURCE_INFO[sourceType];if(!info)return;
+ const serial=++fetchSerial;currentSource=sourceType;dataIndex=0;
+ if(sourceType==='pulsar'){
+  useSimulated(sourceType,false);setStatus(`SIMULOITU: ${info.name} (11.19 Hz sykeprofiili)`,'pulsar');return;
+ }
+ useSimulated(sourceType,false);setStatus(`Haetaan ${info.name} -dataa…`);
+ const controller=typeof AbortController==='function'?new AbortController():null;
+ const timeout=controller?setTimeout(()=>controller.abort(),8000):null;
+ try{
+  const options={cache:'no-store'};if(controller)options.signal=controller.signal;
+  const response=await fetch(info.url,options);
+  if(!response.ok)throw new Error(`HTTP ${response.status}`);
+  const points=parseNOAA(await response.json(),sourceType).slice(-100);
+  if(serial!==fetchSerial)return;
+  if(!points.length)throw new Error('No valid telemetry');
+  spaceDataStream=points;dataIndex=0;setStatus(`LIVE: ${info.name} (${points.length} pistettä)`,'live');
+ }catch(error){
+  if(serial!==fetchSerial)return;
+  useSimulated(sourceType,false);setStatus(`OFFLINE: ${info.name} — simuloitu varatelemetria`,'offline');
+ }finally{if(timeout)clearTimeout(timeout)}
+}
+function formatParamValue(param,val){
+ if(param==='tempo')return`${Math.round(val)} BPM`;
+ if(param==='filter')return`${Math.round(val)} Hz`;
+ if(param==='sensitivity')return`${val.toFixed(1)}x`;
+ if(param==='drumVol'||param==='delayMix'||param==='masterVol')return`${Math.round(val*100)}%`;
+ return String(val);
+}
+function updateKnobVisual(knob,val){
+ const min=Number(knob.dataset.min),max=Number(knob.dataset.max),pct=(val-min)/(max-min),angle=-135+pct*270;
+ knob.style.transform=`rotate(${angle}deg)`;
+ knob.setAttribute('aria-valuenow',String(Number(val.toFixed(3))));
+ knob.setAttribute('aria-valuetext',formatParamValue(knob.dataset.param,val));
+ $(`val-${knob.dataset.param}`).textContent=formatParamValue(knob.dataset.param,val);
+}
+function applyParam(param){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime;
+ if(param==='masterVol'&&masterGain)masterGain.gain.setTargetAtTime(isPlaying?params.masterVol:0,now,.02);
+ if(param==='delayMix'&&delayWet&&delayFeedback){
+  delayWet.gain.setTargetAtTime(params.delayMix,now,.02);
+  delayFeedback.gain.setTargetAtTime(Math.min(.75,params.delayMix*.65),now,.02);
+ }
+}
+document.querySelectorAll('.rotary-knob').forEach(knob=>{
+ const param=knob.dataset.param,min=Number(knob.dataset.min),max=Number(knob.dataset.max),defaultValue=Number(knob.dataset.val);
+ let startY=0,startVal=params[param],activePointer=null;
+ params[param]=defaultValue;updateKnobVisual(knob,defaultValue);
+ const setValue=value=>{
+  const next=Math.max(min,Math.min(max,Number(value)));if(!Number.isFinite(next))return;
+  params[param]=next;updateKnobVisual(knob,next);applyParam(param);
+ };
+ knob.addEventListener('pointerdown',event=>{
+  event.preventDefault();activePointer=event.pointerId;startY=event.clientY;startVal=params[param];knob.focus();
+  if(knob.setPointerCapture)knob.setPointerCapture(event.pointerId);
+ });
+ knob.addEventListener('pointermove',event=>{
+  if(activePointer!==event.pointerId)return;
+  setValue(startVal+(startY-event.clientY)/150*(max-min));
+ });
+ const end=event=>{
+  if(activePointer!==event.pointerId)return;activePointer=null;
+  if(knob.releasePointerCapture)try{knob.releasePointerCapture(event.pointerId)}catch(error){}
+ };
+ knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end);
+ knob.addEventListener('keydown',event=>{
+  let direction=0;
+  if(event.key==='ArrowUp'||event.key==='ArrowRight')direction=1;
+  if(event.key==='ArrowDown'||event.key==='ArrowLeft')direction=-1;
+  if(event.key==='Home'){event.preventDefault();setValue(min);return}
+  if(event.key==='End'){event.preventDefault();setValue(max);return}
+  if(direction){event.preventDefault();setValue(params[param]+direction*(max-min)/(event.shiftKey?100:20))}
+ });
+ knob.addEventListener('dblclick',()=>setValue(defaultValue));
+});
+function initAudio(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)throw new Error('Web Audio ei ole tuettu');
+ audioCtx=new AudioContextClass();
+ masterGain=audioCtx.createGain();masterGain.gain.value=params.masterVol;
+ delayNode=audioCtx.createDelay(1);delayNode.delayTime.value=.375;
+ delayFeedback=audioCtx.createGain();delayFeedback.gain.value=Math.min(.75,params.delayMix*.65);
+ delayWet=audioCtx.createGain();delayWet.gain.value=params.delayMix;
+ delayNode.connect(delayFeedback);delayFeedback.connect(delayNode);delayNode.connect(delayWet);delayWet.connect(masterGain);
+ analyser=audioCtx.createAnalyser();analyser.fftSize=256;scopeData=new Uint8Array(analyser.frequencyBinCount);
+ masterGain.connect(analyser);analyser.connect(audioCtx.destination);
+ noiseBuffer=audioCtx.createBuffer(1,Math.max(1,Math.floor(audioCtx.sampleRate*.05)),audioCtx.sampleRate);
+ const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+}
+function trackSource(source){activeSources.add(source);source.onended=()=>activeSources.delete(source)}
+function stopSources(){activeSources.forEach(source=>{try{source.stop()}catch(error){}});activeSources.clear()}
+function playKick(time){
+ if(!audioCtx||params.drumVol<=.001)return;
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.frequency.setValueAtTime(145,time);osc.frequency.exponentialRampToValueAtTime(45,time+.32);
+ gain.gain.setValueAtTime(Math.max(.0001,params.drumVol*.9),time);gain.gain.exponentialRampToValueAtTime(.0001,time+.32);
+ osc.connect(gain);gain.connect(masterGain);osc.start(time);osc.stop(time+.32);trackSource(osc);
+}
+function playHiHat(time,accent){
+ if(!audioCtx||!noiseBuffer||params.drumVol<=.001)return;
+ const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+ noise.buffer=noiseBuffer;filter.type='highpass';filter.frequency.value=7500;
+ gain.gain.setValueAtTime((accent ? .32 : .14)*params.drumVol,time);gain.gain.exponentialRampToValueAtTime(.0001,time+.045);
+ noise.connect(filter);filter.connect(gain);gain.connect(masterGain);noise.start(time);noise.stop(time+.045);trackSource(noise);
+}
+function playSpaceNote(freq,cutoffMod,time){
+ if(!audioCtx)return;
+ const osc1=audioCtx.createOscillator(),osc2=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+ osc1.type='sawtooth';osc2.type='triangle';osc1.frequency.setValueAtTime(freq,time);osc2.frequency.setValueAtTime(freq*1.006,time);
+ filter.type='lowpass';filter.Q.value=5.5;
+ const cutoff=Math.min(8500,Math.max(100,params.filter+cutoffMod));
+ filter.frequency.setValueAtTime(cutoff,time);filter.frequency.exponentialRampToValueAtTime(140,time+.42);
+ gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.24,time+.025);gain.gain.exponentialRampToValueAtTime(.0001,time+.45);
+ osc1.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(masterGain);gain.connect(delayNode);
+ osc1.start(time);osc2.start(time);osc1.stop(time+.45);osc2.stop(time+.45);trackSource(osc1);trackSource(osc2);
+}
+function scheduleStep(time){
+ if(!audioCtx||!spaceDataStream.length)return;
+ const point=spaceDataStream[dataIndex%spaceDataStream.length];dataIndex=(dataIndex+1)%spaceDataStream.length;
+ const primary=Number(point.val1)||0,secondary=Number(point.val2)||0;
+ const noteIndex=Math.floor(Math.abs(primary*params.sensitivity))%currentScale.length,noteFreq=currentScale[noteIndex];
+ const cutoffMod=secondary*180*params.sensitivity,s=step%16;
+ $('telemetryText').textContent=`${point.label1}: ${primary.toFixed(2)} | ${point.label2}: ${secondary.toFixed(2)} | NUOTTI: ${noteFreq.toFixed(1)} Hz`;
+ if(s%4===0)playKick(time);
+ if(s%2===0)playHiHat(time,s%4===2);
+ if(primary>9.5&&s%4===3)playKick(time);
+ if(s%2===0||Math.abs(secondary)>2.2)playSpaceNote(noteFreq,cutoffMod,time);
+ step=(step+1)%16;
+}
+function scheduler(){
+ if(!isPlaying||!audioCtx)return;
+ const now=audioCtx.currentTime;if(nextStepTime<now-.1)nextStepTime=now+.03;
+ while(nextStepTime<now+.12){scheduleStep(nextStepTime);nextStepTime+=60/params.tempo/4}
+}
+function startSequencer(){
+ if(!audioCtx)return;clearInterval(schedulerTimer);step=0;nextStepTime=audioCtx.currentTime+.06;
+ schedulerTimer=setInterval(scheduler,25);scheduler();
+}
+function stopSequencer(){clearInterval(schedulerTimer);schedulerTimer=null;stopSources()}
+function fadeMaster(value){
+ if(!audioCtx||!masterGain)return;const now=audioCtx.currentTime;
+ masterGain.gain.cancelScheduledValues(now);masterGain.gain.setTargetAtTime(value,now,.015);
+}
+function setPlayingUI(){
+ const button=$('powerBtn');button.classList.toggle('active',isPlaying);button.setAttribute('aria-pressed',String(isPlaying));
+ button.textContent=isPlaying?'PYSÄYTÄ SONAR':'KÄYNNISTÄ SONAR';
+}
+function resizeScope(){
+ const canvas=$('scope'),rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width));canvas.height=Math.max(1,Math.round(rect.height));
+}
+function drawScope(){
+ if(!isPlaying||!analyser)return;
+ const canvas=$('scope'),ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#05070a';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.strokeStyle='#162b38';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
+ analyser.getByteTimeDomainData(scopeData);ctx.lineWidth=2;ctx.strokeStyle=currentSource==='pulsar'?'#ff0055':'#00f0ff';ctx.beginPath();
+ const sliceWidth=canvas.width/scopeData.length;let x=0;
+ for(let i=0;i<scopeData.length;i++){
+  const y=(scopeData[i]/128)*canvas.height/2;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);x+=sliceWidth;
+ }
+ ctx.stroke();scopeFrame=requestAnimationFrame(drawScope);
+}
+function startScope(){if(scopeFrame)cancelAnimationFrame(scopeFrame);scopeFrame=requestAnimationFrame(drawScope)}
+function stopScope(){if(scopeFrame)cancelAnimationFrame(scopeFrame);scopeFrame=null}
+$('sourceSelect').addEventListener('change',event=>fetchSpaceData(event.target.value));
+$('scaleSelect').addEventListener('change',event=>{currentScale=SCALES[event.target.value]||SCALES.pentatonic});
+$('powerBtn').addEventListener('click',async()=>{
+ const button=$('powerBtn');button.disabled=true;
+ try{
+  if(!audioCtx)initAudio();
+  if(audioCtx.state==='suspended')await audioCtx.resume();
+  if(isPlaying){isPlaying=false;stopSequencer();stopScope();fadeMaster(0)}
+  else{
+   if(!spaceDataStream.length)useSimulated(currentSource,false);
+   isPlaying=true;fadeMaster(params.masterVol);startSequencer();startScope();
+  }
+  setPlayingUI();
+ }catch(error){
+  isPlaying=false;stopSequencer();stopScope();setPlayingUI();setStatus(`AUDIOVIRHE: ${error.message}`,'offline');
+ }finally{button.disabled=false}
+});
+window.addEventListener('resize',resizeScope);
+window.addEventListener('pagehide',()=>{isPlaying=false;stopSequencer();stopScope()});
+resizeScope();useSimulated(currentSource,false);fetchSpaceData(currentSource);
+</script>
+</body>
+</html>
