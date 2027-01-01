@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEPENATOR SONAR v2 — Space Radio Synth</title>
-<meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, syntetisaattorilla, rumpukoneella, REC-tallennuksella, tutkalla, preseteillä, URL-jaolla ja Web MIDI -ulostulolla.">
+<meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, neljällä rytmillä, syntetisaattorilla, rumpukoneella, REC-tallennuksella, tutkalla, askel-LED:illä, preseteillä, URL-jaolla ja Web MIDI -ulostulolla.">
 <style>
 :root{--bg:#080a0f;--panel:#131822;--panel-dark:#0c1017;--accent:#00f0ff;--accent2:#ff0055;--text:#e0e6ed;--metal:#222a38;--muted:#8899a6}
 *{box-sizing:border-box}
@@ -15,10 +15,19 @@ a{color:var(--accent)}
 .home-link:hover,.next-link:hover{color:#fff;border-color:var(--accent)}
 .synth-chassis{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:25px;background:linear-gradient(145deg,#161c28f2,#0f131cf2);border:2px solid #2b374e;border-radius:14px;box-shadow:0 15px 40px #000b,0 0 25px #00f0ff14}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #232d40}
+.header-actions{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}
+.header-actions .action-button{min-width:86px}
+#drumsBtn{color:#00ff88;border-color:#00ff8866}
+#drumsBtn.active{background:#00ff88;border-color:#00ff88;color:#06150e;box-shadow:0 0 14px #00ff8766}
+.led-dot{display:inline-block;width:7px;height:7px;margin-right:6px;background:#284b3a;border-radius:50%;vertical-align:middle}
+#drumsBtn.active .led-dot{background:#00ff88;box-shadow:0 0 8px #00ff88}
+#shareTooltip{position:absolute;right:0;top:calc(100% + 8px);z-index:5;padding:5px 8px;background:#00ff88;color:#06150e;border-radius:4px;font-size:.65rem;font-weight:bold;opacity:0;pointer-events:none;transform:translateY(-4px);transition:all .15s}
+#shareTooltip.show{opacity:1;transform:translateY(0)}
 h1{margin:0;color:var(--accent);font-size:1.6rem;letter-spacing:3px;text-shadow:0 0 10px #00f0ff66}
 .status{margin-top:6px;color:var(--muted);font-size:.75rem;line-height:1.4}
-.selectors-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:20px;padding:15px;background:var(--panel-dark);border:1px solid #222c3d;border-radius:8px}
+.selectors-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-bottom:20px;padding:15px;background:var(--panel-dark);border:1px solid #222c3d;border-radius:8px}
 .select-group{display:flex;flex-direction:column;gap:6px}
+.preset-group .button-row{display:grid;grid-template-columns:1fr;gap:6px}
 .select-group label{color:var(--muted);font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
 select{width:100%;padding:8px 10px;background:#18202c;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.85rem;cursor:pointer;outline:none}
 select:focus{border-color:var(--accent)}
@@ -38,7 +47,7 @@ canvas{display:block;width:100%;height:150px}
 .val-display{margin-top:10px;color:var(--accent);font-size:.8rem;font-weight:bold}
 #powerBtn{padding:12px 24px;background:transparent;color:var(--accent);border:2px solid var(--accent);border-radius:6px;font:inherit;font-size:.9rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
 #powerBtn:hover{background:var(--accent);color:var(--bg);box-shadow:0 0 15px #00f0ff88}
-#powerBtn.active{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 0 15px #ff005588}
+#powerBtn.active{background:var(--accent);border-color:var(--accent);color:var(--bg);box-shadow:0 0 15px #00f0ff88}
 #powerBtn:disabled{opacity:.5;cursor:wait}
 #starfield{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.42}
 .visual-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -53,6 +62,20 @@ canvas{display:block;width:100%;height:150px}
 @keyframes recPulse{50%{box-shadow:0 0 16px #ff005599}}
 .trigger-pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trigger-pad{min-height:52px;color:#ffd28f;border-color:#6f5a31}
+.trigger-pad.solar{color:#ff8abb;border-color:#ff005588}
+.trigger-pad.sub{color:var(--accent);border-color:#00f0ff66}
+.trigger-pad.meteor.active{background:#ff9f43;border-color:#ff9f43;color:#1c0e04;box-shadow:0 0 16px #ff9f4399}
+.trigger-pad.solar.active{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 0 16px #ff005599}
+.trigger-pad.sub.active{background:var(--accent);border-color:var(--accent);color:var(--bg);box-shadow:0 0 16px #00f0ff99}
+.step-leds{display:flex;justify-content:space-between;gap:5px;margin:-8px 0 20px;padding:10px 12px;background:#05070a;border:1px solid #222c3d;border-radius:8px}
+.step-leds i{display:block;flex:1;max-width:18px;aspect-ratio:1;background:#162b38;border:1px solid #32415c;border-radius:50%;transition:background .08s,box-shadow .08s}
+.step-leds i.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent)}
+.step-leds i.active.accent{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+.master-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding:10px 14px;background:var(--panel-dark);border:1px solid #00f0ff55;border-radius:8px}
+.master-strip label{color:var(--accent);font-size:.7rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.master-strip .knob-ring{padding:3px}
+.master-strip .rotary-knob{width:48px;height:48px}
+.master-strip .val-display{min-width:52px;margin-top:0}
 .inline-status{color:var(--muted);font-size:.7rem;line-height:1.4}
 .share-row{display:flex;gap:8px;margin-top:10px}
 #shareUrl{flex:1;min-width:0;padding:8px;background:#05070a;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.7rem;user-select:text}
@@ -63,6 +86,8 @@ canvas{display:block;width:100%;height:150px}
  .synth-chassis{padding:16px 10px}
  h1{font-size:1.2rem;letter-spacing:2px}
  header{align-items:flex-start}
+ .header-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .header-actions button{min-width:0!important}
  #powerBtn{padding:10px 14px;font-size:.75rem}
  .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .visual-row{grid-template-columns:1fr}
@@ -84,9 +109,23 @@ canvas{display:block;width:100%;height:150px}
   <h1>PEPENATOR SONAR <span>v2</span></h1>
   <div class="status" id="dataStatus" role="status" aria-live="polite">Valmiina yhdistämään avaruusdataan…</div>
  </div>
- <button id="powerBtn" type="button" aria-pressed="false">KÄYNNISTÄ SONAR</button>
+ <div class="header-actions">
+  <button id="powerBtn" type="button" aria-pressed="false">POWER</button>
+  <button id="drumsBtn" class="action-button active" type="button" aria-pressed="true"><span class="led-dot"></span><span id="drumsLabel">DRUMS ON</span></button>
+  <button id="recordBtn" class="action-button" type="button" aria-pressed="false">REC .WAV</button>
+  <button id="shareBtn" class="action-button" type="button">SHARE LINK</button>
+  <span id="shareTooltip" role="status" aria-live="polite">COPIED!</span>
+ </div>
 </header>
 <div class="selectors-bar">
+ <div class="select-group preset-group">
+  <label>PRESETS</label>
+  <div class="button-row" id="presetButtons">
+   <button class="action-button" type="button" data-preset="jupiter">Jupiter Storm</button>
+   <button class="action-button" type="button" data-preset="ambient">Deep Space Ambient</button>
+   <button class="action-button" type="button" data-preset="pulsar">Pulsar Techno</button>
+  </div>
+ </div>
  <div class="select-group">
   <label for="sourceSelect">Avaruussignaalin lähde</label>
   <select id="sourceSelect">
@@ -103,25 +142,27 @@ canvas{display:block;width:100%;height:150px}
    <option value="ambient">Avaruus-Ambient (Lydian / Etäinen)</option>
   </select>
  </div>
-</div>
-<section class="panel-section">
- <h2>Valmiit presetit</h2>
- <div class="button-row" id="presetButtons">
-  <button class="action-button" type="button" data-preset="jupiter">Jupiter Storm</button>
-  <button class="action-button" type="button" data-preset="ambient">Deep Space Ambient</button>
-  <button class="action-button" type="button" data-preset="pulsar">Pulsar Techno</button>
+ <div class="select-group">
+  <label for="rhythmSelect">RHYTHM</label>
+  <select id="rhythmSelect">
+   <option value="pulse">4/4 PULSE</option>
+   <option value="breakbeat">SCI-FI BREAKBEAT</option>
+   <option value="dub">AMBIENT DUB</option>
+   <option value="chaos">TELEMETRY CHAOS</option>
+  </select>
  </div>
-</section>
+</div>
 <div class="visual-row">
  <div class="visualizer-box">
-  <div class="telemetry-readout" id="telemetryText">TELEMETRIA: ODOTTAA KÄYNNISTYSTÄ</div>
-  <canvas id="scope" aria-label="Sonar-aaltomuodon oscilloskooppi"></canvas>
+  <div class="telemetry-readout">SONAR-TUTKA: SIGNAALIN PIIKIT</div>
+  <canvas id="radar" aria-label="Pyörivä vihreä ja syaani Sonar-tutka"></canvas>
  </div>
  <div class="visualizer-box">
-  <div class="telemetry-readout">SONAR-TUTKA: SIGNAALIN PIIKIT</div>
-  <canvas id="radar" aria-label="Pyörivä Sonar-tutka"></canvas>
+  <div class="telemetry-readout" id="telemetryText">TELEMETRIA: ODOTTAA KÄYNNISTYSTÄ</div>
+  <canvas id="scope" aria-label="Syaani ja magenta audio-waveform oscilloskooppi"></canvas>
  </div>
 </div>
+<div id="stepLeds" class="step-leds" aria-label="16-step sequencer LEDs"></div>
 <div class="controls-grid">
  <div class="knob-group">
   <label for="knob-tempo">Tempo (BPM)</label>
@@ -153,33 +194,31 @@ canvas{display:block;width:100%;height:150px}
   <div class="knob-ring"><div id="knob-noise" class="rotary-knob" role="slider" tabindex="0" aria-label="Cosmic Noise" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.12" data-param="noise" data-min="0" data-max="1" data-val="0.12"></div></div>
   <div class="val-display" id="val-noise">12%</div>
  </div>
- <div class="knob-group master">
-  <label for="knob-masterVol">Master Volume</label>
-  <div class="knob-ring"><div id="knob-masterVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0.65" data-param="masterVol" data-min="0" data-max="1.5" data-val="0.65"></div></div>
-  <div class="val-display" id="val-masterVol">65%</div>
- </div>
+</div>
+<div class="master-strip">
+ <label for="knob-masterVol">Master Volume</label>
+ <div class="knob-ring"><div id="knob-masterVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0.65" data-param="masterVol" data-min="0" data-max="1.5" data-val="0.65"></div></div>
+ <div class="val-display" id="val-masterVol">65%</div>
 </div>
 <section class="panel-section">
  <h2>Manuaaliset trigger-padit</h2>
  <div class="trigger-pads">
-  <button class="trigger-pad" type="button" data-trigger="meteor">Meteor Strike</button>
-  <button class="trigger-pad" type="button" data-trigger="solar">Solar Flare</button>
-  <button class="trigger-pad" type="button" data-trigger="sub">Sub-Bass Drop</button>
+  <button class="trigger-pad meteor" type="button" data-trigger="meteor" data-key="1">1 · Meteor Strike</button>
+  <button class="trigger-pad solar" type="button" data-trigger="solar" data-key="2">2 · Solar Flare</button>
+  <button class="trigger-pad sub" type="button" data-trigger="sub" data-key="3">3 · Sub Drop</button>
  </div>
 </section>
 <section class="panel-section">
  <h2>Tallennus ja jakaminen</h2>
  <div class="button-row">
-  <button id="recordBtn" class="action-button" type="button" aria-pressed="false">● REC</button>
   <select id="recordFormat" aria-label="Tallennusformaatti">
-   <option value="webm">WEBM (Opus)</option>
    <option value="wav">WAV (16-bit PCM)</option>
+   <option value="webm">WEBM (Opus)</option>
   </select>
   <span id="recStatus" class="inline-status" role="status" aria-live="polite">REC: valmis · käynnistä Sonar ensin</span>
  </div>
  <div class="share-row">
-  <button id="shareBtn" class="action-button" type="button">KOPIOI ASETUSLINKKI</button>
-  <input id="shareUrl" type="text" readonly aria-label="Sonar-asetusten URL-osoite" placeholder="Asetuslinkki ilmestyy tänne">
+  <input id="shareUrl" type="text" readonly aria-label="Sonar-asetusten URL-osoite" placeholder="Asetuslinkki ilmestyy tänne SHARE LINK -painikkeella">
  </div>
 </section>
 <section class="panel-section">
@@ -190,7 +229,7 @@ canvas{display:block;width:100%;height:150px}
   <span id="midiStatus" class="inline-status" role="status">MIDI: pois päältä</span>
  </div>
 </section>
-<p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. NOAA-live-data on valinnainen; ilman verkkoyhteyttä tai CORS-sallintaa käytetään simuloitua varatelemetriaa. REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen. WAV-tallennus kaappaa PCM-ääntä selaimen muistiin; WEBM käyttää MediaRecorderia.</p>
+<p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. Trigger-padeja voi soittaa myös näppäimillä 1–3. NOAA-live-data on valinnainen; verkkovirheessä tai CORS-estossa siirrytään automaattisesti Vela Pulsar -simulaatioon. POWER, REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen. WAV-tallennus kaappaa PCM-ääntä selaimen muistiin; WEBM käyttää MediaRecorderia.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -200,30 +239,62 @@ const SCALES={
  ambient:[130.81,164.81,196.00,246.94,293.66,369.99,392.00,493.88,587.33]
 };
 const SOURCE_INFO={
- mag:{name:'NOAA Magneettikenttä',url:'https://services.swpc.noaa.gov/products/solar-wind/mag-1-day.json'},
- plasma:{name:'NOAA Aurinkotuuli',url:'https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json'},
+ mag:{name:'NOAA Magneettikenttä',url:'https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json'},
+ plasma:{name:'NOAA Aurinkotuuli',url:'https://services.swpc.noaa.gov/products/solar-wind/plasma-5-minute.json'},
  pulsar:{name:'Vela Pulsar PSR B0833-45',url:''}
+};
+const RHYTHMS={
+ pulse:{kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14]},
+ breakbeat:{kick:[0,6,10],snare:[4,12],hat:Array.from({length:16},(_,i)=>i)},
+ dub:{kick:[0,10],snare:[12],hat:[2,6,10,14]}
 };
 const params={tempo:115,filter:1400,sensitivity:2.5,drumVol:.75,delayMix:.45,noise:.12,masterVol:.65};
 const PRESETS={
- jupiter:{label:'Jupiter Storm',source:'plasma',scale:'dorian',params:{tempo:128,filter:900,sensitivity:3.2,drumVol:.85,delayMix:.35,noise:.22,masterVol:.75}},
- ambient:{label:'Deep Space Ambient',source:'mag',scale:'ambient',params:{tempo:72,filter:1200,sensitivity:1.4,drumVol:.25,delayMix:.75,noise:.35,masterVol:.65}},
- pulsar:{label:'Pulsar Techno',source:'pulsar',scale:'pentatonic',params:{tempo:150,filter:2400,sensitivity:2.8,drumVol:.9,delayMix:.25,noise:.12,masterVol:.75}}
+ jupiter:{label:'Jupiter Storm',source:'plasma',scale:'dorian',rhythm:'breakbeat',params:{tempo:128,filter:900,sensitivity:3.2,drumVol:.85,delayMix:.35,noise:.22,masterVol:.75}},
+ ambient:{label:'Deep Space Ambient',source:'mag',scale:'ambient',rhythm:'dub',params:{tempo:72,filter:1200,sensitivity:1.4,drumVol:.25,delayMix:.75,noise:.35,masterVol:.65}},
+ pulsar:{label:'Pulsar Techno',source:'pulsar',scale:'pentatonic',rhythm:'pulse',params:{tempo:150,filter:2400,sensitivity:2.8,drumVol:.9,delayMix:.25,noise:.12,masterVol:.75}}
 };
-let currentScale=SCALES.pentatonic,currentSource='mag',spaceDataStream=[],dataIndex=0,fetchSerial=0;
+let currentScale=SCALES.pentatonic,currentSource='mag',currentRhythm='pulse',drumsEnabled=true,spaceDataStream=[],dataIndex=0,fetchSerial=0;
 let audioCtx=null,isPlaying=false,schedulerTimer=null,scopeFrame=null,nextStepTime=0,step=0;
 let analyser=null,masterGain=null,delayNode=null,delayFeedback=null,delayWet=null,noiseBuffer=null,scopeData=null;
 let cosmicNoiseBuffer=null,cosmicNoiseSource=null,cosmicNoiseFilter=null,cosmicNoiseGain=null;
-let radarAngle=0,starEnergy=0,solarSpeed=0,radarBlips=[];
+let radarAngle=0,starEnergy=0,solarSpeed=0,radarBlips=[],shareTooltipTimer=null;
 const stars=Array.from({length:90},(_,i)=>({x:(i*37%100)/100,y:(i*61%100)/100,size:1+(i%3)*.5,speed:.3+(i%5)*.15,phase:i*.37}));
-const activeSources=new Set(),knobSetters={},midiNoteTimers=new Map();
-let recording=null,isRecording=false,midiAccess=null,midiOutput=null,midiEnabled=false;
+const activeSources=new Set(),knobSetters={},midiNoteTimers=new Map(),triggerButtons={},stepLedTimers=new Set();
+let stepLedElements=[],recording=null,isRecording=false,midiAccess=null,midiOutput=null,midiEnabled=false;
 function setStatus(text,tone=''){
  const el=$('dataStatus');el.textContent=text;
  el.style.color=tone==='live'?'#00f0ff':tone==='offline'?'#ffaa00':tone==='pulsar'?'#ff0055':'#8899a6';
 }
 function setRecStatus(text){$('recStatus').textContent=text}
 function setMidiStatus(text){$('midiStatus').textContent=text}
+function setDrumsUI(){
+ const button=$('drumsBtn');button.classList.toggle('active',drumsEnabled);button.setAttribute('aria-pressed',String(drumsEnabled));
+ $('drumsLabel').textContent=drumsEnabled?'DRUMS ON':'DRUMS OFF';
+}
+function setRhythm(rhythm){
+ if(rhythm!=='chaos'&&!RHYTHMS[rhythm])return;
+ currentRhythm=rhythm;$('rhythmSelect').value=rhythm;
+}
+function initialiseStepLeds(){
+ const container=$('stepLeds');container.innerHTML='';stepLedElements=[];
+ for(let i=0;i<16;i++){
+  const led=document.createElement('i');led.setAttribute('aria-hidden','true');container.appendChild(led);stepLedElements.push(led);
+ }
+}
+function updateStepLed(index,accent=false){
+ stepLedElements.forEach((led,i)=>{led.classList.toggle('active',i===index);led.classList.toggle('accent',i===index&&accent)});
+}
+function clearStepLeds(){
+ stepLedTimers.forEach(timer=>clearTimeout(timer));stepLedTimers.clear();updateStepLed(-1);
+}
+function queueStepLed(index,accent,time){
+ if(!stepLedElements.length)return;
+ const delay=audioCtx?Math.max(0,(time-audioCtx.currentTime)*1000):0;
+ const show=()=>{if(isPlaying)updateStepLed(index,accent)};
+ if(delay<=0){show();return}
+ const timer=setTimeout(()=>{stepLedTimers.delete(timer);show()},delay);stepLedTimers.add(timer);
+}
 function simulatedData(sourceType){
  const length=sourceType==='pulsar'?128:100;
  return Array.from({length},(_,i)=>{
@@ -237,17 +308,29 @@ function useSimulated(sourceType,announce=true){
  if(announce)setStatus(`OFFLINE: ${SOURCE_INFO[sourceType].name} — simuloitu varatelemetria`,'offline');
 }
 function parseNOAA(json,sourceType){
- if(!Array.isArray(json)||json.length<2||!Array.isArray(json[0]))return[];
- const headers=json[0].map(h=>String(h).toLowerCase());
- const column=(names,fallback)=>{const index=headers.findIndex(h=>names.some(name=>h===name||h.includes(name)));return index>=0?index:fallback};
- const read=(row,index)=>{const value=Number(row[index]);return Number.isFinite(value)?value:null};
- return json.slice(1).map(row=>{
-  if(!Array.isArray(row))return null;
+ const rows=Array.isArray(json)?json:json&&Array.isArray(json.data)?json.data:json&&typeof json==='object'?[json]:[];
+ if(!rows.length)return[];
+ const objectRows=rows[0]&&typeof rows[0]==='object'&&!Array.isArray(rows[0]);
+ const headers=objectRows?[]:Array.isArray(rows[0])?rows[0].map(header=>String(header).toLowerCase()):[];
+ const dataRows=objectRows?rows:rows.slice(1);
+ const read=(row,names,fallback)=>{
+  let value=null;
+  if(Array.isArray(row)){
+   const index=headers.findIndex(header=>names.some(name=>header===name||header.includes(name)));
+   value=row[index>=0?index:fallback];
+  }else if(row&&typeof row==='object'){
+   const key=Object.keys(row).find(candidate=>{const normalized=candidate.toLowerCase();return names.some(name=>normalized===name||normalized.includes(name))});
+   if(key!==undefined)value=row[key];
+  }
+  if(value===null||value===undefined||value==='')return null;
+  const number=Number(value);return Number.isFinite(number)?number:null;
+ };
+ return dataRows.map(row=>{
   if(sourceType==='mag'){
-   const bt=read(row,column(['bt','b_t'],1)),bz=read(row,column(['bz_gsm','b_z_gsm','bz'],2));
+   const bt=read(row,['bt','b_t'],1),bz=read(row,['bz_gsm','b_z_gsm','bz'],2);
    return bt===null||bz===null?null:{label1:'Bt',val1:bt,label2:'Bz',val2:bz};
   }
-  const density=read(row,column(['density','proton_density'],1)),speed=read(row,column(['speed','wind_speed'],2));
+  const density=read(row,['density','proton_density'],1),speed=read(row,['speed','wind_speed'],2);
   return density===null||speed===null?null:{label1:'SPEED',val1:speed/50,label2:'DENS',val2:density-4};
  }).filter(Boolean);
 }
@@ -270,7 +353,8 @@ async function fetchSpaceData(sourceType){
   spaceDataStream=points;dataIndex=0;setStatus(`LIVE: ${info.name} (${points.length} pistettä)`,'live');
  }catch(error){
   if(serial!==fetchSerial)return;
-  useSimulated(sourceType,false);setStatus(`OFFLINE: ${info.name} — simuloitu varatelemetria`,'offline');
+  currentSource='pulsar';$('sourceSelect').value='pulsar';useSimulated('pulsar',false);
+  setStatus(`OFFLINE: ${info.name} — automaattinen Vela Pulsar -varatelemetria`,'offline');
  }finally{if(timeout)clearTimeout(timeout)}
 }
 function formatParamValue(param,val){
@@ -355,19 +439,49 @@ function initAudio(){
 function trackSource(source){activeSources.add(source);source.onended=()=>activeSources.delete(source)}
 function stopSources(){activeSources.forEach(source=>{try{source.stop()}catch(error){}});activeSources.clear()}
 function playKick(time){
- if(!audioCtx||params.drumVol<=.001)return;
+ if(!audioCtx||!drumsEnabled||params.drumVol<=.001)return;
  starEnergy=Math.min(1,starEnergy+.28);
  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.frequency.setValueAtTime(145,time);osc.frequency.exponentialRampToValueAtTime(45,time+.32);
  gain.gain.setValueAtTime(Math.max(.0001,params.drumVol*.9),time);gain.gain.exponentialRampToValueAtTime(.0001,time+.32);
  osc.connect(gain);gain.connect(masterGain);osc.start(time);osc.stop(time+.32);trackSource(osc);
 }
-function playHiHat(time,accent){
- if(!audioCtx||!noiseBuffer||params.drumVol<=.001)return;
+function playSnare(time,level=1,echo=false){
+ if(!audioCtx||!drumsEnabled||params.drumVol<=.001)return;
+ const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),noiseGain=audioCtx.createGain();
+ noise.buffer=cosmicNoiseBuffer||noiseBuffer;filter.type='highpass';filter.frequency.value=1400;
+ noiseGain.gain.setValueAtTime(Math.max(.0001,.24*params.drumVol*level),time);noiseGain.gain.exponentialRampToValueAtTime(.0001,time+.18);
+ noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(masterGain);if(echo)noiseGain.connect(delayNode);
+ noise.start(time);noise.stop(time+.2);trackSource(noise);
+ const body=audioCtx.createOscillator(),bodyGain=audioCtx.createGain();body.type='triangle';
+ body.frequency.setValueAtTime(180,time);body.frequency.exponentialRampToValueAtTime(90,time+.12);
+ bodyGain.gain.setValueAtTime(Math.max(.0001,.18*params.drumVol*level),time);bodyGain.gain.exponentialRampToValueAtTime(.0001,time+.13);
+ body.connect(bodyGain);bodyGain.connect(masterGain);if(echo)bodyGain.connect(delayNode);body.start(time);body.stop(time+.14);trackSource(body);
+ starEnergy=Math.min(1,starEnergy+.18);
+}
+function playHiHat(time,accent,level=1){
+ if(!audioCtx||!drumsEnabled||!noiseBuffer||params.drumVol<=.001)return;
  const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
  noise.buffer=noiseBuffer;filter.type='highpass';filter.frequency.value=7500;
- gain.gain.setValueAtTime((accent ? .32 : .14)*params.drumVol,time);gain.gain.exponentialRampToValueAtTime(.0001,time+.045);
+ gain.gain.setValueAtTime((accent ? .32 : .14)*params.drumVol*level,time);gain.gain.exponentialRampToValueAtTime(.0001,time+.045);
  noise.connect(filter);filter.connect(gain);gain.connect(masterGain);noise.start(time);noise.stop(time+.045);trackSource(noise);
+}
+function playRhythm(s,time,signalStrength,secondary){
+ const pattern=RHYTHMS[currentRhythm];
+ if(pattern){
+  if(pattern.kick.includes(s))playKick(time);
+  if(pattern.snare.includes(s)){
+   const dub=currentRhythm==='dub';playSnare(time+(dub?60/params.tempo/4*.5:0),dub ? .65 : 1,dub);
+  }
+  if(pattern.hat.includes(s))playHiHat(time,s%4===2,currentRhythm==='dub' ? .45 : currentRhythm==='breakbeat' ? .7 : 1);
+ }else if(currentRhythm==='chaos'){
+  if(signalStrength>5&&s%4===0)playKick(time);
+  if((Math.abs(secondary)>2.2||signalStrength>12)&&s%4===2)playSnare(time,.8);
+  if(signalStrength>3&&s%2===1)playHiHat(time,false,.65);
+ }
+ const accent=drumsEnabled&&signalStrength>9.5&&(currentRhythm==='chaos'||s%4===3);
+ if(accent)playKick(time);
+ return accent;
 }
 function playSpaceNote(freq,cutoffMod,time){
  if(!audioCtx)return;
@@ -381,31 +495,32 @@ function playSpaceNote(freq,cutoffMod,time){
  osc1.start(time);osc2.start(time);osc1.stop(time+.45);osc2.stop(time+.45);trackSource(osc1);trackSource(osc2);
 }
 function triggerPad(type){
- if(!isPlaying||!audioCtx){setRecStatus('Käynnistä Sonar ensin trigger-padeja varten');return}
+ if(!isPlaying||!audioCtx){setRecStatus('Käynnistä Sonar ensin trigger-padeja varten');return false}
+ if(!['meteor','solar','sub'].includes(type))return false;
  const time=audioCtx.currentTime+.01;starEnergy=Math.min(1,starEnergy+.45);addRadarBlip(1);
  if(type==='meteor'){
-  const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-  noise.buffer=cosmicNoiseBuffer||noiseBuffer;filter.type='bandpass';filter.Q.value=.7;
-  filter.frequency.setValueAtTime(4200,time);filter.frequency.exponentialRampToValueAtTime(280,time+.65);
-  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.42,time+.015);gain.gain.exponentialRampToValueAtTime(.0001,time+.7);
-  noise.connect(filter);filter.connect(gain);gain.connect(masterGain);gain.connect(delayNode);noise.start(time);noise.stop(time+.72);trackSource(noise);
-  const osc=audioCtx.createOscillator(),oscGain=audioCtx.createGain();osc.type='sine';
-  osc.frequency.setValueAtTime(180,time);osc.frequency.exponentialRampToValueAtTime(35,time+.65);
-  oscGain.gain.setValueAtTime(.0001,time);oscGain.gain.linearRampToValueAtTime(.25,time+.01);oscGain.gain.exponentialRampToValueAtTime(.0001,time+.65);
-  osc.connect(oscGain);oscGain.connect(masterGain);osc.start(time);osc.stop(time+.67);trackSource(osc);sendMidiNote(36,127,600);
+  const osc=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  osc.type='sawtooth';filter.type='bandpass';filter.Q.value=10;
+  osc.frequency.setValueAtTime(1800,time);osc.frequency.exponentialRampToValueAtTime(55,time+.75);
+  filter.frequency.setValueAtTime(2400,time);filter.frequency.exponentialRampToValueAtTime(90,time+.75);
+  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.32,time+.015);gain.gain.exponentialRampToValueAtTime(.0001,time+.8);
+  osc.connect(filter);filter.connect(gain);gain.connect(masterGain);gain.connect(delayNode);osc.start(time);osc.stop(time+.82);trackSource(osc);sendMidiNote(36,127,700);
  }else if(type==='solar'){
-  const osc1=audioCtx.createOscillator(),osc2=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-  osc1.type='sawtooth';osc2.type='triangle';osc1.frequency.setValueAtTime(180,time);osc1.frequency.exponentialRampToValueAtTime(1600,time+.55);
-  osc2.frequency.setValueAtTime(270,time);osc2.frequency.exponentialRampToValueAtTime(2400,time+.55);filter.type='lowpass';filter.frequency.value=5000;
-  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.16,time+.04);gain.gain.exponentialRampToValueAtTime(.0001,time+.8);
-  osc1.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(masterGain);gain.connect(delayNode);
-  osc1.start(time);osc2.start(time);osc1.stop(time+.82);osc2.stop(time+.82);trackSource(osc1);trackSource(osc2);sendMidiNote(76,120,700);
- }else if(type==='sub'){
+  const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  noise.buffer=cosmicNoiseBuffer||noiseBuffer;filter.type='bandpass';filter.Q.value=16;
+  filter.frequency.setValueAtTime(700,time);filter.frequency.exponentialRampToValueAtTime(5200,time+.18);filter.frequency.exponentialRampToValueAtTime(900,time+.65);
+  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.38,time+.02);gain.gain.exponentialRampToValueAtTime(.0001,time+.7);
+  noise.connect(filter);filter.connect(gain);gain.connect(masterGain);gain.connect(delayNode);noise.start(time);noise.stop(time+.72);trackSource(noise);sendMidiNote(76,120,700);
+ }else{
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';
-  osc.frequency.setValueAtTime(100,time);osc.frequency.exponentialRampToValueAtTime(28,time+.85);
-  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.5,time+.02);gain.gain.exponentialRampToValueAtTime(.0001,time+1);osc.connect(gain);gain.connect(masterGain);osc.start(time);osc.stop(time+1.02);trackSource(osc);sendMidiNote(28,127,900);
- }else return;
- const names={meteor:'METEOR STRIKE',solar:'SOLAR FLARE',sub:'SUB-BASS DROP'};setRecStatus(`TRIGGER: ${names[type]}`);
+  osc.frequency.setValueAtTime(110,time);osc.frequency.exponentialRampToValueAtTime(55,time+.3);
+  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.55,time+.015);gain.gain.exponentialRampToValueAtTime(.0001,time+1.1);
+  osc.connect(gain);gain.connect(masterGain);osc.start(time);osc.stop(time+1.12);trackSource(osc);sendMidiNote(33,127,1000);
+ }
+ const names={meteor:'METEOR STRIKE',solar:'SOLAR FLARE',sub:'SUB DROP'};setRecStatus(`TRIGGER: ${names[type]}`);return true;
+}
+function flashTrigger(type){
+ const button=triggerButtons[type];if(!button)return;button.classList.add('active');setTimeout(()=>button.classList.remove('active'),180);
 }
 function scheduleStep(time){
  if(!audioCtx||!spaceDataStream.length)return;
@@ -413,12 +528,13 @@ function scheduleStep(time){
  const primary=Number(point.val1)||0,secondary=Number(point.val2)||0,signalStrength=Math.abs(primary*params.sensitivity);
  const noteIndex=Math.floor(signalStrength)%currentScale.length,noteFreq=currentScale[noteIndex];
  const cutoffMod=secondary*180*params.sensitivity,s=step%16;
- solarSpeed=currentSource==='plasma'?Math.abs(primary):0;
+ solarSpeed=currentSource==='plasma'?Math.abs(primary*50):0;
  if(signalStrength>9.5)addRadarBlip(Math.min(1,signalStrength/18));
- $('telemetryText').textContent=`${point.label1}: ${primary.toFixed(2)} | ${point.label2}: ${secondary.toFixed(2)} | NUOTTI: ${noteFreq.toFixed(1)} Hz`;
- if(s%4===0)playKick(time);
- if(s%2===0)playHiHat(time,s%4===2);
- if(signalStrength>9.5&&s%4===3)playKick(time);
+ const telemetry=currentSource==='plasma'
+  ?`SPEED: ${Math.abs(primary*50).toFixed(0)} km/s | DENS: ${(secondary+4).toFixed(2)} p/cm³`
+  :`${point.label1}: ${primary.toFixed(2)} | ${point.label2}: ${secondary.toFixed(2)}`;
+ $('telemetryText').textContent=`${telemetry} | NUOTTI: ${noteFreq.toFixed(1)} Hz`;
+ const accent=playRhythm(s,time,signalStrength,secondary);queueStepLed(s,accent,time);
  if(s%2===0||Math.abs(secondary)>2.2){
   playSpaceNote(noteFreq,cutoffMod,time);
   sendMidiNote(69+12*Math.log2(noteFreq/440),Math.min(127,35+signalStrength*5),Math.max(80,60000/params.tempo/4*.8));
@@ -431,13 +547,14 @@ function scheduler(){
  while(nextStepTime<now+.12){scheduleStep(nextStepTime);nextStepTime+=60/params.tempo/4}
 }
 function startSequencer(){
- if(!audioCtx)return;clearInterval(schedulerTimer);step=0;nextStepTime=audioCtx.currentTime+.06;
+ if(!audioCtx)return;clearInterval(schedulerTimer);clearStepLeds();step=0;nextStepTime=audioCtx.currentTime+.06;
  schedulerTimer=setInterval(scheduler,25);scheduler();
 }
-function stopSequencer(){clearInterval(schedulerTimer);schedulerTimer=null;stopSources()}
+function stopSequencer(){clearInterval(schedulerTimer);schedulerTimer=null;clearStepLeds();stopSources()}
 function updateRecordUI(){
- const button=$('recordBtn');button.classList.toggle('recording',isRecording);button.setAttribute('aria-pressed',String(isRecording));
- button.textContent=isRecording?'■ STOP REC':'● REC';$('recordFormat').disabled=isRecording;
+ const button=$('recordBtn'),extension=$('recordFormat').value==='webm'?'WEBM':'WAV';
+ button.classList.toggle('recording',isRecording);button.setAttribute('aria-pressed',String(isRecording));
+ button.textContent=isRecording?`STOP .${extension}`:`REC .${extension}`;$('recordFormat').disabled=isRecording;
 }
 function downloadBlob(blob,extension){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`pepenator-sonar-${Date.now()}.${extension}`;
@@ -505,8 +622,7 @@ function fadeMaster(value){
  masterGain.gain.cancelScheduledValues(now);masterGain.gain.setTargetAtTime(value,now,.015);
 }
 function setPlayingUI(){
- const button=$('powerBtn');button.classList.toggle('active',isPlaying);button.setAttribute('aria-pressed',String(isPlaying));
- button.textContent=isPlaying?'PYSÄYTÄ SONAR':'KÄYNNISTÄ SONAR';
+ const button=$('powerBtn');button.classList.toggle('active',isPlaying);button.setAttribute('aria-pressed',String(isPlaying));button.textContent='POWER';
 }
 function resizeCanvas(canvas){const rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(rect.width));canvas.height=Math.max(1,Math.round(rect.height))}
 function resizeScope(){
@@ -520,12 +636,12 @@ function drawWaveScope(){
  const canvas=$('scope'),ctx=canvas.getContext('2d');if(!ctx)return;
  ctx.fillStyle='#05070a';ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.strokeStyle='#162b38';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
- analyser.getByteTimeDomainData(scopeData);ctx.lineWidth=2;ctx.strokeStyle=currentSource==='pulsar'?'#ff0055':'#00f0ff';ctx.beginPath();
+ analyser.getByteTimeDomainData(scopeData);ctx.lineWidth=2;ctx.strokeStyle='#00f0ff';ctx.beginPath();
  const sliceWidth=canvas.width/scopeData.length;let x=0;
  for(let i=0;i<scopeData.length;i++){
   const y=(scopeData[i]/128)*canvas.height/2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);x+=sliceWidth;
  }
- ctx.stroke();
+ ctx.stroke();if(currentSource==='pulsar'||starEnergy>.25){ctx.strokeStyle='#ff0055';ctx.lineWidth=1;ctx.stroke()}
 }
 function drawRadar(){
  const canvas=$('radar'),ctx=canvas.getContext('2d');if(!ctx)return;
@@ -534,7 +650,7 @@ function drawRadar(){
  for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(cx,cy,radius*i/3,0,Math.PI*2);ctx.stroke()}
  ctx.beginPath();ctx.moveTo(cx-radius,cy);ctx.lineTo(cx+radius,cy);ctx.moveTo(cx,cy-radius);ctx.lineTo(cx,cy+radius);ctx.stroke();
  radarAngle=(radarAngle+.025+starEnergy*.025)%(Math.PI*2);
- ctx.strokeStyle='#00f0ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(radarAngle)*radius,cy+Math.sin(radarAngle)*radius);ctx.stroke();
+ ctx.strokeStyle='#00ff88';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(radarAngle)*radius,cy+Math.sin(radarAngle)*radius);ctx.stroke();
  radarBlips=radarBlips.filter(blip=>blip.life>0);
  radarBlips.forEach(blip=>{
   blip.life-=.012;const x=cx+Math.cos(blip.angle)*radius*blip.radius,y=cy+Math.sin(blip.angle)*radius*blip.radius;
@@ -559,20 +675,24 @@ function stopScope(){if(scopeFrame)cancelAnimationFrame(scopeFrame);scopeFrame=n
 function applyPreset(name){
  const preset=PRESETS[name];if(!preset)return;
  Object.keys(preset.params).forEach(param=>{if(knobSetters[param])knobSetters[param](preset.params[param])});
- currentScale=SCALES[preset.scale]||SCALES.pentatonic;$('scaleSelect').value=preset.scale;
+ currentScale=SCALES[preset.scale]||SCALES.pentatonic;$('scaleSelect').value=preset.scale;setRhythm(preset.rhythm);
  currentSource=preset.source;$('sourceSelect').value=preset.source;fetchSpaceData(preset.source);addRadarBlip(.8);setRecStatus(`PRESET: ${preset.label}`);
 }
 function makeSettingsLink(){
  const url=new URL(location.href);url.search='';url.hash='';
  const scale=Object.keys(SCALES).find(key=>SCALES[key]===currentScale)||'pentatonic';
- const values={bpm:Math.round(params.tempo),scale,filter:Math.round(params.filter),source:currentSource,sensitivity:params.sensitivity.toFixed(2),drum:params.drumVol.toFixed(2),delay:params.delayMix.toFixed(2),noise:params.noise.toFixed(2),master:params.masterVol.toFixed(2)};
+ const values={bpm:Math.round(params.tempo),scale,filter:Math.round(params.filter),source:currentSource,rhythm:currentRhythm,drums:drumsEnabled?'1':'0',sensitivity:params.sensitivity.toFixed(2),drum:params.drumVol.toFixed(2),delay:params.delayMix.toFixed(2),noise:params.noise.toFixed(2),master:params.masterVol.toFixed(2)};
  Object.keys(values).forEach(key=>url.searchParams.set(key,String(values[key])));return url.toString();
+}
+function showShareTooltip(text){
+ const tooltip=$('shareTooltip');clearTimeout(shareTooltipTimer);tooltip.textContent=text;tooltip.classList.add('show');
+ shareTooltipTimer=setTimeout(()=>tooltip.classList.remove('show'),1800);
 }
 async function shareSettings(){
  const link=makeSettingsLink(),input=$('shareUrl');input.value=link;let copied=false;
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);copied=true}}catch(error){}
  if(!copied){input.focus();input.select();try{if(typeof document.execCommand==='function')copied=document.execCommand('copy')}catch(error){}}
- setRecStatus(copied?'ASETUSLINKKI KOPIOITU':'ASETUSLINKKI VALMIS — kopioi kentästä');
+ setRecStatus(copied?'ASETUSLINKKI KOPIOITU':'ASETUSLINKKI VALMIS — kopioi kentästä');showShareTooltip(copied?'COPIED!':'COPY FROM FIELD');
 }
 function loadSettingsFromURL(){
  const query=new URLSearchParams(location.search);
@@ -580,6 +700,8 @@ function loadSettingsFromURL(){
  setNumber('bpm','tempo');setNumber('filter','filter');setNumber('sensitivity','sensitivity');setNumber('drum','drumVol');setNumber('delay','delayMix');setNumber('noise','noise');setNumber('master','masterVol');
  const scale=query.get('scale');if(scale&&SCALES[scale]){currentScale=SCALES[scale];$('scaleSelect').value=scale}
  const source=query.get('source');if(source&&SOURCE_INFO[source]){currentSource=source;$('sourceSelect').value=source}
+ const rhythm=query.get('rhythm');if(rhythm)setRhythm(rhythm);
+ if(query.has('drums')){drumsEnabled=!['0','false','off'].includes((query.get('drums')||'').toLowerCase());setDrumsUI()}
 }
 function sendMidiNote(note,velocity=100,duration=180){
  if(!midiEnabled||!midiOutput)return;
@@ -613,12 +735,22 @@ async function toggleMidi(){
  finally{button.disabled=false}
 }
 document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.preset)));
-document.querySelectorAll('[data-trigger]').forEach(button=>button.addEventListener('click',()=>{
- triggerPad(button.dataset.trigger);button.classList.add('active');setTimeout(()=>button.classList.remove('active'),180);
-}));
+document.querySelectorAll('[data-trigger]').forEach(button=>{
+ triggerButtons[button.dataset.trigger]=button;
+ button.addEventListener('click',()=>{if(triggerPad(button.dataset.trigger))flashTrigger(button.dataset.trigger)});
+});
+$('drumsBtn').addEventListener('click',()=>{drumsEnabled=!drumsEnabled;setDrumsUI()});
+$('rhythmSelect').addEventListener('change',event=>setRhythm(event.target.value));
 $('recordBtn').addEventListener('click',startRecording);
+$('recordFormat').addEventListener('change',updateRecordUI);
 $('shareBtn').addEventListener('click',shareSettings);
 $('shareUrl').addEventListener('click',event=>event.target.select());
+window.addEventListener('keydown',event=>{
+ const tag=event.target&&event.target.tagName;
+ if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||['INPUT','SELECT','TEXTAREA'].includes(tag)||event.target&&event.target.isContentEditable)return;
+ const type={'1':'meteor','2':'solar','3':'sub'}[event.key];if(!type)return;
+ if(triggerPad(type)){event.preventDefault();flashTrigger(type)}
+});
 $('midiBtn').addEventListener('click',toggleMidi);
 $('midiOutput').addEventListener('change',event=>{
  midiOutput=midiAccess?midiAccess.outputs.get(event.target.value)||null:null;
@@ -646,7 +778,7 @@ window.addEventListener('pagehide',()=>{
  isPlaying=false;if(isRecording)stopRecording();stopSequencer();stopScope();stopMidiNotes();
  if(cosmicNoiseSource)try{cosmicNoiseSource.stop()}catch(error){}
 });
-loadSettingsFromURL();resizeScope();useSimulated(currentSource,false);fetchSpaceData(currentSource);
+initialiseStepLeds();setDrumsUI();setRhythm(currentRhythm);setPlayingUI();updateRecordUI();loadSettingsFromURL();resizeScope();useSimulated(currentSource,false);fetchSpaceData(currentSource);
 </script>
 </body>
 </html>
