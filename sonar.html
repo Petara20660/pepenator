@@ -150,12 +150,20 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
  .aux-content .panel-section{padding:8px}
 }
 
-.instrument-shell{position:relative;container-type:inline-size;display:flex;flex-direction:column;width:min(1344px,calc(100vw - 24px),calc(156.716vh - 37.61px));aspect-ratio:1344/856}
+.instrument-shell{position:relative;container-type:inline-size;display:flex;flex-direction:column;width:min(1344px,calc(100vw - 24px),calc(156.716vh - 37.61px))}
+.instrument-shell:has(.performance-keyboard[open]){aspect-ratio:1344/856}
 .instrument-shell .synth-chassis{position:relative;flex:0 0 auto;width:100%;max-width:none;min-width:0;aspect-ratio:1344/756;border-radius:8px 8px 0 0}
 .performance-keyboard{position:relative;container-type:inline-size;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:1cqw;padding:1.2cqw 2cqw 1.4cqw;background:linear-gradient(135deg,#2c3034,#25282c 48%,#202328);border:1px solid #4a4f55;border-top:0;border-radius:0 0 8px 8px;box-shadow:inset 2px 2px 0 #ffffff12,inset -3px -3px 0 #00000055,0 20px 40px #0008}
-.keyboard-header{display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1cqw;color:#9ba1a6;font-size:.65cqw;font-weight:bold;letter-spacing:.08cqw;text-transform:uppercase}
+.performance-keyboard:not([open]){flex:0 0 auto;height:max(28px,2.4cqw);min-height:28px;gap:0;padding:0 2cqw;cursor:pointer}
+.keyboard-header{display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1cqw;color:#9ba1a6;font-size:.65cqw;font-weight:bold;letter-spacing:.08cqw;text-transform:uppercase;cursor:pointer;list-style:none;user-select:none}
+.keyboard-header::-webkit-details-marker{display:none}
+.keyboard-header::marker{content:""}
+.keyboard-header::after{content:"+";margin-left:1cqw;color:#38f2ff;font-size:1cqw;line-height:1;text-shadow:0 0 6px #38f2ff66}
+.performance-keyboard[open] .keyboard-header::after{content:"−"}
+.performance-keyboard:not([open]) .keyboard-header{flex:1;flex-wrap:nowrap;height:100%;min-height:28px}
 #keyboardStatus{color:#38f2ff;font-size:.6cqw;text-align:right;text-shadow:0 0 6px #38f2ff55}
 .keyboard-keys{display:grid;flex:1;min-height:0;grid-template-columns:repeat(25,minmax(0,1fr));gap:.3cqw;align-items:stretch}
+.performance-keyboard:not([open]) .keyboard-keys{display:none}
 .performance-key{position:relative;display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;justify-content:space-between;margin:0;padding:.35cqw 0;background:linear-gradient(#30353a,#17191b);border:1px solid #0b0e10;border-radius:3px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 3px #000;color:#9ba1a6;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .performance-key::before{content:"";position:absolute;top:0;left:15%;right:15%;height:2px;background:currentColor;box-shadow:0 0 6px currentColor}
 .performance-key.meteor{color:#ff9900;border-color:#ff990066}
@@ -170,6 +178,7 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
 @media(max-width:640px){
  .instrument-shell{width:min(1344px,calc(100vw - 12px),calc(156.716vh - 18.805px))}
  .performance-keyboard{gap:.7cqw;padding:1cqw 1.2cqw}
+ .performance-keyboard:not([open]){padding:0 1.2cqw}
  .keyboard-header{font-size:.75cqw}
  #keyboardStatus{font-size:.7cqw}
 }
@@ -221,6 +230,9 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
     <option value="pulse">4/4 PULSE</option>
     <option value="breakbeat">SCI-FI BREAKBEAT</option>
     <option value="dub">AMBIENT DUB</option>
+    <option value="electro">ELECTRO PULSE</option>
+    <option value="halftime">HALF-TIME ORBIT</option>
+    <option value="shuffle">GALACTIC SHUFFLE</option>
     <option value="chaos">TELEMETRY CHAOS</option>
    </select>
   </div>
@@ -267,8 +279,8 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
  </div>
  <div class="knob-group">
   <label for="knob-noise">COSMIC NOISE</label>
-  <div class="knob-ring"><div id="knob-noise" class="rotary-knob" role="slider" tabindex="0" aria-label="Cosmic Noise" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.18" data-param="noise" data-min="0" data-max="1" data-val="0.18"></div></div>
-  <div class="val-display" id="val-noise">18%</div>
+  <div class="knob-ring"><div id="knob-noise" class="rotary-knob" role="slider" tabindex="0" aria-label="Cosmic Noise" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-param="noise" data-min="0" data-max="1" data-val="0"></div></div>
+  <div class="val-display" id="val-noise">0%</div>
  </div>
 </div>
 <div class="trigger-pads">
@@ -302,12 +314,12 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
     <span id="midiStatus" class="inline-status" role="status">MIDI: pois päältä</span>
    </div>
   </section>
-  <p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. Trigger-padeja voi soittaa myös näppäimillä 1–3. Master Volume, tallennusformaatti, status, MIDI ja navigointi ovat AUX-paneelissa. NOAA-live-data on valinnainen; verkkovirheessä tai CORS-estossa siirrytään automaattisesti Vela Pulsar -simulaatioon. POWER, REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen.</p>
+  <p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. Trigger-padeja voi soittaa myös näppäimillä 1–3. Master Volume, tallennusformaatti, status, MIDI ja navigointi ovat AUX-paneelissa. COSMIC NOISE nollautuu POWER-käynnistyksessä ja presetin vaihdossa. 25-KEY PERFORMANCE avautuu omasta otsikostaan. NOAA-live-data on valinnainen; verkkovirheessä tai CORS-estossa siirrytään automaattisesti Vela Pulsar -simulaatioon. POWER, REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen.</p>
  </div>
 </details>
 </main>
-<section id="performanceKeyboard" class="performance-keyboard" aria-label="25-key performance keyboard">
-  <div class="keyboard-header"><span>25-KEY PERFORMANCE</span><span id="keyboardStatus" role="status" aria-live="polite">PAINA POWER · 1–8 METEOR · 9–16 SOLAR · 17–25 SUB</span></div>
+<details id="performanceKeyboard" class="performance-keyboard" aria-label="25-key performance keyboard">
+  <summary class="keyboard-header" title="Avaa tai sulje 25 koskettimen koskettimisto"><span>25-KEY PERFORMANCE</span><span id="keyboardStatus" role="status" aria-live="polite">PAINA POWER · 1–8 METEOR · 9–16 SOLAR · 17–25 SUB</span></summary>
   <div class="keyboard-keys">
    <button class="performance-key meteor" type="button" data-performance-key data-code="KeyZ" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="1" data-binding="Z" aria-label="1 Meteor Strike, keyboard Z" aria-pressed="false"><span class="key-number">1</span><span class="key-binding">Z</span></button>
    <button class="performance-key meteor" type="button" data-performance-key data-code="KeyS" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="2" data-binding="S" aria-label="2 Meteor Strike, keyboard S" aria-pressed="false"><span class="key-number">2</span><span class="key-binding">S</span></button>
@@ -335,7 +347,7 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
    <button class="performance-key sub" type="button" data-performance-key data-code="BracketRight" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="24" data-binding="]" aria-label="24 Sub Drop, keyboard ]" aria-pressed="false"><span class="key-number">24</span><span class="key-binding">]</span></button>
    <button class="performance-key sub" type="button" data-performance-key data-code="Backquote" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="25" data-binding="`" aria-label="25 Sub Drop, keyboard `" aria-pressed="false"><span class="key-number">25</span><span class="key-binding">`</span></button>
   </div>
-</section>
+</details>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -352,13 +364,16 @@ const SOURCE_INFO={
 const RHYTHMS={
  pulse:{kick:[0,4,8,12],snare:[4,12],hat:[2,6,10,14]},
  breakbeat:{kick:[0,6,10],snare:[4,12],hat:Array.from({length:16},(_,i)=>i)},
- dub:{kick:[0,10],snare:[12],hat:[2,6,10,14]}
+ dub:{kick:[0,10],snare:[12],hat:[2,6,10,14]},
+ electro:{kick:[0,3,8,11],snare:[4,12],hat:[2,6,10,14]},
+ halftime:{kick:[0,10],snare:[8],hat:[2,6,10,14]},
+ shuffle:{kick:[0,6,10,14],snare:[4,12],hat:[0,3,6,8,11,14]}
 };
-const params={tempo:115,filter:1400,sensitivity:2.5,drumVol:.75,delayMix:.45,noise:.12,masterVol:.65};
+const params={tempo:115,filter:1400,sensitivity:2.5,drumVol:.75,delayMix:.45,noise:0,masterVol:.65};
 const PRESETS={
- jupiter:{label:'Jupiter Storm',source:'plasma',scale:'dorian',rhythm:'breakbeat',params:{tempo:128,filter:900,sensitivity:3.2,drumVol:.85,delayMix:.35,noise:.22,masterVol:.75}},
- ambient:{label:'Deep Space Ambient',source:'mag',scale:'ambient',rhythm:'dub',params:{tempo:72,filter:1200,sensitivity:1.4,drumVol:.25,delayMix:.75,noise:.35,masterVol:.65}},
- pulsar:{label:'Pulsar Techno',source:'pulsar',scale:'pentatonic',rhythm:'pulse',params:{tempo:150,filter:2400,sensitivity:2.8,drumVol:.9,delayMix:.25,noise:.12,masterVol:.75}}
+ jupiter:{label:'Jupiter Storm',source:'plasma',scale:'dorian',rhythm:'breakbeat',params:{tempo:128,filter:900,sensitivity:3.2,drumVol:.85,delayMix:.35,noise:0,masterVol:.75}},
+ ambient:{label:'Deep Space Ambient',source:'mag',scale:'ambient',rhythm:'dub',params:{tempo:72,filter:1200,sensitivity:1.4,drumVol:.25,delayMix:.75,noise:0,masterVol:.65}},
+ pulsar:{label:'Pulsar Techno',source:'pulsar',scale:'pentatonic',rhythm:'pulse',params:{tempo:150,filter:2400,sensitivity:2.8,drumVol:.9,delayMix:.25,noise:0,masterVol:.75}}
 };
 let currentScale=SCALES.pentatonic,currentSource='mag',currentRhythm='pulse',drumsEnabled=true,spaceDataStream=[],dataIndex=0,fetchSerial=0;
 let audioCtx=null,isPlaying=false,schedulerTimer=null,scopeFrame=null,nextStepTime=0,step=0;
@@ -489,6 +504,10 @@ function applyParam(param){
   cosmicNoiseGain.gain.setTargetAtTime(params.noise*.18,now,.03);
   if(cosmicNoiseFilter)cosmicNoiseFilter.frequency.setTargetAtTime(500+params.noise*1800,now,.03);
  }
+}
+function resetCosmicNoise(){
+ if(knobSetters.noise){knobSetters.noise(0);return}
+ params.noise=0;applyParam('noise');
 }
 document.querySelectorAll('.rotary-knob').forEach(knob=>{
  const param=knob.dataset.param,min=Number(knob.dataset.min),max=Number(knob.dataset.max),defaultValue=Number(knob.dataset.val);
@@ -789,6 +808,7 @@ function stopScope(){if(scopeFrame)cancelAnimationFrame(scopeFrame);scopeFrame=n
 function applyPreset(name){
  const preset=PRESETS[name];if(!preset)return;
  Object.keys(preset.params).forEach(param=>{if(knobSetters[param])knobSetters[param](preset.params[param])});
+ resetCosmicNoise();
  currentScale=SCALES[preset.scale]||SCALES.pentatonic;$('scaleSelect').value=preset.scale;setRhythm(preset.rhythm);
  currentSource=preset.source;$('sourceSelect').value=preset.source;fetchSpaceData(preset.source);addRadarBlip(.8);setRecStatus(`PRESET: ${preset.label}`);
 }
@@ -875,6 +895,7 @@ $('scaleSelect').addEventListener('change',event=>{currentScale=SCALES[event.tar
 $('powerBtn').addEventListener('click',async()=>{
  const button=$('powerBtn');button.disabled=true;
  try{
+  if(!isPlaying)resetCosmicNoise();
   if(!audioCtx)initAudio();
   if(audioCtx.state==='suspended')await audioCtx.resume();
   if(isPlaying){isPlaying=false;if(isRecording)stopRecording();stopSequencer();stopScope();stopMidiNotes();fadeMaster(0)}
@@ -901,6 +922,7 @@ initialiseStepLeds();setDrumsUI();setRhythm(currentRhythm);setPlayingUI();update
  const buttons=Array.from(keyboard.querySelectorAll('[data-performance-key]')),byCode=new Map(buttons.map(button=>[button.dataset.code,button])),timers=new WeakMap();
  const press=(button,event)=>{
   if(event)event.preventDefault();
+  if(!keyboard.open){status.textContent='AVAA KOSKETTIMISTO ENSIN';return false}
   if(typeof triggerPad!=='function'||!triggerPad(button.dataset.effectKey)){
    status.textContent='PAINA POWER ENSIN';
    return false;
