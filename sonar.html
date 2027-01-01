@@ -6,113 +6,159 @@
 <title>PEPENATOR SONAR v2 — Space Radio Synth</title>
 <meta name="description" content="Pepenator Sonar v2: avaruusdataa soiva selaininstrumentti NOAA-telemetrialla, neljällä rytmillä, syntetisaattorilla, rumpukoneella, REC-tallennuksella, tutkalla, askel-LED:illä, preseteillä, URL-jaolla ja Web MIDI -ulostulolla.">
 <style>
-:root{--bg:#080a0f;--panel:#131822;--panel-dark:#0c1017;--accent:#00f0ff;--accent2:#ff0055;--text:#e0e6ed;--metal:#222a38;--muted:#8899a6}
+:root{--bg:#101416;--panel:#202528;--panel-dark:#0b0e10;--accent:#00f0ff;--accent2:#ff0055;--text:#e8edf0;--metal:#2b3034;--muted:#9aa4a8;--amber:#ff9f43;--green:#00ff88}
 *{box-sizing:border-box}
-body{margin:0;padding:54px 16px 30px;background:var(--bg);color:var(--text);font-family:"Courier New",Courier,monospace;user-select:none}
+html{background:#101416}
+body{margin:0;min-height:100vh;padding:28px 16px 36px;background:radial-gradient(ellipse at 50% 15%,#292e31 0,#171b1e 48%,#0d1012 100%);color:var(--text);font-family:"Courier New",Courier,monospace;user-select:none}
+button,select,input{font:inherit}
 a{color:var(--accent)}
-.home-link,.next-link{position:fixed;top:10px;z-index:10;padding:6px 12px;border:1px solid #32415c;border-radius:20px;background:#0c1017e8;color:var(--accent);font-size:11px;font-weight:bold;letter-spacing:1px;text-decoration:none}
-.home-link{left:10px}.next-link{right:10px;color:#ffd28f;border-color:#6f5a31}
-.home-link:hover,.next-link:hover{color:#fff;border-color:var(--accent)}
-.synth-chassis{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:25px;background:linear-gradient(145deg,#161c28f2,#0f131cf2);border:2px solid #2b374e;border-radius:14px;box-shadow:0 15px 40px #000b,0 0 25px #00f0ff14}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #232d40}
-.header-actions{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:100%}
-.header-actions .action-button{min-width:86px}
-#drumsBtn{color:#00ff88;border-color:#00ff8866}
-#drumsBtn.active{background:#00ff88;border-color:#00ff88;color:#06150e;box-shadow:0 0 14px #00ff8766}
-.led-dot{display:inline-block;width:7px;height:7px;margin-right:6px;background:#284b3a;border-radius:50%;vertical-align:middle}
-#drumsBtn.active .led-dot{background:#00ff88;box-shadow:0 0 8px #00ff88}
+.synth-chassis{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:22px 28px 26px;background:linear-gradient(100deg,#1b1f22,#34393c 18%,#24292c 52%,#303539 82%,#1a1e21);border:1px solid #50565a;border-radius:10px;box-shadow:0 26px 60px #000b,inset 0 1px 0 #ffffff2b,inset 0 -3px 6px #0009}
+.synth-chassis::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 2px 3px,#000 3px 4px);mix-blend-mode:overlay}
+.synth-chassis>*{position:relative;z-index:1}
+.screw{position:absolute;z-index:2!important;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7bdc0,#4c5356 45%,#111517 75%);box-shadow:0 1px 2px #000,inset 0 0 1px #fff}
+.screw::after{content:"";position:absolute;top:4px;left:1px;width:7px;height:1px;background:#111517;transform:rotate(-25deg)}
+.screw-tl{top:10px;left:10px}.screw-tr{top:10px;right:10px}.screw-bl{bottom:10px;left:10px}.screw-br{right:10px;bottom:10px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px;padding:2px 10px 18px;border-bottom:1px solid #0b0e10;box-shadow:0 1px 0 #ffffff14}
+h1{margin:0;color:var(--accent);font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1;text-shadow:0 0 8px #00f0ff,0 0 20px #00f0ff77}
+.header-actions{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;max-width:100%}
+.header-actions .action-button,#powerBtn{min-width:104px;min-height:38px;padding:8px 14px;border-radius:5px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;text-shadow:0 1px 1px #0004;box-shadow:inset 0 1px 0 #ffffff55,0 3px 4px #0008}
+#powerBtn{border:1px solid #8df8ff;background:linear-gradient(#77edf1,#2db7bf);color:#07293c;text-shadow:none}
+#powerBtn:hover{filter:brightness(1.12);box-shadow:inset 0 1px 0 #ffffff88,0 0 14px #00f0ff66}
+#powerBtn.active{background:linear-gradient(#a5ffff,#00d9e8);box-shadow:inset 0 1px 0 #fff,0 0 16px #00f0ff99}
+#powerBtn:disabled{opacity:.55;cursor:wait}
+.drums-control{display:flex;align-items:center;gap:9px;padding:4px 7px;background:#121619;border:1px solid #080a0b;border-radius:6px;box-shadow:inset 0 1px 3px #000}
+#drumsBtn{min-width:104px;border:1px solid #53605b;background:linear-gradient(#3a4140,#1d2422);color:#8c9694}
+#drumsBtn.active{border-color:#b6ff6d;background:linear-gradient(#b5ff5e,#4fc72d);color:#10250b;text-shadow:none;box-shadow:inset 0 1px 0 #ffffff66,0 0 12px #00ff8855}
+.led-dot{display:block;flex:0 0 9px;width:9px;height:9px;background:#23392d;border:1px solid #0a0d0b;border-radius:50%;box-shadow:inset 0 1px 2px #000}
+#drumsBtn.active+.led-dot{background:#00ff88;box-shadow:0 0 8px #00ff88,0 0 16px #00ff8888}
+#recordBtn{border:1px solid #ff8a8a;background:linear-gradient(#f15b5b,#b82931);color:#fff}
+#recordBtn.recording{border-color:#ffb0b0;animation:recPulse 1s steps(2) infinite}
+#shareBtn{border:1px solid #f2f2f2;background:linear-gradient(#e5e5e5,#9a9a9a);color:#222;text-shadow:0 1px #fff8}
 #shareTooltip{position:absolute;right:0;top:calc(100% + 8px);z-index:5;padding:5px 8px;background:#00ff88;color:#06150e;border-radius:4px;font-size:.65rem;font-weight:bold;opacity:0;pointer-events:none;transform:translateY(-4px);transition:all .15s}
 #shareTooltip.show{opacity:1;transform:translateY(0)}
-h1{margin:0;color:var(--accent);font-size:1.6rem;letter-spacing:3px;text-shadow:0 0 10px #00f0ff66}
-.status{margin-top:6px;color:var(--muted);font-size:.75rem;line-height:1.4}
-.selectors-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-bottom:20px;padding:15px;background:var(--panel-dark);border:1px solid #222c3d;border-radius:8px}
-.select-group{display:flex;flex-direction:column;gap:6px}
-.preset-group .button-row{display:grid;grid-template-columns:1fr;gap:6px}
-.select-group label{color:var(--muted);font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
-select{width:100%;padding:8px 10px;background:#18202c;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.85rem;cursor:pointer;outline:none}
-select:focus{border-color:var(--accent)}
-.visualizer-box{position:relative;overflow:hidden;margin-bottom:20px;background:#05070a;border:2px solid #222c3d;border-radius:8px}
-canvas{display:block;width:100%;height:150px}
-.telemetry-readout{position:absolute;top:8px;left:12px;max-width:calc(100% - 24px);padding:3px 6px;background:#05070ab3;color:var(--accent);border-radius:4px;font-size:.7rem;line-height:1.4;pointer-events:none}
-.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
-.knob-group{display:flex;flex-direction:column;align-items:center;padding:15px 8px;text-align:center;background:var(--panel-dark);border:1px solid #222c3d;border-radius:10px}
-.knob-group label{margin-bottom:12px;color:#a0b0c0;font-size:.7rem;letter-spacing:1px;text-transform:uppercase}
-.knob-group.master{border-color:#00f0ff88;box-shadow:inset 0 0 14px #00f0ff0b}
-.knob-group.master label{color:var(--accent);font-weight:bold}
-.knob-ring{padding:5px;border:2px dashed #2a364d;border-radius:50%}
-.rotary-knob{position:relative;width:64px;height:64px;background:radial-gradient(circle at 30% 30%,#3a465c,#161b24);border:3px solid #0b0e14;border-radius:50%;box-shadow:0 6px 12px #0009,inset 0 1px 2px #ffffff33;cursor:ns-resize;touch-action:none;outline:none}
-.rotary-knob::after{content:"";position:absolute;top:6px;left:50%;width:4px;height:18px;background:var(--accent);border-radius:2px;box-shadow:0 0 8px var(--accent);transform:translateX(-50%)}
-.rotary-knob:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.master .rotary-knob{box-shadow:0 0 0 2px #00f0ff55,0 0 14px #00f0ff44,0 6px 12px #0009}
-.val-display{margin-top:10px;color:var(--accent);font-size:.8rem;font-weight:bold}
-#powerBtn{padding:12px 24px;background:transparent;color:var(--accent);border:2px solid var(--accent);border-radius:6px;font:inherit;font-size:.9rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
-#powerBtn:hover{background:var(--accent);color:var(--bg);box-shadow:0 0 15px #00f0ff88}
-#powerBtn.active{background:var(--accent);border-color:var(--accent);color:var(--bg);box-shadow:0 0 15px #00f0ff88}
-#powerBtn:disabled{opacity:.5;cursor:wait}
-#starfield{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.42}
-.visual-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.visual-row .visualizer-box{min-width:0}
-.panel-section{margin-top:16px;padding:14px;background:var(--panel-dark);border:1px solid #222c3d;border-radius:8px}
-.panel-section h2{margin:0 0 10px;color:var(--accent);font-size:.7rem;letter-spacing:2px;text-transform:uppercase}
+.action-button,.trigger-pad{border-radius:5px;font-weight:bold;cursor:pointer}
+.action-button:hover,.trigger-pad:hover{filter:brightness(1.15)}
+.action-button.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+@keyframes recPulse{50%{filter:brightness(1.35);box-shadow:0 0 18px #ff0055}}
+.selectors-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px;padding:8px;background:linear-gradient(#24292c,#171b1e);border:1px solid #0b0e10;border-radius:6px;box-shadow:inset 0 1px 0 #ffffff17,0 2px 3px #0008}
+.select-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.preset-group{justify-content:center}
+.preset-group>label{display:none}
+.preset-group .button-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .button-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.action-button,.trigger-pad{padding:9px 12px;background:#18202c;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.7rem;font-weight:bold;letter-spacing:.5px;cursor:pointer}
-.action-button:hover,.trigger-pad:hover{border-color:var(--accent);box-shadow:0 0 10px #00f0ff33}
-.action-button.active,.trigger-pad.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
-#recordBtn.recording{background:var(--accent2);border-color:var(--accent2);color:#fff;animation:recPulse 1s steps(2) infinite}
-@keyframes recPulse{50%{box-shadow:0 0 16px #ff005599}}
-.trigger-pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.trigger-pad{min-height:52px;color:#ffd28f;border-color:#6f5a31}
-.trigger-pad.solar{color:#ff8abb;border-color:#ff005588}
-.trigger-pad.sub{color:var(--accent);border-color:#00f0ff66}
-.trigger-pad.meteor.active{background:#ff9f43;border-color:#ff9f43;color:#1c0e04;box-shadow:0 0 16px #ff9f4399}
-.trigger-pad.solar.active{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 0 16px #ff005599}
-.trigger-pad.sub.active{background:var(--accent);border-color:var(--accent);color:var(--bg);box-shadow:0 0 16px #00f0ff99}
-.step-leds{display:flex;justify-content:space-between;gap:5px;margin:-8px 0 20px;padding:10px 12px;background:#05070a;border:1px solid #222c3d;border-radius:8px}
-.step-leds i{display:block;flex:1;max-width:18px;aspect-ratio:1;background:#162b38;border:1px solid #32415c;border-radius:50%;transition:background .08s,box-shadow .08s}
-.step-leds i.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent)}
-.step-leds i.active.accent{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 12px var(--accent2)}
-.master-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding:10px 14px;background:var(--panel-dark);border:1px solid #00f0ff55;border-radius:8px}
+.preset-group .action-button{position:relative;min-width:0;min-height:34px;padding:6px 8px;background:linear-gradient(#303537,#17191b);border:1px solid #090b0c;border-radius:4px;color:#e6e6e6;box-shadow:inset 0 1px 0 #ffffff24,0 2px 3px #000;font-family:Arial,Helvetica,sans-serif;font-size:10px;white-space:nowrap;text-transform:uppercase}
+.preset-group .action-button::before{content:"";position:absolute;top:-7px;left:35%;right:35%;height:3px;background:#111517;border:1px solid #050708;border-radius:2px;box-shadow:inset 0 1px 1px #000}
+.preset-group [data-preset="ambient"]::before{background:#ff0055;box-shadow:0 0 5px #ff005588}
+.selector-groups{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:12px;padding:6px 10px 7px;background:linear-gradient(#383d40,#24292c);border:1px solid #111517;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff1c}
+.select-group label{color:#d0d4d6;font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:bold;letter-spacing:.3px;text-transform:uppercase}
+select{width:100%;min-height:28px;padding:5px 7px;background:linear-gradient(#e2e4e5,#a8adaf);color:#111;border:1px solid #111517;border-radius:3px;box-shadow:inset 0 1px 0 #fff,0 1px 2px #000;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:bold;cursor:pointer;outline:none;text-overflow:ellipsis}
+select:focus{border-color:var(--accent);box-shadow:0 0 0 2px #00f0ff44}
+.display-bezel{position:relative;margin-bottom:20px;padding:16px 16px 10px;background:linear-gradient(#111517,#050708);border:2px solid #2d3538;border-radius:18px;box-shadow:inset 0 0 0 2px #050708,inset 0 0 20px #000,0 0 12px #00f0ff22}
+.visual-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.visualizer-box{position:relative;min-width:0;overflow:hidden;background:#031014;border:1px solid #1b4a52}
+canvas{display:block;width:100%;height:220px}
+.telemetry-readout{position:absolute;right:12px;bottom:10px;left:12px;overflow:hidden;color:#b8f7f7;font-size:9px;line-height:1.4;text-overflow:ellipsis;text-shadow:0 0 5px #00f0ff;white-space:nowrap;pointer-events:none}
+.bezel-corner{position:absolute;z-index:3;width:58px;height:58px;pointer-events:none;filter:drop-shadow(0 0 5px #00f0ff)}
+.bezel-corner.tl{top:-3px;left:-3px;border-top:4px solid var(--accent);border-left:4px solid var(--accent);border-radius:16px 0 0}
+.bezel-corner.tr{top:-3px;right:-3px;border-top:4px solid var(--accent);border-right:4px solid var(--accent);border-radius:0 16px 0 0}
+.bezel-corner.bl{bottom:-3px;left:-3px;border-bottom:4px solid var(--accent);border-left:4px solid var(--accent);border-radius:0 0 0 16px}
+.bezel-corner.br{right:-3px;bottom:-3px;border-right:4px solid var(--accent);border-bottom:4px solid var(--accent);border-radius:0 0 16px}
+.step-leds{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 0;padding:4px 12px 0;background:transparent;border:0}
+.step-leds i{display:block;flex:0 0 10px;width:10px;height:10px;max-width:none;background:#073b45;border:1px solid #075a64;border-radius:50%;box-shadow:inset 0 1px 2px #000;transition:background .08s,box-shadow .08s}
+.step-leds i.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 9px var(--accent)}
+.step-leds i.active.accent{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.controls-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 8px 20px}
+.knob-group{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 4px;text-align:center;background:transparent;border:0}
+.knob-group label{display:flex;align-items:flex-end;justify-content:center;min-height:28px;margin:0 0 8px;color:#f0f0f0;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;line-height:1.15;text-transform:uppercase}
+.knob-ring{position:relative;display:grid;place-items:center;width:94px;height:94px;padding:0;border:0;border-radius:50%;background:conic-gradient(from 225deg,var(--accent) 0 270deg,#343b3f 270deg 360deg);filter:drop-shadow(0 0 4px #00f0ff66)}
+.knob-ring::before{content:"";position:absolute;inset:5px;background:#202528;border-radius:50%;box-shadow:inset 0 0 4px #000}
+.rotary-knob{position:relative;z-index:1;width:70px;height:70px;background:radial-gradient(circle at 50% 42%,#d7d9da 0,#8f9598 18%,#3d4347 45%,#111517 70%,#050708 100%);border:3px solid #050708;border-radius:50%;box-shadow:0 0 0 4px #1c2225,0 0 0 5px #5d6569,0 6px 9px #000,inset 0 1px 2px #ffffff88;cursor:ns-resize;touch-action:none;outline:none}
+.rotary-knob::before{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,#00000008 1px 3px)}
+.rotary-knob::after{content:"";position:absolute;z-index:2;top:7px;left:50%;width:3px;height:19px;background:#d9fdff;border-radius:2px;box-shadow:0 0 7px var(--accent);transform:translateX(-50%)}
+.rotary-knob:focus-visible{outline:2px solid #fff;outline-offset:7px}
+.val-display{min-width:76px;margin-top:9px;padding:4px 8px;background:#050708;border:1px solid #000;border-radius:3px;box-shadow:inset 0 1px 4px #000;color:#e8ffff;font-size:11px;font-weight:bold;text-align:center}
+.trigger-pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:720px;margin:0 auto}
+.trigger-pad{min-height:48px;padding:10px 16px;border:2px solid;border-radius:6px;background:linear-gradient(#272c2f,#121517);font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;text-transform:uppercase;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 5px #000}
+.trigger-pad.meteor{color:#ffb65c;border-color:#ff9f43;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 5px #000,0 0 8px #ff9f4333}
+.trigger-pad.solar{color:#ff5b96;border-color:#ff0055;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 5px #000,0 0 8px #ff005533}
+.trigger-pad.sub{color:var(--accent);border-color:var(--accent);box-shadow:inset 0 1px 0 #ffffff1c,0 3px 5px #000,0 0 8px #00f0ff33}
+.trigger-pad.meteor.active{background:#ff9f43;color:#1c0e04;box-shadow:0 0 16px #ff9f4399}
+.trigger-pad.solar.active{background:var(--accent2);color:#fff;box-shadow:0 0 16px #ff005599}
+.trigger-pad.sub.active{background:var(--accent);color:var(--bg);box-shadow:0 0 16px #00f0ff99}
+#starfield{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.1}
+.aux-panel{position:relative;z-index:1;max-width:1040px;margin:12px auto 0;color:var(--muted);font-size:11px}
+.aux-panel summary{width:max-content;max-width:100%;padding:7px 12px;background:#171b1e;border:1px solid #343b3f;border-radius:4px;color:#9aa4a8;cursor:pointer;letter-spacing:1px}
+.aux-panel[open] summary{color:var(--accent);border-color:#00f0ff55}
+.aux-content{display:grid;gap:12px;margin-top:8px;padding:14px;background:#14181b;border:1px solid #2b3235;border-radius:6px}
+.aux-nav{display:flex;flex-wrap:wrap;gap:8px}
+.home-link,.next-link{display:inline-block;padding:6px 10px;border:1px solid #3a4448;border-radius:4px;color:var(--accent);font-size:10px;font-weight:bold;text-decoration:none}
+.next-link{color:#ffd28f;border-color:#6f5a31}
+.home-link:hover,.next-link:hover{color:#fff;border-color:var(--accent)}
+.status{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.panel-section{padding:12px;background:#0e1214;border:1px solid #272e32;border-radius:5px}
+.panel-section h2{margin:0 0 10px;color:var(--accent);font-size:.7rem;letter-spacing:2px;text-transform:uppercase}
+.aux-panel .action-button{padding:8px 10px;background:linear-gradient(#303537,#17191b);border:1px solid #090b0c;color:var(--accent);font-size:10px}
+.aux-panel .action-button.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.master-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;background:#0e1214;border:1px solid #00f0ff44;border-radius:5px}
 .master-strip label{color:var(--accent);font-size:.7rem;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
-.master-strip .knob-ring{padding:3px}
-.master-strip .rotary-knob{width:48px;height:48px}
-.master-strip .val-display{min-width:52px;margin-top:0}
+.master-strip .knob-ring{width:64px;height:64px}
+.master-strip .rotary-knob{width:46px;height:46px}
+.master-strip .rotary-knob::after{top:5px;height:12px}
+.master-strip .val-display{min-width:64px;margin:0}
 .inline-status{color:var(--muted);font-size:.7rem;line-height:1.4}
 .share-row{display:flex;gap:8px;margin-top:10px}
-#shareUrl{flex:1;min-width:0;padding:8px;background:#05070a;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.7rem;user-select:text}
+#shareUrl{flex:1;min-width:0;padding:8px;background:#050708;color:var(--accent);border:1px solid #32415c;border-radius:5px;font:inherit;font-size:.7rem;user-select:text}
 #midiOutput{max-width:280px}
-.note{margin:18px 0 0;color:var(--muted);font-size:.7rem;line-height:1.6;text-align:center;user-select:text}
-@media(max-width:600px){
- body{padding:52px 8px 20px}
- .synth-chassis{padding:16px 10px}
- h1{font-size:1.2rem;letter-spacing:2px}
- header{align-items:flex-start}
+.note{margin:0;color:var(--muted);font-size:.7rem;line-height:1.6;user-select:text}
+@media(max-width:1000px){
+ .synth-chassis{padding:20px}
+ header{align-items:flex-start;gap:12px}
+ h1{font-size:24px}
+ .header-actions{gap:7px}
+ .header-actions .action-button,#powerBtn{min-width:88px;padding:7px 9px;font-size:10px}
+ .selectors-bar{grid-template-columns:1fr}
+ .controls-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}
+ canvas{height:200px}
+}
+@media(max-width:640px){
+ body{padding:12px 6px 24px}
+ .synth-chassis{padding:18px 12px 20px}
+ header{flex-direction:column;align-items:stretch;padding:2px 4px 14px}
+ h1{font-size:22px;text-align:center}
  .header-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
- .header-actions button{min-width:0!important}
- #powerBtn{padding:10px 14px;font-size:.75rem}
- .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .drums-control{justify-content:center;width:100%}
+ .header-actions .action-button,#powerBtn{width:100%;min-width:0}
+ #drumsBtn{width:auto;min-width:0;flex:1}
+ .selectors-bar{padding:9px}
+ .preset-group .button-row{grid-template-columns:1fr}
+ .selector-groups{grid-template-columns:1fr;padding:10px}
+ .display-bezel{padding:10px 8px 8px;border-radius:12px}
  .visual-row{grid-template-columns:1fr}
- .trigger-pads{grid-template-columns:1fr}
+ canvas{height:180px}
+ .bezel-corner{width:34px;height:34px}
+ .step-leds{gap:5px;padding:6px 2px 0}
+ .step-leds i{flex-basis:8px;width:8px;height:8px}
+ .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 4px;margin:0 0 20px}
+ .knob-group label{min-height:24px;font-size:10px}
+ .knob-ring{width:84px;height:84px}
+ .rotary-knob{width:62px;height:62px}
+ .trigger-pads{grid-template-columns:1fr;gap:10px}
+ .trigger-pad{min-height:44px;font-size:12px}
+ .telemetry-readout{font-size:8px}
  .share-row{flex-direction:column}
- .knob-group{padding:12px 5px}
- .home-link,.next-link{padding:5px 8px;font-size:9px}
- .telemetry-readout{font-size:.6rem}
 }
 </style>
 </head>
 <body>
-<a class="home-link" href="index.html">← MAIN PAGE</a>
-<a class="next-link" href="pepenator.html">NEXT: RETRO →</a>
 <canvas id="starfield" aria-hidden="true"></canvas>
 <main class="synth-chassis">
+<span class="screw screw-tl" aria-hidden="true"></span><span class="screw screw-tr" aria-hidden="true"></span><span class="screw screw-bl" aria-hidden="true"></span><span class="screw screw-br" aria-hidden="true"></span>
 <header>
- <div>
-  <h1>PEPENATOR SONAR <span>v2</span></h1>
-  <div class="status" id="dataStatus" role="status" aria-live="polite">Valmiina yhdistämään avaruusdataan…</div>
- </div>
+ <h1 id="sonarTitle">PEPENATOR SONAR</h1>
  <div class="header-actions">
   <button id="powerBtn" type="button" aria-pressed="false">POWER</button>
-  <button id="drumsBtn" class="action-button active" type="button" aria-pressed="true"><span class="led-dot"></span><span id="drumsLabel">DRUMS ON</span></button>
-  <button id="recordBtn" class="action-button" type="button" aria-pressed="false">REC .WAV</button>
+  <div class="drums-control"><button id="drumsBtn" class="action-button active" type="button" aria-pressed="true"><span id="drumsLabel">DRUMS ON</span></button><span class="led-dot" aria-hidden="true"></span></div>
+  <button id="recordBtn" class="action-button" type="button" aria-pressed="false">REC.WAV</button>
   <button id="shareBtn" class="action-button" type="button">SHARE LINK</button>
   <span id="shareTooltip" role="status" aria-live="polite">COPIED!</span>
  </div>
@@ -126,111 +172,115 @@ canvas{display:block;width:100%;height:150px}
    <button class="action-button" type="button" data-preset="pulsar">Pulsar Techno</button>
   </div>
  </div>
- <div class="select-group">
-  <label for="sourceSelect">Avaruussignaalin lähde</label>
-  <select id="sourceSelect">
-   <option value="mag">NOAA Magneettikenttä (Bt / Bz)</option>
-   <option value="plasma">NOAA Aurinkotuuli (Nopeus &amp; Tiheys)</option>
-   <option value="pulsar">Vela Pulsar PSR B0833-45 (Simuloitu syke)</option>
-  </select>
- </div>
- <div class="select-group">
-  <label for="scaleSelect">Musiikillinen asteikko</label>
-  <select id="scaleSelect">
-   <option value="pentatonic">C-molli pentatoninen (Harmoninen)</option>
-   <option value="dorian">Doriaaninen (Sci-Fi / Mystinen)</option>
-   <option value="ambient">Avaruus-Ambient (Lydian / Etäinen)</option>
-  </select>
- </div>
- <div class="select-group">
-  <label for="rhythmSelect">RHYTHM</label>
-  <select id="rhythmSelect">
-   <option value="pulse">4/4 PULSE</option>
-   <option value="breakbeat">SCI-FI BREAKBEAT</option>
-   <option value="dub">AMBIENT DUB</option>
-   <option value="chaos">TELEMETRY CHAOS</option>
-  </select>
- </div>
-</div>
-<div class="visual-row">
- <div class="visualizer-box">
-  <div class="telemetry-readout">SONAR-TUTKA: SIGNAALIN PIIKIT</div>
-  <canvas id="radar" aria-label="Pyörivä vihreä ja syaani Sonar-tutka"></canvas>
- </div>
- <div class="visualizer-box">
-  <div class="telemetry-readout" id="telemetryText">TELEMETRIA: ODOTTAA KÄYNNISTYSTÄ</div>
-  <canvas id="scope" aria-label="Syaani ja magenta audio-waveform oscilloskooppi"></canvas>
+ <div class="selector-groups">
+  <div class="select-group">
+   <label for="sourceSelect">SOURCE:</label>
+   <select id="sourceSelect">
+    <option value="mag">NOAA SOLAR WIND</option>
+    <option value="plasma">NOAA PLASMA</option>
+    <option value="pulsar">VELA PULSAR (SIM)</option>
+   </select>
+  </div>
+  <div class="select-group">
+   <label for="scaleSelect">SCALE:</label>
+   <select id="scaleSelect">
+    <option value="pentatonic">C-MINOR PENTATONIC</option>
+    <option value="dorian">DORIAN</option>
+    <option value="ambient">SPACE AMBIENT (LYDIAN)</option>
+   </select>
+  </div>
+  <div class="select-group">
+   <label for="rhythmSelect">RHYTHM:</label>
+   <select id="rhythmSelect">
+    <option value="pulse">4/4 PULSE</option>
+    <option value="breakbeat">SCI-FI BREAKBEAT</option>
+    <option value="dub">AMBIENT DUB</option>
+    <option value="chaos">TELEMETRY CHAOS</option>
+   </select>
+  </div>
  </div>
 </div>
-<div id="stepLeds" class="step-leds" aria-label="16-step sequencer LEDs"></div>
+<section class="display-bezel" aria-label="Sonar radar and oscilloscope">
+ <i class="bezel-corner tl" aria-hidden="true"></i><i class="bezel-corner tr" aria-hidden="true"></i><i class="bezel-corner bl" aria-hidden="true"></i><i class="bezel-corner br" aria-hidden="true"></i>
+ <div class="visual-row">
+  <div class="visualizer-box">
+   <div class="telemetry-readout">SONAR RADAR SWEEP</div>
+   <canvas id="radar" aria-label="Pyörivä vihreä ja syaani Sonar-tutka"></canvas>
+  </div>
+  <div class="visualizer-box">
+   <div class="telemetry-readout" id="telemetryText">TELEMETRY: WAITING FOR POWER</div>
+   <canvas id="scope" aria-label="Syaani ja magenta audio-waveform oscilloskooppi"></canvas>
+  </div>
+ </div>
+ <div id="stepLeds" class="step-leds" aria-label="16-step sequencer LEDs"></div>
+</section>
 <div class="controls-grid">
  <div class="knob-group">
-  <label for="knob-tempo">Tempo (BPM)</label>
+  <label for="knob-tempo">TEMPO (BPM)</label>
   <div class="knob-ring"><div id="knob-tempo" class="rotary-knob" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="60" aria-valuemax="165" aria-valuenow="115" data-param="tempo" data-min="60" data-max="165" data-val="115"></div></div>
   <div class="val-display" id="val-tempo">115 BPM</div>
  </div>
  <div class="knob-group">
-  <label for="knob-filter">Suodin (Cutoff)</label>
+  <label for="knob-filter">CUTOFF (FILTER)</label>
   <div class="knob-ring"><div id="knob-filter" class="rotary-knob" role="slider" tabindex="0" aria-label="Suodin" aria-valuemin="120" aria-valuemax="4500" aria-valuenow="1400" data-param="filter" data-min="120" data-max="4500" data-val="1400"></div></div>
   <div class="val-display" id="val-filter">1400 Hz</div>
  </div>
  <div class="knob-group">
-  <label for="knob-sensitivity">Signaali-Gain</label>
+  <label for="knob-sensitivity">SIGNAL GAIN</label>
   <div class="knob-ring"><div id="knob-sensitivity" class="rotary-knob" role="slider" tabindex="0" aria-label="Signaali-gain" aria-valuemin="0.5" aria-valuemax="8" aria-valuenow="2.5" data-param="sensitivity" data-min="0.5" data-max="8" data-val="2.5"></div></div>
   <div class="val-display" id="val-sensitivity">2.5x</div>
  </div>
  <div class="knob-group">
-  <label for="knob-drumVol">Rumpukone</label>
+  <label for="knob-drumVol">DRUM MIX</label>
   <div class="knob-ring"><div id="knob-drumVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Rumpukoneen voimakkuus" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.75" data-param="drumVol" data-min="0" data-max="1" data-val="0.75"></div></div>
   <div class="val-display" id="val-drumVol">75%</div>
  </div>
  <div class="knob-group">
-  <label for="knob-delayMix">Avaruuskaiku</label>
+  <label for="knob-delayMix">SPACE DELAY</label>
   <div class="knob-ring"><div id="knob-delayMix" class="rotary-knob" role="slider" tabindex="0" aria-label="Avaruuskaiku" aria-valuemin="0" aria-valuemax="0.85" aria-valuenow="0.45" data-param="delayMix" data-min="0" data-max="0.85" data-val="0.45"></div></div>
   <div class="val-display" id="val-delayMix">45%</div>
  </div>
  <div class="knob-group">
-  <label for="knob-noise">Cosmic Noise</label>
+  <label for="knob-noise">COSMIC NOISE</label>
   <div class="knob-ring"><div id="knob-noise" class="rotary-knob" role="slider" tabindex="0" aria-label="Cosmic Noise" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.12" data-param="noise" data-min="0" data-max="1" data-val="0.12"></div></div>
   <div class="val-display" id="val-noise">12%</div>
  </div>
 </div>
-<div class="master-strip">
- <label for="knob-masterVol">Master Volume</label>
- <div class="knob-ring"><div id="knob-masterVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0.65" data-param="masterVol" data-min="0" data-max="1.5" data-val="0.65"></div></div>
- <div class="val-display" id="val-masterVol">65%</div>
+<div class="trigger-pads">
+ <button class="trigger-pad meteor" type="button" data-trigger="meteor" data-key="1">Meteor Strike</button>
+ <button class="trigger-pad solar" type="button" data-trigger="solar" data-key="2">Solar Flare</button>
+ <button class="trigger-pad sub" type="button" data-trigger="sub" data-key="3">Sub Drop</button>
 </div>
-<section class="panel-section">
- <h2>Manuaaliset trigger-padit</h2>
- <div class="trigger-pads">
-  <button class="trigger-pad meteor" type="button" data-trigger="meteor" data-key="1">1 · Meteor Strike</button>
-  <button class="trigger-pad solar" type="button" data-trigger="solar" data-key="2">2 · Solar Flare</button>
-  <button class="trigger-pad sub" type="button" data-trigger="sub" data-key="3">3 · Sub Drop</button>
- </div>
-</section>
-<section class="panel-section">
- <h2>Tallennus ja jakaminen</h2>
- <div class="button-row">
-  <select id="recordFormat" aria-label="Tallennusformaatti">
-   <option value="wav">WAV (16-bit PCM)</option>
-   <option value="webm">WEBM (Opus)</option>
-  </select>
-  <span id="recStatus" class="inline-status" role="status" aria-live="polite">REC: valmis · käynnistä Sonar ensin</span>
- </div>
- <div class="share-row">
-  <input id="shareUrl" type="text" readonly aria-label="Sonar-asetusten URL-osoite" placeholder="Asetuslinkki ilmestyy tänne SHARE LINK -painikkeella">
- </div>
-</section>
-<section class="panel-section">
- <h2>MIDI-ulostulo</h2>
- <div class="button-row">
-  <button id="midiBtn" class="action-button" type="button" aria-pressed="false">OTA MIDI OUT KÄYTTÖÖN</button>
-  <select id="midiOutput" aria-label="MIDI-ulostulo" disabled><option value="">Valitse MIDI-ulostulo</option></select>
-  <span id="midiStatus" class="inline-status" role="status">MIDI: pois päältä</span>
- </div>
-</section>
-<p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. Trigger-padeja voi soittaa myös näppäimillä 1–3. NOAA-live-data on valinnainen; verkkovirheessä tai CORS-estossa siirrytään automaattisesti Vela Pulsar -simulaatioon. POWER, REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen. WAV-tallennus kaappaa PCM-ääntä selaimen muistiin; WEBM käyttää MediaRecorderia.</p>
 </main>
+<details class="aux-panel" id="auxPanel">
+ <summary>AUX · MASTER · REC · MIDI</summary>
+ <div class="aux-content">
+  <div class="aux-nav"><a class="home-link" href="index.html">← MAIN PAGE</a><a class="next-link" href="pepenator.html">NEXT: RETRO →</a></div>
+  <div class="status" id="dataStatus" role="status" aria-live="polite">Valmiina yhdistämään avaruusdataan…</div>
+  <div class="master-strip">
+   <label for="knob-masterVol">Master Volume</label>
+   <div class="knob-ring"><div id="knob-masterVol" class="rotary-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0.65" data-param="masterVol" data-min="0" data-max="1.5" data-val="0.65"></div></div>
+   <div class="val-display" id="val-masterVol">65%</div>
+  </div>
+  <section class="panel-section">
+   <h2>Tallennus ja jakaminen</h2>
+   <div class="button-row">
+    <select id="recordFormat" aria-label="Tallennusformaatti"><option value="wav">WAV (16-bit PCM)</option><option value="webm">WEBM (Opus)</option></select>
+    <span id="recStatus" class="inline-status" role="status" aria-live="polite">REC: valmis · käynnistä Sonar ensin</span>
+   </div>
+   <div class="share-row"><input id="shareUrl" type="text" readonly aria-label="Sonar-asetusten URL-osoite" placeholder="Asetuslinkki ilmestyy tänne SHARE LINK -painikkeella"></div>
+  </section>
+  <section class="panel-section">
+   <h2>MIDI-ulostulo</h2>
+   <div class="button-row">
+    <button id="midiBtn" class="action-button" type="button" aria-pressed="false">OTA MIDI OUT KÄYTTÖÖN</button>
+    <select id="midiOutput" aria-label="MIDI-ulostulo" disabled><option value="">Valitse MIDI-ulostulo</option></select>
+    <span id="midiStatus" class="inline-status" role="status">MIDI: pois päältä</span>
+   </div>
+  </section>
+  <p class="note">Vedä potikkaa ylös/alas, käytä nuolinäppäimiä tai kaksoisnapsauta palauttaaksesi oletusarvon. Trigger-padeja voi soittaa myös näppäimillä 1–3. Master Volume, tallennusformaatti, status, MIDI ja navigointi ovat AUX-paneelissa. NOAA-live-data on valinnainen; verkkovirheessä tai CORS-estossa siirrytään automaattisesti Vela Pulsar -simulaatioon. POWER, REC, trigger-padit ja MIDI tarvitsevat erillisen käyttäjän toimenpiteen.</p>
+ </div>
+</details>
 <script>
 const $=id=>document.getElementById(id);
 const SCALES={
@@ -531,9 +581,11 @@ function scheduleStep(time){
  solarSpeed=currentSource==='plasma'?Math.abs(primary*50):0;
  if(signalStrength>9.5)addRadarBlip(Math.min(1,signalStrength/18));
  const telemetry=currentSource==='plasma'
-  ?`SPEED: ${Math.abs(primary*50).toFixed(0)} km/s | DENS: ${(secondary+4).toFixed(2)} p/cm³`
-  :`${point.label1}: ${primary.toFixed(2)} | ${point.label2}: ${secondary.toFixed(2)}`;
- $('telemetryText').textContent=`${telemetry} | NUOTTI: ${noteFreq.toFixed(1)} Hz`;
+  ?`NOAA PLASMA | SPEED: ${Math.abs(primary*50).toFixed(0)} km/s | DENS: ${(secondary+4).toFixed(2)} p/cm³`
+  :currentSource==='mag'
+   ?`NOAA RTSW | Bt: ${primary.toFixed(2)} nT | Bz: ${secondary.toFixed(2)} nT`
+   :`VELA PULSAR | FLUX: ${primary.toFixed(2)} | PHASE: ${secondary.toFixed(2)}`;
+ $('telemetryText').textContent=`TELEMETRY: ${telemetry} | FREQ: ${noteFreq.toFixed(1)} Hz`;
  const accent=playRhythm(s,time,signalStrength,secondary);queueStepLed(s,accent,time);
  if(s%2===0||Math.abs(secondary)>2.2){
   playSpaceNote(noteFreq,cutoffMod,time);
@@ -554,7 +606,7 @@ function stopSequencer(){clearInterval(schedulerTimer);schedulerTimer=null;clear
 function updateRecordUI(){
  const button=$('recordBtn'),extension=$('recordFormat').value==='webm'?'WEBM':'WAV';
  button.classList.toggle('recording',isRecording);button.setAttribute('aria-pressed',String(isRecording));
- button.textContent=isRecording?`STOP .${extension}`:`REC .${extension}`;$('recordFormat').disabled=isRecording;
+ button.textContent=isRecording?`STOP.${extension}`:`REC.${extension}`;$('recordFormat').disabled=isRecording;
 }
 function downloadBlob(blob,extension){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`pepenator-sonar-${Date.now()}.${extension}`;
@@ -632,9 +684,15 @@ function resizeScope(){
 function addRadarBlip(strength=1){
  radarBlips.push({angle:radarAngle,radius:.25+Math.random()*.7,life:1,strength});if(radarBlips.length>36)radarBlips.shift();
 }
+function drawDisplayGrid(ctx,width,height){
+ ctx.strokeStyle='rgba(0,240,255,.09)';ctx.lineWidth=1;ctx.beginPath();
+ for(let x=0;x<=width;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,height)}
+ for(let y=0;y<=height;y+=32){ctx.moveTo(0,y);ctx.lineTo(width,y)}
+ ctx.stroke();
+}
 function drawWaveScope(){
  const canvas=$('scope'),ctx=canvas.getContext('2d');if(!ctx)return;
- ctx.fillStyle='#05070a';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#031014';ctx.fillRect(0,0,canvas.width,canvas.height);drawDisplayGrid(ctx,canvas.width,canvas.height);
  ctx.strokeStyle='#162b38';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
  analyser.getByteTimeDomainData(scopeData);ctx.lineWidth=2;ctx.strokeStyle='#00f0ff';ctx.beginPath();
  const sliceWidth=canvas.width/scopeData.length;let x=0;
@@ -646,7 +704,7 @@ function drawWaveScope(){
 function drawRadar(){
  const canvas=$('radar'),ctx=canvas.getContext('2d');if(!ctx)return;
  const width=canvas.width,height=canvas.height,cx=width/2,cy=height/2,radius=Math.max(10,Math.min(width,height)*.42);
- ctx.fillStyle='#05070a';ctx.fillRect(0,0,width,height);ctx.strokeStyle='#164b55';ctx.lineWidth=1;
+ ctx.fillStyle='#031014';ctx.fillRect(0,0,width,height);drawDisplayGrid(ctx,width,height);ctx.strokeStyle='#164b55';ctx.lineWidth=1;
  for(let i=1;i<=3;i++){ctx.beginPath();ctx.arc(cx,cy,radius*i/3,0,Math.PI*2);ctx.stroke()}
  ctx.beginPath();ctx.moveTo(cx-radius,cy);ctx.lineTo(cx+radius,cy);ctx.moveTo(cx,cy-radius);ctx.lineTo(cx,cy+radius);ctx.stroke();
  radarAngle=(radarAngle+.025+starEnergy*.025)%(Math.PI*2);
@@ -691,7 +749,7 @@ function showShareTooltip(text){
 async function shareSettings(){
  const link=makeSettingsLink(),input=$('shareUrl');input.value=link;let copied=false;
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);copied=true}}catch(error){}
- if(!copied){input.focus();input.select();try{if(typeof document.execCommand==='function')copied=document.execCommand('copy')}catch(error){}}
+ if(!copied){$('auxPanel').open=true;input.focus();input.select();try{if(typeof document.execCommand==='function')copied=document.execCommand('copy')}catch(error){}}
  setRecStatus(copied?'ASETUSLINKKI KOPIOITU':'ASETUSLINKKI VALMIS — kopioi kentästä');showShareTooltip(copied?'COPIED!':'COPY FROM FIELD');
 }
 function loadSettingsFromURL(){
