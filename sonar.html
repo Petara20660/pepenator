@@ -149,10 +149,35 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
  .aux-content{gap:8px;padding:8px}
  .aux-content .panel-section{padding:8px}
 }
+
+.instrument-shell{position:relative;container-type:inline-size;display:flex;flex-direction:column;width:min(1344px,calc(100vw - 24px),calc(156.716vh - 37.61px));aspect-ratio:1344/856}
+.instrument-shell .synth-chassis{position:relative;flex:0 0 auto;width:100%;max-width:none;min-width:0;aspect-ratio:1344/756;border-radius:8px 8px 0 0}
+.performance-keyboard{position:relative;container-type:inline-size;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:1cqw;padding:1.2cqw 2cqw 1.4cqw;background:linear-gradient(135deg,#2c3034,#25282c 48%,#202328);border:1px solid #4a4f55;border-top:0;border-radius:0 0 8px 8px;box-shadow:inset 2px 2px 0 #ffffff12,inset -3px -3px 0 #00000055,0 20px 40px #0008}
+.keyboard-header{display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1cqw;color:#9ba1a6;font-size:.65cqw;font-weight:bold;letter-spacing:.08cqw;text-transform:uppercase}
+#keyboardStatus{color:#38f2ff;font-size:.6cqw;text-align:right;text-shadow:0 0 6px #38f2ff55}
+.keyboard-keys{display:grid;flex:1;min-height:0;grid-template-columns:repeat(25,minmax(0,1fr));gap:.3cqw;align-items:stretch}
+.performance-key{position:relative;display:flex;min-width:0;min-height:0;flex-direction:column;align-items:center;justify-content:space-between;margin:0;padding:.35cqw 0;background:linear-gradient(#30353a,#17191b);border:1px solid #0b0e10;border-radius:3px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 3px #000;color:#9ba1a6;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.performance-key::before{content:"";position:absolute;top:0;left:15%;right:15%;height:2px;background:currentColor;box-shadow:0 0 6px currentColor}
+.performance-key.meteor{color:#ff9900;border-color:#ff990066}
+.performance-key.solar{color:#ff3385;border-color:#ff338566}
+.performance-key.sub{color:#00e5ff;border-color:#00e5ff66}
+.performance-key:nth-child(9),.performance-key:nth-child(17){border-left-width:3px}
+.performance-key:hover,.performance-key:focus-visible{filter:brightness(1.25);outline:1px solid currentColor;outline-offset:1px}
+.performance-key.active{background:currentColor;box-shadow:0 0 12px currentColor}
+.performance-key.active .key-number,.performance-key.active .key-binding{color:#101216}
+.key-number{color:currentColor;font-size:.65cqw;font-weight:bold;line-height:1}
+.key-binding{color:#e8edf0;font-size:.55cqw;font-weight:bold;line-height:1}
+@media(max-width:640px){
+ .instrument-shell{width:min(1344px,calc(100vw - 12px),calc(156.716vh - 18.805px))}
+ .performance-keyboard{gap:.7cqw;padding:1cqw 1.2cqw}
+ .keyboard-header{font-size:.75cqw}
+ #keyboardStatus{font-size:.7cqw}
+}
 </style>
 </head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
+<div class="instrument-shell">
 <main class="synth-chassis" aria-label="PEPENATOR SONAR rack synthesizer">
 <header>
  <h1 id="sonarTitle">PEPENATOR SONAR</h1>
@@ -281,6 +306,37 @@ body:has(#powerBtn.active) .knob-group,body:has(#powerBtn.active) .selector-grou
  </div>
 </details>
 </main>
+<section id="performanceKeyboard" class="performance-keyboard" aria-label="25-key performance keyboard">
+  <div class="keyboard-header"><span>25-KEY PERFORMANCE</span><span id="keyboardStatus" role="status" aria-live="polite">PAINA POWER · 1–8 METEOR · 9–16 SOLAR · 17–25 SUB</span></div>
+  <div class="keyboard-keys">
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyZ" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="1" data-binding="Z" aria-label="1 Meteor Strike, keyboard Z" aria-pressed="false"><span class="key-number">1</span><span class="key-binding">Z</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyS" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="2" data-binding="S" aria-label="2 Meteor Strike, keyboard S" aria-pressed="false"><span class="key-number">2</span><span class="key-binding">S</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyX" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="3" data-binding="X" aria-label="3 Meteor Strike, keyboard X" aria-pressed="false"><span class="key-number">3</span><span class="key-binding">X</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyD" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="4" data-binding="D" aria-label="4 Meteor Strike, keyboard D" aria-pressed="false"><span class="key-number">4</span><span class="key-binding">D</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyC" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="5" data-binding="C" aria-label="5 Meteor Strike, keyboard C" aria-pressed="false"><span class="key-number">5</span><span class="key-binding">C</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyV" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="6" data-binding="V" aria-label="6 Meteor Strike, keyboard V" aria-pressed="false"><span class="key-number">6</span><span class="key-binding">V</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyG" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="7" data-binding="G" aria-label="7 Meteor Strike, keyboard G" aria-pressed="false"><span class="key-number">7</span><span class="key-binding">G</span></button>
+   <button class="performance-key meteor" type="button" data-performance-key data-code="KeyB" data-effect-key="meteor" data-effect-name="Meteor Strike" data-key-number="8" data-binding="B" aria-label="8 Meteor Strike, keyboard B" aria-pressed="false"><span class="key-number">8</span><span class="key-binding">B</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyH" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="9" data-binding="H" aria-label="9 Solar Flare, keyboard H" aria-pressed="false"><span class="key-number">9</span><span class="key-binding">H</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyN" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="10" data-binding="N" aria-label="10 Solar Flare, keyboard N" aria-pressed="false"><span class="key-number">10</span><span class="key-binding">N</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyJ" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="11" data-binding="J" aria-label="11 Solar Flare, keyboard J" aria-pressed="false"><span class="key-number">11</span><span class="key-binding">J</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyM" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="12" data-binding="M" aria-label="12 Solar Flare, keyboard M" aria-pressed="false"><span class="key-number">12</span><span class="key-binding">M</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyQ" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="13" data-binding="Q" aria-label="13 Solar Flare, keyboard Q" aria-pressed="false"><span class="key-number">13</span><span class="key-binding">Q</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyW" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="14" data-binding="W" aria-label="14 Solar Flare, keyboard W" aria-pressed="false"><span class="key-number">14</span><span class="key-binding">W</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyE" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="15" data-binding="E" aria-label="15 Solar Flare, keyboard E" aria-pressed="false"><span class="key-number">15</span><span class="key-binding">E</span></button>
+   <button class="performance-key solar" type="button" data-performance-key data-code="KeyR" data-effect-key="solar" data-effect-name="Solar Flare" data-key-number="16" data-binding="R" aria-label="16 Solar Flare, keyboard R" aria-pressed="false"><span class="key-number">16</span><span class="key-binding">R</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyT" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="17" data-binding="T" aria-label="17 Sub Drop, keyboard T" aria-pressed="false"><span class="key-number">17</span><span class="key-binding">T</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyY" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="18" data-binding="Y" aria-label="18 Sub Drop, keyboard Y" aria-pressed="false"><span class="key-number">18</span><span class="key-binding">Y</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyU" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="19" data-binding="U" aria-label="19 Sub Drop, keyboard U" aria-pressed="false"><span class="key-number">19</span><span class="key-binding">U</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyI" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="20" data-binding="I" aria-label="20 Sub Drop, keyboard I" aria-pressed="false"><span class="key-number">20</span><span class="key-binding">I</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyO" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="21" data-binding="O" aria-label="21 Sub Drop, keyboard O" aria-pressed="false"><span class="key-number">21</span><span class="key-binding">O</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="KeyP" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="22" data-binding="P" aria-label="22 Sub Drop, keyboard P" aria-pressed="false"><span class="key-number">22</span><span class="key-binding">P</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="BracketLeft" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="23" data-binding="[" aria-label="23 Sub Drop, keyboard [" aria-pressed="false"><span class="key-number">23</span><span class="key-binding">[</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="BracketRight" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="24" data-binding="]" aria-label="24 Sub Drop, keyboard ]" aria-pressed="false"><span class="key-number">24</span><span class="key-binding">]</span></button>
+   <button class="performance-key sub" type="button" data-performance-key data-code="Backquote" data-effect-key="sub" data-effect-name="Sub Drop" data-key-number="25" data-binding="`" aria-label="25 Sub Drop, keyboard `" aria-pressed="false"><span class="key-number">25</span><span class="key-binding">`</span></button>
+  </div>
+</section>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const SCALES={
@@ -837,6 +893,41 @@ window.addEventListener('pagehide',()=>{
  if(cosmicNoiseSource)try{cosmicNoiseSource.stop()}catch(error){}
 });
 initialiseStepLeds();setDrumsUI();setRhythm(currentRhythm);setPlayingUI();updateRecordUI();loadSettingsFromURL();resizeScope();useSimulated(currentSource,false);fetchSpaceData(currentSource);
+</script>
+<script>
+(() => {
+ const keyboard=document.getElementById('performanceKeyboard'),status=document.getElementById('keyboardStatus');
+ if(!keyboard||!status)return;
+ const buttons=Array.from(keyboard.querySelectorAll('[data-performance-key]')),byCode=new Map(buttons.map(button=>[button.dataset.code,button])),timers=new WeakMap();
+ const press=(button,event)=>{
+  if(event)event.preventDefault();
+  if(typeof triggerPad!=='function'||!triggerPad(button.dataset.effectKey)){
+   status.textContent='PAINA POWER ENSIN';
+   return false;
+  }
+  if(typeof flashTrigger==='function')flashTrigger(button.dataset.effectKey);
+  button.classList.add('active');button.setAttribute('aria-pressed','true');
+  status.textContent=`${button.dataset.keyNumber} · ${button.dataset.effectName} · ${button.dataset.binding}`;
+  const previous=timers.get(button);if(previous)clearTimeout(previous);
+  timers.set(button,setTimeout(()=>{button.classList.remove('active');button.setAttribute('aria-pressed','false')},180));
+  return true;
+ };
+ buttons.forEach(button=>{
+  button.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='mouse'&&event.button!==0)return;
+   if(typeof button.focus==='function')button.focus({preventScroll:true});
+   press(button,event);
+  });
+  button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')press(button,event)});
+ });
+ window.addEventListener('keydown',event=>{
+  if(event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
+  const tag=event.target&&event.target.tagName;
+  if(['INPUT','SELECT','TEXTAREA'].includes(tag)||event.target&&event.target.isContentEditable)return;
+  const button=byCode.get(event.code);if(!button)return;
+  press(button,event);
+ });
+})();
 </script>
 </body>
 </html>
