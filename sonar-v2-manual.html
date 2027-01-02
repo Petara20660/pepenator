@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pepenator Sonar 2 — Suomenkielinen käyttöohje</title>
+<meta name="description" content="Pepenator Sonar 2:n suomenkielinen käyttöohje: NOAA- ja pulsar-telemetrian reititys, deep bass, syntikka, rummut, ambience, mikserit, presetit, äänitys, mobiilitila ja MIDI.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a0f;--panel:#131822;--panel-dark:#0c1017;--line:#2b374e;--txt:#e0e6ed;--dim:#9ba1a6;--accent:#38f2ff;--green:#7cf048;--amber:#ff9900;--magenta:#ff3385}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.65 Rajdhani,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+h1,h2,h3,h4,.logo,.button{font-family:Orbitron,"Segoe UI",sans-serif}
+h2{font-size:27px;margin:0 0 12px;color:var(--accent);letter-spacing:.04em}
+h3{font-size:19px;color:var(--accent);margin:26px 0 8px}
+h4{margin:0 0 7px;font-size:15px;color:var(--accent)}
+p{margin:10px 0}
+.lead{color:var(--dim);font-size:18px}
+.small{font-size:14px;color:var(--dim)}
+code,td.k,.flow{font-family:"Courier New",Courier,monospace}
+code{color:#b8f7f7;background:#05070a;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:10;background:#080a0ff2;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:58px;overflow-x:auto}
+.logo{color:var(--accent);font-size:18px;font-weight:900;letter-spacing:.08em;text-decoration:none;white-space:nowrap;text-shadow:0 0 10px #38f2ff55}
+nav a.lnk{color:var(--txt);text-decoration:none;font-size:14px;white-space:nowrap}
+nav a.lnk:hover{color:var(--accent)}
+header.hero{padding:52px 0 36px;background:radial-gradient(ellipse at 75% 0,#38f2ff18,transparent 55%),radial-gradient(ellipse at 10% 110%,#ff338512,transparent 55%)}
+.hero h1{font-size:42px;line-height:1.15;letter-spacing:.08em;margin:0 0 14px;color:var(--accent);text-shadow:0 0 18px #38f2ff55}
+.hero .tag{font-size:20px;color:var(--dim);max-width:760px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--accent);border-radius:5px;color:#07293c;background:var(--accent);font-size:13px;font-weight:700;text-decoration:none}
+.button.ghost{color:var(--accent);background:transparent}
+.button:hover{filter:brightness(1.15)}
+section{padding:38px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:16px}
+.blk{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;padding:15px 17px}
+.blk p{margin:0;color:var(--dim);font-size:15px}
+.table-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:7px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--panel-dark)}
+td,th{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{color:var(--accent);font-weight:700;background:var(--panel);white-space:nowrap}
+td{color:var(--dim)}
+td.k{color:#b8f7f7;white-space:nowrap}
+ol,ul{color:var(--dim);padding-left:24px}
+li{margin:7px 0}
+b,strong{color:var(--txt)}
+.flow{background:#05070a;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;padding:15px 17px;color:var(--accent);overflow-x:auto;white-space:pre;line-height:1.75;font-size:13px;margin-top:14px}
+.warn{color:var(--amber)}
+.ok{color:var(--green)}
+footer{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+@media(max-width:640px){
+ .wrap{padding:0 14px}
+ .hero h1{font-size:30px}
+ h2{font-size:23px}
+ .hero .tag,.lead{font-size:17px}
+ section{padding:30px 0}
+ nav .wrap{gap:14px}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="logo" href="index.html">PEPENATOR</a>
+ <a class="lnk" href="#start">Pika-aloitus</a>
+ <a class="lnk" href="#sources">Lähteet</a>
+ <a class="lnk" href="#tracks">Raidat</a>
+ <a class="lnk" href="#music">Musiikki</a>
+ <a class="lnk" href="#presets">Presetit</a>
+ <a class="lnk" href="#recording">Äänitys</a>
+ <a class="lnk" href="#mobile">Mobiili</a>
+ <a class="lnk" href="#midi">MIDI</a>
+ <a class="lnk" href="#trouble">Vianetsintä</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+ <h1>PEPENATOR SONAR 2</h1>
+ <p class="tag">Suomenkielinen käyttöohje moniraitaiseen avaruusradioon. Ohje käsittelee telemetrian reitityksen, neljä instrumenttiraitaa, mikserin, musiikkisäätimet, presetit, äänityksen, mobiilitilan ja MIDI:n.</p>
+ <div class="actions">
+  <a class="button" href="sonar-v2.html">AVAA SONAR 2</a>
+  <a class="button ghost" href="index.html">PEPENATORIN ETUSIVU</a>
+ </div>
+</div></header>
+
+<main>
+<section id="start"><div class="wrap">
+ <h2>1. Pika-aloitus</h2>
+ <ol>
+  <li><b>Avaa <a href="sonar-v2.html">Sonar 2</a></b> nykyaikaisessa selaimessa. Käytä aluksi kuulokkeita ja pidä <b>MASTER VOLUME</b> maltillisena.</li>
+  <li><b>Paina POWER.</b> Selain sallii äänen vasta käyttäjän toiminnosta; laite ei käynnisty itsestään.</li>
+  <li>Valitse <b>SOURCE</b>, <b>SCALE</b> ja <b>RHYTHM</b>. SOURCE valitsee telemetrian, SCALE sävelasteikon ja RHYTHM rumpukuvion.</li>
+  <li>Avaa <b>ADD-ONS +</b> ja sen osio <b>MULTITRACK MIXER AND ROUTING</b>.</li>
+  <li>Valitse alkuun esimerkiksi <b>DEEP SPACE BASS</b>, <b>SOLAR LEAD</b>, <b>PULSAR SPLIT</b> tai <b>TELEMETRY ORCHESTRA</b>.</li>
+  <li>Säädä raitojen <b>VOLUME</b>, <b>PAN</b>, <b>SEND</b> ja <b>TELEMETRY ROUTE</b>. Tarkista, ettei raita ole MUTE-tilassa eikä väärä SOLO ole päällä.</li>
+  <li>Paina <b>REC.WAV</b> tai <b>REC.WEBM</b> aloittaaksesi tallennuksen ja samaa painiketta lopettaaksesi. Tiedosto latautuu omalle laitteellesi.</li>
+ </ol>
+ <p class="lead"><b>COSMIC NOISE on aina 0 % POWER-käynnistyksessä ja presetin vaihdossa.</b> Lisää kohinaa itse tarpeen mukaan; se kuuluu AMBIENCE-raitaan.</p>
+</div></section>
+
+<section id="sources"><div class="wrap">
+ <h2>2. Äänilähteet ja telemetrian reititys</h2>
+ <p class="lead">Sonar 2 muuntaa avaruusdatan musiikiksi. Eri lähteiden kaksi signaalia voidaan ohjata eri instrumenttiraidoille.</p>
+ <div class="table-wrap"><table>
+  <tr><th>Lähde</th><th>Primary-signaali</th><th>Secondary-signaali</th><th>Huomioita</th></tr>
+  <tr><td class="k">NOAA MAG</td><td>Magneettikentän <b>Bt</b></td><td>Magneettikentän <b>Bz</b></td><td>NOAA:n reaaliaikainen 1 minuutin magneettikenttädata.</td></tr>
+  <tr><td class="k">NOAA PLASMA</td><td>Aurinkotuulen <b>nopeus</b></td><td>Protonien <b>tiheys</b></td><td>NOAA:n 5 minuutin aurinkotuulidata.</td></tr>
+  <tr><td class="k">VELA PULSAR</td><td>Simuloitu <b>FLUX</b></td><td>Simuloitu <b>PHASE</b></td><td>Vela Pulsar PSR B0833-45:n 11,19 Hz:n sykeprofiili. Toimii myös offline-tilassa.</td></tr>
+ </table></div>
+ <h3>REITITYSVAIHTOEHDOT</h3>
+ <div class="table-wrap"><table>
+  <tr><th>Route</th><th>Mitä raita saa?</th><th>Hyvä käyttökohde</th></tr>
+  <tr><td class="k">PRIMARY</td><td>Lähteen ensisijainen signaali: Bt, nopeus tai FLUX.</td><td>Basson pohjasävel tai leadin pääsignaali.</td></tr>
+  <tr><td class="k">SECONDARY</td><td>Lähteen toissijainen signaali: Bz, tiheys tai PHASE.</td><td>Leadin nuotit, basson vaihtelu tai suodinmodulaatio.</td></tr>
+  <tr><td class="k">SPIKES</td><td>Signaalin voimakkuus ja piikit herkkyyssäädöllä kerrottuna.</td><td>Rummut, aksentit ja energinen lead.</td></tr>
+  <tr><td class="k">SLOW</td><td>Primary- ja secondary-signaalien hidas yhdistelmä.</td><td>Ambience-padit ja rauhallinen bassolinja.</td></tr>
+  <tr><td class="k">OFF</td><td>Ei uusia nuotteja tälle raidalle.</td><td>Raita pois käytöstä ilman muiden raitojen sammuttamista.</td></tr>
+ </table></div>
+ <div class="flow">NOAA / Vela-telemetria
+  → PRIMARY / SECONDARY / SPIKES / SLOW -reititys
+  → DEEP BASS / SYNTH LEAD / DRUMS / AMBIENCE
+  → raidan VOLUME → PAN → MASTER VOLUME → kaiuttimet + tallennin
+                     ↘ SEND → yhteinen SPACE DELAY → master</div>
+ <p class="small">Jos NOAA-yhteys tai CORS estää datan haun, laite siirtyy automaattisesti simuloituun Vela Pulsar -telemetriaan. Äänimoottori ei lataa ulkoisia ääninäytteitä.</p>
+</div></section>
+
+<section id="tracks"><div class="wrap">
+ <h2>3. Neljä instrumenttiraitaa ja mikserit</h2>
+ <div class="table-wrap"><table>
+  <tr><th>Raita</th><th>Instrumentti</th><th>Suositeltu ohjaus</th></tr>
+  <tr><td class="k">DEEP BASS</td><td>Sine-sub ja suodatettu saw-harmoniikka. Tuottaa matalan, erillisen bassolinjan.</td><td>PRIMARY tai SLOW. Valitse BASS PATTERN -kuvio erikseen.</td></tr>
+  <tr><td class="k">SYNTH LEAD</td><td>Kaksi oskillaattoria: sawtooth- ja hieman toisistaan viritetty triangle-aalto. Lowpass-suodin ja delay-lähetys.</td><td>SECONDARY melodialle, PRIMARY energiselle johdolle tai SPIKES aksenteille.</td></tr>
+  <tr><td class="k">DRUMS</td><td>Syntetisoidut kick, snare ja hi-hat sekä seitsemän rytmiä ja TELEMETRY CHAOS.</td><td>SPIKES. DRUM MIX ja raidan VOLUME vaikuttavat eri kohdissa.</td></tr>
+  <tr><td class="k">AMBIENCE</td><td>Pitkä pad-ääni ja erillinen COSMIC NOISE -kohinageneraattori.</td><td>SLOW tai SECONDARY. Pad soi tahdin välein.</td></tr>
+ </table></div>
+ <h3>Mikserin säätimet</h3>
+ <div class="grid">
+  <div class="blk"><h4>VOLUME</h4><p>Raidan lähtötaso ennen panorointia ja masteria. Alentaa myös raidan delay-lähetystä.</p></div>
+  <div class="blk"><h4>PAN</h4><p>Sijoittaa raidan stereo-kenttään. −100 % on vasen, 0 % keskellä ja +100 % oikea.</p></div>
+  <div class="blk"><h4>SEND</h4><p>Kuinka paljon raitaa lähetetään yhteiseen SPACE DELAY -efektiin. DEEP BASS kannattaa usein pitää pienellä lähetyksellä.</p></div>
+  <div class="blk"><h4>MUTE</h4><p>Vaimentaa raidan. MUTE ohittaa SOLO-valinnan kyseisellä raidalla.</p></div>
+  <div class="blk"><h4>SOLO</h4><p>Kun yksikin SOLO on päällä, vain soloidut ja ei-muted raidat kuuluvat. Poista SOLO käytöstä palataksesi normaaliin mikseriin.</p></div>
+  <div class="blk"><h4>LED ja ROUTE STATUS</h4><p>Raita-LED välähtää uuden äänen yhteydessä. Alaosan teksti näyttää aktiiviset reitit ja taajuudet.</p></div>
+ </div>
+ <p class="small">OFF-reititys estää uudet nuotit, mutta jo soivan äänen lyhyt release-häntä voi soida loppuun. POWER sammuttaa sequencerin ja aktiiviset äänilähteet.</p>
+</div></section>
+
+<section id="music"><div class="wrap">
+ <h2>4. Musiikilliset säätimet</h2>
+ <h3>BASS PATTERN</h3>
+ <div class="table-wrap"><table>
+  <tr><th>Valinta</th><th>Toiminta</th></tr>
+  <tr><td class="k">FOUR ON THE FLOOR</td><td>Basso askeleilla 0, 4, 8 ja 12.</td></tr>
+  <tr><td class="k">SYNCOPATED ORBIT</td><td>Synkopoitu kuvio askeleilla 0, 3, 6, 10, 12 ja 14.</td></tr>
+  <tr><td class="k">DEEP DRONE</td><td>Yksi pitkä bassoääni jokaisen 16 askeleen jakson alussa.</td></tr>
+  <tr><td class="k">BASS OFF</td><td>Ei bassonuotteja, vaikka DEEP BASS -reitti olisi päällä.</td></tr>
+ </table></div>
+ <h3>PROGRESSION, ROOT, ARPEGGIATOR JA SWING</h3>
+ <ul>
+  <li><b>PROGRESSION</b> vaihtaa sointujuurta neljän tahdin kierrossa: <b>i–VI–III–VII</b>, <b>i–iv–VII–III</b>, <b>i–V–vi–iv</b> tai <b>STATIC ROOT</b>.</li>
+  <li><b>ROOT</b> transponoi basson, leadin ja ambiencen sävelkorkeutta −12 … +12 puolisävelaskelta.</li>
+  <li><b>ARPEGGIATOR</b> soittaa leadia jokaisella askeleella sointusäveliä kierrättäen. Ilman sitä lead seuraa alkuperäistä harvempaa laukaisua.</li>
+  <li><b>SWING</b> pidentää joka toista 16-osaa ja lyhentää toista 0–50 %:n alueella. Keskittempo säilyy. Valitse 0 % suoraan rytmiin.</li>
+  <li><b>TEMPO</b> on 60–165 BPM, <b>CUTOFF</b> 120–4500 Hz ja <b>SIGNAL GAIN</b> 0,5–8×. Liian suuri gain voi tehdä telemetriasta hyppivän ja kaoottisen.</li>
+ </ul>
+</div></section>
+
+<section id="presets"><div class="wrap">
+ <h2>5. Presetit, share-linkit ja omat tallenteet</h2>
+ <div class="table-wrap"><table>
+  <tr><th>Routing-preset</th><th>Tunnelma ja oletusreititys</th></tr>
+  <tr><td class="k">DEEP SPACE BASS</td><td>NOAA MAG, syvä drone-basso, rauhallinen lead ja ambience.</td></tr>
+  <tr><td class="k">SOLAR LEAD</td><td>NOAA PLASMA, primary-signaali leadille ja secondary bassolle; arpeggiaattori päällä.</td></tr>
+  <tr><td class="k">PULSAR SPLIT</td><td>Vela Pulsar jakaa FLUXin bassolle ja PHASEn leadille; synkopoitu basso ja swing.</td></tr>
+  <tr><td class="k">TELEMETRY ORCHESTRA</td><td>Kaikki neljä raitaa, TELEMETRY CHAOS -rummut ja liikkuva sointukierto.</td></tr>
+ </table></div>
+ <p>Myös klassiset <b>JUPITER STORM</b>, <b>DEEP SPACE AMBIENT</b> ja <b>PULSAR TECHNO</b> sisältävät omat moniraita-asetuksensa.</p>
+ <h3>KUUSI OMAA PRESET-PAIKKAA</h3>
+ <ul>
+  <li>Nimeä paikka ja paina <b>SAVE</b>. Lataa tallennus myöhemmin painamalla sen numeropaikan painiketta. Nimen voi muuttaa ja paikan tyhjentää <b>CLEAR</b>-painikkeella.</li>
+  <li><b>EXPORT JSON</b> varmuuskopioi kaikki kuusi paikkaa. <b>IMPORT JSON</b> lukee tiedoston, tarkistaa arvot ja rajaa ne sallittuihin alueisiin. Virheellinen tiedosto ei korvaa nykyisiä presettejä.</li>
+  <li>Sonar 2 käyttää omaa localStorage-avaintaan <code>pepenator-sonar-v2-user-presets-v1</code>. Selaimen sivustotietojen tyhjentäminen poistaa paikalliset presetit, joten tee JSON-varmuuskopio.</li>
+  <li><b>SHARE LINK</b> kopioi URL-osoitteen, joka sisältää tavalliset säädöt ja <code>mt</code>-parametrissa koko moniraitatilan: raidat, reitit, bassokuvion, progression, rootin, arpeggiaattorin ja swingin.</li>
+ </ul>
+</div></section>
+
+<section id="recording"><div class="wrap">
+ <h2>6. Äänitys ja tiedostojen vienti</h2>
+ <div class="grid">
+  <div class="blk"><h4>WAV</h4><p>16-bittinen stereo-PCM laitteen näytetaajuudella, usein 44,1 tai 48 kHz. Sopii DAW-ohjelmiin ja Master-vaiheeseen. Yhden WAV-tallennuksen enimmäispituus on 10 minuuttia.</p></div>
+  <div class="blk"><h4>WEBM</h4><p>Opus-ääni WebM-säiliöön, kun selaimen MediaRecorder tukee sitä. Tuki ja tiedoston toisto vaihtelevat selaimen mukaan.</p></div>
+  <div class="blk"><h4>Full mix</h4><p>Tallennin on masterin jälkeen: kaikki neljä raitaa, trigger-padit, delay ja master volume kuuluvat tiedostoon. Erillisiä raitatiedostoja eli stem-tiedostoja ei muodostu.</p></div>
+  <div class="blk"><h4>Paikallinen lataus</h4><p>Käynnistä ensin POWER, valitse formaatti AUX- tai mobiilipaneelissa ja paina REC. Paina STOP lopettaaksesi. Ääntä ei lähetetä palvelimelle.</p></div>
+ </div>
+</div></section>
+
+<section id="mobile"><div class="wrap">
+ <h2>7. Mobiili- ja esitystila</h2>
+ <ul>
+  <li>Avaa <b>ADD-ONS → MOBILE / PERFORMANCE</b>. Laite vaihtuu metallipintaiseksi räkkimäiseksi kosketusnäkymäksi.</li>
+  <li><b>MULTITRACK MIXER</b> avaa saman mikseri- ja reitityspaneelin suurilla kosketussäätimillä.</li>
+  <li><b>FULLSCREEN</b> piilottaa selaimen reunat, jos selain sallii sen. Vaaka-asento antaa yleensä parhaan esitysnäkymän; pystyasennossa avaa vain tarvitsemasi paneelit.</li>
+  <li><b>BACK TO DEVICE</b> sulkee ADD-ONS-paneelin. <b>← PEPENATOR</b> palaa sivuston etusivulle.</li>
+  <li>Trigger-padit ja 25 kosketinta toimivat kosketuksella. Avaa räkkinäkymän koskettimisto sen omasta otsikosta.</li>
+ </ul>
+</div></section>
+
+<section id="midi"><div class="wrap">
+ <h2>8. MIDI, trigger-padit ja koskettimisto</h2>
+ <ul>
+  <li><b>ENABLE MIDI OUT</b> pyytää selaimen Web MIDI -luvan. Valitse ulostulo ja kanava 1–16. MIDI-tuki riippuu selaimesta ja käyttöjärjestelmästä.</li>
+  <li><b>MIDI Learn</b> kattaa laitteen alkuperäiset potikat ja toimintopainikkeet. Uuden moniraitamikserin faderit ja reititysvalikot ohjataan toistaiseksi näytöltä, ei MIDI Learn -kohteina.</li>
+  <li>MIDI-ulostulo lähettää <b>SYNTH LEADin ja trigger-padien nuotit</b>. DEEP BASS, DRUMS ja AMBIENCE ovat selaimen sisäisiä raitoja, eivät erillisiä MIDI-ulostuloja.</li>
+  <li><b>METEOR STRIKE</b>, <b>SOLAR FLARE</b> ja <b>SUB DROP</b> toimivat painikkeina ja näppäimillä <b>1–3</b>. Paina POWER ensin.</li>
+  <li>25 koskettimen rivistö tarjoaa lisää Meteor-, Solar- ja Sub-ääniä. Sen tietokonenäppäinkartoitukset näkyvät koskettimissa.</li>
+ </ul>
+</div></section>
+
+<section id="trouble"><div class="wrap">
+ <h2>9. Vianetsintä</h2>
+ <div class="table-wrap"><table>
+  <tr><th>Ongelma</th><th>Ratkaisu</th></tr>
+  <tr><td class="k">Ei ääntä</td><td>Paina POWER, tarkista MASTER VOLUME ja selaimen äänilupa. Varmista myös, ettei kaikkia raitoja ole MUTE- tai OFF-tilassa.</td></tr>
+  <tr><td class="k">Vain yksi raita kuuluu</td><td>Tarkista SOLO-painikkeet. Poista SOLO käytöstä tai soloi haluamasi raidat.</td></tr>
+  <tr><td class="k">Basso ei kuulu</td><td>Valitse BASS PATTERN muu kuin BASS OFF ja DEEP BASS -reitti muu kuin OFF. Nosta VOLUME ja kokeile kuulokkeita; pienet kaiuttimet eivät toista alimpia taajuuksia.</td></tr>
+  <tr><td class="k">NOAA ei päivity</td><td>Tarkista verkkoyhteys. Laite käyttää automaattisesti Vela Pulsar -simulaatiota, jos NOAA-dataa ei saada. Voit myös valita PULSAR-lähteen käsin.</td></tr>
+  <tr><td class="k">Ääni säröytyy</td><td>Alenna usean raidan VOLUME-tasoja ja MASTER VOLUMEa. Neljän raidan ja delayn summa voi ylittää 0 dBFS:n.</td></tr>
+  <tr><td class="k">Rytmi ei ole suora</td><td>Aseta SWING arvoon 0 %. Tarkista myös valittu RHYTHM ja BASS PATTERN.</td></tr>
+  <tr><td class="k">Omat presetit katosivat</td><td>Selaimen sivustotiedot on saatettu tyhjentää tai yksityinen selaustila voi estää localStorage-tallennuksen. Palauta JSON-varmuuskopio IMPORT JSON -toiminnolla.</td></tr>
+  <tr><td class="k">MIDI-laite ei näy</td><td>Käytä Web MIDI -tuettua selainta, salli MIDI-lupa ja sulje muut ohjelmat, jotka voivat varata laitteen yksinoikeudella.</td></tr>
+ </table></div>
+ <p class="lead"><span class="ok">Vinkki:</span> tee ensin toimiva tasapaino DEEP BASS + SYNTH LEAD -parilla. Lisää sitten DRUMS ja AMBIENCE. Näin kuulet helposti, mikä reititys tai säädin muuttaa mitäkin.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p><b>Pepenator Sonar 2 — Multitrack Space Radio.</b> Yksi itsenäinen HTML-tiedosto ja Web Audio API; ei ulkoisia ääninäytteitä eikä äänen latausta palvelimelle. NOAA-telemetria ja Google Fonts vaativat verkkoyhteyden, mutta simuloitu pulsar ja järjestelmäfontit toimivat varajärjestelminä.</p>
+ <p><a href="sonar-v2.html">Avaa Sonar 2</a> · <a href="index.html">Pepenatorin etusivu</a></p>
+</div></footer>
+</body>
+</html>
